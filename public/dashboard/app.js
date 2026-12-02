@@ -5977,7 +5977,38 @@ window.handlePurgeEmployeeHistory = async function (employeeId) {
           .eq("user_id", employeeId);
       }
 
-      // 4. Izbriši povezavo podjetja v employer_connections
+      // 3. Izbriši odsotnosti in odprte izmene (prijave / zavrnitve) tega zaposlenega
+      await supabaseClient
+        .from("employee_absences")
+        .delete()
+        .eq("user_id", employeeId)
+        .eq("employer_id", state.currentUser.id);
+
+      const employerOpenShiftIds = (state.openShifts || []).map((os) => os.id).filter(Boolean);
+      if (employerOpenShiftIds.length > 0) {
+        await supabaseClient
+          .from("open_shift_signups")
+          .delete()
+          .eq("user_id", employeeId)
+          .in("open_shift_id", employerOpenShiftIds);
+
+        await supabaseClient
+          .from("open_shift_declines")
+          .delete()
+          .eq("user_id", employeeId)
+          .in("open_shift_id", employerOpenShiftIds);
+      }
+
+      // 4. Počisti še morebitne vire dohodka zaposlenega, povezane s sektorji tega delodajalca
+      if (targetSectorIds.length > 0) {
+        await supabaseClient
+          .from("income_sources")
+          .delete()
+          .eq("user_id", employeeId)
+          .in("workplace_id", targetSectorIds);
+      }
+
+      // 5. Izbriši povezavo podjetja v employer_connections
       await supabaseClient
         .from("employer_connections")
         .delete()
@@ -5985,6 +6016,11 @@ window.handlePurgeEmployeeHistory = async function (employeeId) {
         .eq("user_id", employeeId);
 
       if (emp?.connectionId) {
+        await supabaseClient
+          .from("workplace_requests")
+          .delete()
+          .eq("connection_id", emp.connectionId);
+
         await supabaseClient
           .from("employer_connections")
           .delete()
