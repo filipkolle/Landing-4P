@@ -3885,7 +3885,7 @@ function renderPaymentStatusIndicator(employee) {
   if (status.allConfigured) {
     const configuredNames = status.configuredSectors.map((s) => s.sectorName || s.name || "Sektor").join(", ");
     return `
-      <span class="pay-setup-indicator is-configured" onclick="event.stopPropagation();" title="Način izplačila določen za vse sektorje" aria-label="Način izplačila določen" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; flex-shrink: 0; cursor: help; vertical-align: middle;">
+      <span class="pay-setup-indicator is-configured" onclick="event.stopPropagation();" aria-label="Način izplačila določen" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; flex-shrink: 0; cursor: help; vertical-align: middle;">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
@@ -3908,7 +3908,7 @@ function renderPaymentStatusIndicator(employee) {
     : `Delavec še nima dodeljenih sektorjev ali še ni določil načina izplačila.`;
 
   return `
-    <span class="pay-setup-indicator is-missing" onclick="event.stopPropagation();" title="Način izplačila še ni določen za vse sektorje" aria-label="Način izplačila ni nastavljen" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #fee2e2; color: #dc2626; border: 1.5px solid #fca5a5; flex-shrink: 0; cursor: help; vertical-align: middle;">
+    <span class="pay-setup-indicator is-missing" onclick="event.stopPropagation();" aria-label="Način izplačila ni nastavljen" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #fee2e2; color: #dc2626; border: 1.5px solid #fca5a5; flex-shrink: 0; cursor: help; vertical-align: middle;">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
         <line x1="12" y1="5" x2="12" y2="13"></line>
         <circle cx="12" cy="18" r="1.5" fill="currentColor"></circle>
@@ -3925,6 +3925,73 @@ function renderPaymentStatusIndicator(employee) {
     </span>
   `;
 }
+
+(function initFloatingPayTooltip() {
+  if (typeof document === "undefined") return;
+  let tooltipEl = null;
+  let activeTrigger = null;
+
+  const ensureTooltip = () => {
+    if (!tooltipEl) {
+      tooltipEl = document.createElement("div");
+      tooltipEl.id = "floatingPayTooltip";
+      tooltipEl.className = "floating-pay-tooltip";
+      document.body.appendChild(tooltipEl);
+    }
+    return tooltipEl;
+  };
+
+  const positionTooltip = (trigger) => {
+    const content = trigger.querySelector(".pay-tooltip-box");
+    if (!content) return;
+    const el = ensureTooltip();
+    el.innerHTML = content.innerHTML;
+    el.classList.remove("is-visible");
+    el.style.left = "0px";
+    el.style.top = "0px";
+
+    const rect = trigger.getBoundingClientRect();
+    const tipRect = el.getBoundingClientRect();
+    const tipWidth = tipRect.width || 260;
+    const tipHeight = tipRect.height || 80;
+
+    let left = rect.left + rect.width / 2 - 20;
+    if (left + tipWidth > window.innerWidth - 12) {
+      left = window.innerWidth - tipWidth - 12;
+    }
+    if (left < 12) left = 12;
+
+    // Vedno odpri NAD ikono, razen če zgoraj ni dovolj prostora
+    let top = rect.top - tipHeight - 10;
+    if (top < 12) {
+      top = rect.bottom + 10;
+    }
+
+    el.style.left = `${Math.round(left)}px`;
+    el.style.top = `${Math.round(top)}px`;
+    el.classList.add("is-visible");
+  };
+
+  document.addEventListener("mouseover", (e) => {
+    const trigger = e.target?.closest?.(".pay-setup-indicator");
+    if (!trigger) return;
+    activeTrigger = trigger;
+    positionTooltip(trigger);
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    if (!activeTrigger) return;
+    const related = e.relatedTarget?.closest?.(".pay-setup-indicator");
+    if (related === activeTrigger) return;
+    activeTrigger = null;
+    if (tooltipEl) tooltipEl.classList.remove("is-visible");
+  });
+
+  window.addEventListener("scroll", () => {
+    if (tooltipEl) tooltipEl.classList.remove("is-visible");
+    activeTrigger = null;
+  }, true);
+})();
 
 function employeeRow(employee) {
   const month = employeeMonth(employee);

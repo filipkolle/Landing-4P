@@ -5593,14 +5593,16 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
 }
 
 .pay-setup-indicator .pay-tooltip-box {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  transform: translateY(-4px);
+  display: none;
+}
+
+.floating-pay-tooltip {
+  position: fixed;
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
-  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(4px);
   background: #0f172a;
   color: #ffffff;
   padding: 10px 14px;
@@ -5611,21 +5613,11 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
   width: 260px;
   line-height: 1.45;
   text-align: left;
-  z-index: 9999;
+  z-index: 99999;
   box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-.pay-setup-indicator .pay-tooltip-box::after {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  left: 9px;
-  transform: translateX(-50%);
-  border: 5px solid transparent;
-  border-bottom-color: #0f172a;
-}
-
-.pay-setup-indicator:hover .pay-tooltip-box {
+.floating-pay-tooltip.is-visible {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
