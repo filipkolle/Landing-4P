@@ -657,8 +657,71 @@ async function performLogout() {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+// Permanent deletion of Employer Dashboard account ONLY (preserves auth.users & mobile app data)
+async function performDeleteDashboardAccount() {
+  if (!supabaseClient || !state.currentUser) return;
+
+  const confirmed = await window.showConfirmDialog({
+    title: "Trajni izbris računa nadzorne plošče",
+    message:
+      "Ali ste prepričani, da želite trajno izbrisati račun nadzorne plošče? Vsi podatki podjetja (sektorji, urniki, odprte izmene, naloge, ročni zaposleni in povezave) bodo nepovratno izbrisani. Vaš osebni račun in vsi vnosi v mobilni aplikaciji 4P ostanejo nedotaknjeni.",
+    confirmText: "Da, trajno izbriši dashboard",
+    cancelText: "Prekliči",
+    isDanger: true,
+  });
+
+  if (!confirmed) return;
+
+  const btn = $("#settingsDeleteAccountBtn");
+  const originalHtml = btn ? btn.innerHTML : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Brišem račun...";
+  }
+
+  try {
+    const userId = state.currentUser.id;
+    const { error } = await supabaseClient.rpc("delete_employer_account");
+    if (error) {
+      throw error;
+    }
+
+    // Remove user-scoped dashboard keys from localStorage
+    const prefix = `4p_${userId}_`;
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) keysToRemove.push(k);
+    }
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+    sessionStorage.removeItem("4p_selected_settings_category");
+    sessionStorage.removeItem("4p_active_view");
+
+    await supabaseClient.auth.signOut();
+    clearUserState();
+    handleAuthState(null);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    showToast(
+      "Račun nadzorne plošče je bil trajno izbrisan. Vaš profil v mobilni aplikaciji ostaja nedotaknjen.",
+      "success"
+    );
+  } catch (err) {
+    console.error("Napaka pri izbrisu računa dashboarda:", err);
+    showToast(
+      `Izbris računa ni uspel: ${err?.message || "Preverite SQL funkcijo delete_employer_account."}`,
+      "error"
+    );
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  }
+}
+
 $("#logoutBtn")?.addEventListener("click", performLogout);
 $("#settingsLogoutBtn")?.addEventListener("click", performLogout);
+$("#settingsDeleteAccountBtn")?.addEventListener("click", performDeleteDashboardAccount);
 
 // --------------------------------------------------------------------------
 // Data Fetching & Syncing
@@ -1577,7 +1640,7 @@ function getPayTypeInfo(type, isFixed = false, isProject = false) {
 
 function renderPayTypeBadge(type, isFixed = false, isProject = false) {
   const info = getPayTypeInfo(type, isFixed, isProject);
-  return `<span class="pay-type-badge ${info.badgeClass}" title="${info.label}"><span class="pay-type-icon">${info.icon}</span>${info.label}</span>`;
+  return `<span class="pay-type-badge ${info.badgeClass}" title="${escapeHtml(info.label)}"><span class="pay-type-icon">${info.icon}</span>${escapeHtml(info.label)}</span>`;
 }
 
 function getSectorPayoutKey(empId, sectorId, monthKey) {
@@ -1623,7 +1686,7 @@ function renderPendingRequestsNotification() {
             <div class="request-icon" style="font-size: 22px;">⚠️</div>
             <div style="display: flex; flex-direction: column; gap: 4px;">
               <p class="request-text" style="color: #9f1239; font-weight: 700; font-size: 14px; margin: 0;">
-                Zaposleni <strong>${emp.name}</strong> je podal odpoved v aplikaciji 4P.
+                Zaposleni <strong>${escapeHtml(emp.name)}</strong> je podal odpoved v aplikaciji 4P.
               </p>
               <p style="margin: 0; font-size: 12.5px; color: #881337; line-height: 1.45;">
                 <strong>Kaj to pomeni v logiki dashboarda:</strong> Vsi pretekli podatki, delovne ure in evidence ostajajo trajno ohranjeni v vaši evidenci za obračun in zgodovino. Zaposleni je bil umaknjen iz aktivnih sektorjev in ne more več oddajati novih delovnih ur za vaše podjetje.
@@ -1651,11 +1714,11 @@ function renderPendingRequestsNotification() {
           <div class="request-content-wrap">
             <div class="request-icon">🔔</div>
             <p class="request-text">
-              <strong>${userName}</strong> se želi povezati z vašim podjetjem <strong>${state.companyName || "Moje podjetje"}</strong>.
+              <strong>${escapeHtml(userName)}</strong> se želi povezati z vašim podjetjem <strong>${escapeHtml(state.companyName || "Moje podjetje")}</strong>.
             </p>
           </div>
           <div class="request-actions">
-            <button class="btn-approve" onclick="openApproveRequestModal('${reqId}', '${safeUserName}')" type="button">Odobri</button>
+            <button class="btn-approve" data-name="${escapeHtml(userName)}" onclick="openApproveRequestModal('${escapeHtml(reqId)}', this.dataset.name)" type="button">Odobri</button>
             <button class="btn-deny" onclick="handleDenyRequest('${reqId}', ${Boolean(req.isConnection)})" type="button">Zavrni</button>
           </div>
         </div>
@@ -1693,7 +1756,7 @@ window.openApproveRequestModal = function (connectionOrRequestId, userName) {
         <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer;">
           <input type="checkbox" name="approveSectorCheck" value="${s.id}" checked style="width: 17px; height: 17px; accent-color: var(--primary);" />
           <span class="sector-color-dot" style="background-color: ${s.color || '#56829d'};"></span>
-          <strong style="font-size: 13.5px;">${s.name}</strong>
+          <strong style="font-size: 13.5px;">${escapeHtml(s.name)}</strong>
         </label>
       `
         )
@@ -1947,7 +2010,7 @@ window.openConnectEmployeeModal = function () {
         <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer;">
           <input type="checkbox" name="connectSectorCheck" value="${s.id}" checked style="width: 17px; height: 17px; accent-color: var(--primary);" />
           <span class="sector-color-dot" style="background-color: ${s.color || '#56829d'};"></span>
-          <strong style="font-size: 13.5px;">${s.name}</strong>
+          <strong style="font-size: 13.5px;">${escapeHtml(s.name)}</strong>
         </label>
       `
         )
@@ -1992,13 +2055,13 @@ window.onConnectEmployeeCodeInput = async function (val) {
 
         if (isAlreadyApproved) {
           if (alreadyConnectedDiv) {
-            alreadyConnectedDiv.innerHTML = `⚠️ Zaposleni <strong>${userName}</strong> je že povezan z vašim podjetjem. Ponovno pošiljanje povabila ni mogoče.`;
+            alreadyConnectedDiv.innerHTML = `⚠️ Zaposleni <strong>${escapeHtml(userName)}</strong> je že povezan z vašim podjetjem. Ponovno pošiljanje povabila ni mogoče.`;
             alreadyConnectedDiv.style.display = "block";
           }
           if (sendBtn) sendBtn.disabled = true;
         } else if (isAlreadyInvited) {
           if (alreadyConnectedDiv) {
-            alreadyConnectedDiv.innerHTML = `⏳ Zaposlenemu <strong>${userName}</strong> ste že poslali povabilo, ki zgoraj čaka na njegovo potrditev.`;
+            alreadyConnectedDiv.innerHTML = `⏳ Zaposlenemu <strong>${escapeHtml(userName)}</strong> ste že poslali povabilo, ki zgoraj čaka na njegovo potrditev.`;
             alreadyConnectedDiv.style.display = "block";
           }
           if (sendBtn) sendBtn.disabled = true;
@@ -2154,7 +2217,7 @@ window.openManageEmployeeSectorsModal = function (employeeId) {
             <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer;">
               <input type="checkbox" name="empSectorCheck" value="${s.id}" ${isChecked ? "checked" : ""} style="width: 17px; height: 17px; accent-color: var(--primary);" />
               <span class="sector-color-dot" style="background-color: ${s.color || '#56829d'};"></span>
-              <strong style="font-size: 13.5px; flex: 1;">${s.name}</strong>
+              <strong style="font-size: 13.5px; flex: 1;">${escapeHtml(s.name)}</strong>
               ${isAssigned ? '<span style="font-size: 11px; font-weight: 700; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 7px; border-radius: 4px;">Dodeljeno</span>' : (isPending ? '<span style="font-size: 11px; font-weight: 700; color: #b45309; background: #fef3c7; border: 1px solid #fde68a; padding: 2px 7px; border-radius: 4px;">⏳ Čaka potrditev</span>' : '')}
             </label>
           `;
@@ -2971,7 +3034,7 @@ function showToast(message, type = "success") {
   `;
 
   const icon = type === "error" ? "⚠️" : "✓";
-  toast.innerHTML = `<span style="color: ${type === "error" ? "#ef4444" : "#10b981"}; font-weight: bold;">${icon}</span> <span>${message}</span>`;
+  toast.innerHTML = `<span style="color: ${type === "error" ? "#ef4444" : "#10b981"}; font-weight: bold;">${icon}</span> <span>${escapeHtml(message)}</span>`;
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -3313,13 +3376,13 @@ function formatHourlyRate(month, employee) {
       .map((r) => {
         if (r.isFixed) {
           const amt = r.netSalary > 0 ? ` (${currency.format(r.netSalary)})` : "";
-          return `${r.sectorName}: Fiksna${amt}`;
+          return `${escapeHtml(r.sectorName)}: Fiksna${amt}`;
         }
         if (r.isProject) {
           const amt = r.netSalary > 0 ? ` (${currency.format(r.netSalary)})` : (r.rate > 0 ? ` (${currency.format(r.rate)}/h)` : "");
-          return `${r.sectorName}: Projekt${amt}`;
+          return `${escapeHtml(r.sectorName)}: Projekt${amt}`;
         }
-        return `${r.sectorName}: ${r.rate > 0 ? `${currency.format(r.rate)}/h` : "-"}`;
+        return `${escapeHtml(r.sectorName)}: ${r.rate > 0 ? `${currency.format(r.rate)}/h` : "-"}`;
       })
       .join("<br/>");
   }
@@ -3523,13 +3586,13 @@ function renderOverviewSchedule() {
       const shiftsChips = regularDayShifts.map((s) => {
         const color = s.color || "#56829d";
         return `
-          <div class="overview-sched-shift-chip" style="border: 1px solid ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="${s.userName || 'Zaposleni'} · ${s.sectorName || ''} (${s.startTime} - ${s.endTime})">
+          <div class="overview-sched-shift-chip" style="border: 1px solid ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="${escapeHtml(s.userName || 'Zaposleni')} · ${escapeHtml(s.sectorName || '')} (${s.startTime} - ${s.endTime})">
             <div>
-              <strong style="font-size: 11px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">${s.userName || 'Izmena'}</strong>
+              <strong style="font-size: 11px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">${escapeHtml(s.userName || 'Izmena')}</strong>
               <div style="font-size: 9.5px; color: var(--muted); font-weight: 600; margin-top: 1px;">🕒 ${s.startTime}–${s.endTime}</div>
             </div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 3px; font-size: 10px; color: var(--muted);">
-              <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${s.sectorName || ''}</span>
+              <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(s.sectorName || '')}</span>
               <span style="font-size: 9.5px; font-weight: 700; color: ${color};">${number.format(s.hours)}h</span>
             </div>
           </div>
@@ -3542,12 +3605,12 @@ function renderOverviewSchedule() {
         const signupsCount = os.signups ? os.signups.length : 0;
         const isFull = signupsCount >= os.requiredSpots;
         return `
-          <div class="overview-sched-shift-chip" style="border: 1px ${isFull ? 'solid #10b981' : 'dashed ' + color}; background: ${isFull ? '#ecfdf5' : 'rgba(245, 158, 11, 0.08)'};" onclick="event.stopPropagation(); openOpenShiftDetailsModal('${os.id}')" title="Odprta izmena: ${os.sectorName || ''} (${signupsCount}/${os.requiredSpots})">
+          <div class="overview-sched-shift-chip" style="border: 1px ${isFull ? 'solid #10b981' : 'dashed ' + color}; background: ${isFull ? '#ecfdf5' : 'rgba(245, 158, 11, 0.08)'};" onclick="event.stopPropagation(); openOpenShiftDetailsModal('${os.id}')" title="Odprta izmena: ${escapeHtml(os.sectorName || '')} (${signupsCount}/${os.requiredSpots})">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
               <span style="font-size: 10px; font-weight: 800; color: ${isFull ? '#10b981' : color}; text-transform: uppercase;">Odprta</span>
               <span style="font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 4px; background: ${isFull ? '#dcfce7; color: #15803d;' : '#fef3c7; color: #b45309;'}">${signupsCount}/${os.requiredSpots}</span>
             </div>
-            <div style="font-size: 10.5px; font-weight: 700; color: var(--ink); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${os.sectorName || ''}</div>
+            <div style="font-size: 10.5px; font-weight: 700; color: var(--ink); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(os.sectorName || '')}</div>
             <div style="font-size: 9.5px; color: var(--muted); margin-top: 1px; font-weight: 600;">🕒 ${os.startTime}–${os.endTime} (${number.format(os.hours)}h)</div>
           </div>
         `;
@@ -3555,8 +3618,8 @@ function renderOverviewSchedule() {
 
       // Render external events
       const extChips = dayExtEvents.slice(0, 2).map((ev) => `
-        <div style="background: rgba(66, 133, 244, 0.09); border: 1px solid rgba(66, 133, 244, 0.25); border-radius: 5px; padding: 3px 5px; font-size: 10px; color: #1e40af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${ev.title || 'Koledar'}">
-          📅 ${ev.title || 'Dogodek'}
+        <div style="background: rgba(66, 133, 244, 0.09); border: 1px solid rgba(66, 133, 244, 0.25); border-radius: 5px; padding: 3px 5px; font-size: 10px; color: #1e40af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(ev.title || 'Koledar')}">
+          📅 ${escapeHtml(ev.title || 'Dogodek')}
         </div>
       `).join("");
 
@@ -3573,7 +3636,7 @@ function renderOverviewSchedule() {
               <span style="font-size: 13px; font-weight: 800; color: var(--ink);">${dayDate.getDate()}. ${SLO_MONTH_NAMES[dayDate.getMonth()].slice(0, 3)}</span>
               ${totalDayHours > 0 ? `<span class="cal-week-hours-badge" style="font-size: 10px; padding: 1px 5px;">${number.format(totalDayHours)}h</span>` : ""}
             </div>
-            ${holidayName ? `<div class="cal-holiday-badge" style="font-size: 9.5px; padding: 1px 4px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${holidayName}">🏛 ${holidayName}</div>` : ""}
+            ${holidayName ? `<div class="cal-holiday-badge" style="font-size: 9.5px; padding: 1px 4px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(holidayName)}">🏛 ${escapeHtml(holidayName)}</div>` : ""}
           </div>
           <div class="overview-sched-day-body">
             ${hasContent ? (shiftsChips + openShiftsChips + extChips) : `<div class="overview-sched-empty-day">Brez izmen</div>`}
@@ -3734,7 +3797,7 @@ function sectorBadgeHTML(sector, showCode = false) {
   return `
     <span class="sector-code-badge" style="background-color: ${color}15; color: ${color}; border: 1px solid ${color}35;">
       <span class="sector-color-dot" style="background-color: ${color};"></span>
-      ${name}${showCode && code ? ` · ${code}` : ""}
+      ${escapeHtml(name)}${showCode && code ? ` · ${code}` : ""}
     </span>
   `;
 }
@@ -3890,7 +3953,7 @@ function employeeRow(employee) {
         <div class="employee-cell">
           <span class="avatar">${initialsText}</span>
           <div style="display: flex; align-items: center; gap: 6px;">
-            <strong>${employee.name}</strong>
+            <strong>${escapeHtml(employee.name)}</strong>
             ${payIndicatorHTML}
           </div>
         </div>
@@ -3954,7 +4017,7 @@ function renderOverview() {
             <div>
               <div class="sector-title-wrap">
                 <span class="sector-color-dot" style="background-color: ${color};"></span>
-                <h3>${sector.name}</h3>
+                <h3>${escapeHtml(sector.name)}</h3>
               </div>
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px;">
                 <p style="margin: 0;">${formatEmployeeCount(stats.employees)} · ${number.format(stats.hours)} h</p>
@@ -4007,7 +4070,7 @@ function renderOverview() {
         return `
           <article class="payroll-row">
             <div>
-              <h3>${employee.name}</h3>
+              <h3>${escapeHtml(employee.name)}</h3>
               <p>${secNames} · ${number.format(hours)} h</p>
             </div>
             <div class="amount">${currency.format(unpaid)}</div>
@@ -4032,17 +4095,17 @@ function renderSectors() {
       .map((sector) => {
         const stats = sectorStats(sector.id);
         const color = sector.color || "#56829d";
-        const notesHtml = sector.notes ? `<p class="sector-notes">${sector.notes}</p>` : "";
+        const notesHtml = sector.notes ? `<p class="sector-notes">${escapeHtml(sector.notes)}</p>` : "";
         return `
           <article class="sector-card" style="border-top: 4px solid ${color};">
             <div>
               <div class="sector-card-header">
                 <div class="sector-title-wrap">
                   <span class="sector-color-dot" style="background-color: ${color};"></span>
-                  <h3>${sector.name}</h3>
+                  <h3>${escapeHtml(sector.name)}</h3>
                 </div>
               </div>
-              <p>${activeMonth().label}</p>
+              <p>${escapeHtml(activeMonth().label)}</p>
               ${notesHtml}
             </div>
             <div class="sector-stats">
@@ -4120,7 +4183,7 @@ function renderResignationNotifications() {
             <span style="width: 36px; height: 36px; border-radius: 50%; background: #fee2e2; color: #dc2626; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">🚪</span>
             <div>
               <div style="font-weight: 800; font-size: 14px; color: #991b1b;">
-                ${emp.name} je podal/a odpoved
+                ${escapeHtml(emp.name)} je podal/a odpoved
               </div>
               <div style="font-size: 12px; color: #b91c1c; margin-top: 2px;">
                 ${sectorNames ? `Sektor: <strong>${sectorNames}</strong> · ` : ""}Delavec je bil premaknjen med Pretekle delavce.
@@ -4206,7 +4269,7 @@ function renderPendingSectorInvitesHTML(employeeId) {
       (s) => `
       <span class="sector-code-badge" style="background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a;" title="Sektor čaka na potrditev zaposlenega v aplikaciji">
         <span>⏳</span>
-        ${s.name} · čaka potrditev
+        ${escapeHtml(s.name)} · čaka potrditev
       </span>
     `
     )
@@ -4277,7 +4340,7 @@ function renderEmployeeRowHTML(employee, monthKey) {
           <span class="avatar" style="${isInvited ? 'background: #fef3c7; color: #d97706; border: 1px solid #fde68a;' : (isDisconnected ? 'background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5;' : '')}">${initials(employee.name)}</span>
           <div>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <strong style="${isDisconnected ? 'color: #dc2626;' : (isInvited ? 'color: #92400e;' : '')}">${employee.name}</strong>
+              <strong style="${isDisconnected ? 'color: #dc2626;' : (isInvited ? 'color: #92400e;' : '')}">${escapeHtml(employee.name)}</strong>
               ${payIndicatorHTML}
             </div>
             ${isResigned ? `<span style="display: block; font-size: 11px; color: #dc2626; font-weight: 700;">Delavec je dal odpoved</span>` : (isDismissed ? `<span style="display: block; font-size: 11px; color: #b91c1c; font-weight: 700;">Zaposleni odpuščen</span>` : (isDisconnected ? `<span style="display: block; font-size: 11px; color: #ef4444; font-weight: 600;">Prekinjena povezava</span>` : ''))}
@@ -4408,7 +4471,7 @@ function renderPendingInvitations() {
     const sectorChips = inv.sectors.map((s) => `
       <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: ${s.color || '#56829d'}18; color: ${s.color || '#56829d'}; border: 1px solid ${s.color || '#56829d'}33;">
         <span style="width: 6px; height: 6px; border-radius: 50%; background: ${s.color || '#56829d'};"></span>
-        ${s.name}
+        ${escapeHtml(s.name)}
       </span>
     `).join("");
 
@@ -4418,7 +4481,7 @@ function renderPendingInvitations() {
           <span class="avatar" style="background: #fef3c7; color: #d97706; border: 1px solid #fde68a; width: 38px; height: 38px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">${initials(inv.userName)}</span>
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <strong style="font-size: 14px; color: var(--ink);">${inv.userName}</strong>
+              <strong style="font-size: 14px; color: var(--ink);">${escapeHtml(inv.userName)}</strong>
               <span style="display: inline-flex; align-items: center; gap: 4px; background: #fef3c7; color: #d97706; border: 1px solid #fde68a; font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 6px;">
                 ⏳ Čaka na odobritev zaposlenega
               </span>
@@ -4710,7 +4773,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
     ? `<span class="chip" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; font-weight: 700; font-size: 11px; padding: 4px 10px;">👤 Ročno ustvarjen profil</span>
        <button type="button" class="ghost-button" onclick="openCreateEmployeeModal('${employee.id}')" style="padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid var(--line); background: #fff;">✏️ Uredi profil</button>
        <button type="button" class="ghost-button" onclick="handleDeleteManualEmployee('${employee.id}')" style="padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid #fecaca; color: #ef4444; background: #fff;">🗑️ Izbriši profil</button>`
-    : "";
+    : `<button type="button" class="ghost-button" onclick="handlePurgeEmployeeHistory('${employee.id}')" style="padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid #fecaca; color: #ef4444; background: #fff;">🗑️ Izbriši profil</button>`;
 
   const empRejectedInvs = (state.rejectedInvitations || []).filter((inv) => {
     if (inv.userId !== employee.id) return false;
@@ -4932,7 +4995,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
                     </div>
                     <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">
                       ${ab.startDate} do ${ab.endDate} · <strong>${workDays} delovnih dni</strong> (${number.format(totalAbHours)} h pri ${ab.hoursPerDay}h/dan)
-                      ${ab.note ? ` · <span style="font-style: italic; color: var(--ink);">${ab.note}</span>` : ""}
+                      ${ab.note ? ` · <span style="font-style: italic; color: var(--ink);">${escapeHtml(ab.note)}</span>` : ""}
                     </div>
                   </div>
                 </div>
@@ -5016,7 +5079,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
                 <div>
                   <div class="sector-title-wrap">
                     <span class="sector-color-dot" style="background-color: ${color};"></span>
-                    <h3 style="margin: 0; font-size: 16px;">${sec.sectorName}</h3>
+                    <h3 style="margin: 0; font-size: 16px;">${escapeHtml(sec.sectorName)}</h3>
                     ${payTypeBadgeHTML}
                   </div>
                   <p class="emp-sector-job-name">${sec.jobName || sec.sectorName}</p>
@@ -5121,7 +5184,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
 
           let badges = [];
           if (holidayName) {
-            badges.push(`<span class="chip" style="background: #fef3c7; color: #b45309; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;" title="Slovenski dela prosti dan: ${holidayName}">🎉 ${holidayName}</span>`);
+            badges.push(`<span class="chip" style="background: #fef3c7; color: #b45309; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;" title="Slovenski dela prosti dan: ${escapeHtml(holidayName)}">🎉 ${escapeHtml(holidayName)}</span>`);
           }
           if (isSun) {
             badges.push(`<span class="chip" style="background: #e0f2fe; color: #0284c7; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;" title="Nedeljsko delo">Nedelja</span>`);
@@ -5144,7 +5207,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
               <td>
                 <span class="sector-code-badge" style="background-color: ${color}15; color: ${color}; border: 1px solid ${color}35;">
                   <span class="sector-color-dot" style="background-color: ${color};"></span>
-                  ${log.sectorName}
+                  ${escapeHtml(log.sectorName)}
                 </span>
               </td>
               <td>${timeInterval}</td>
@@ -5152,7 +5215,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
               <td>${log.isFixed ? `<span class="pay-type-badge pay-type-fixed" style="font-size: 10px; padding: 2px 6px;">Fiksno</span>` : `${currency.format(log.rate)}/h`}</td>
               <td>${travelDisplay}</td>
               <td><strong style="color: var(--primary-dark);">${log.isFixed ? (log.travelExpenses > 0 ? currency.format(log.travelExpenses) : `<span style="color: var(--muted); font-size: 11px;">(v fiksni plači)</span>`) : currency.format(log.earnings)}</strong></td>
-              <td>${log.note ? `<em>${log.note}</em>` : `<span style="color: var(--muted);">-</span>`}</td>
+              <td>${log.note ? `<em>${escapeHtml(log.note)}</em>` : `<span style="color: var(--muted);">-</span>`}</td>
               <td>${paidControl}</td>
               <td style="text-align: center; white-space: nowrap;">
                 <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
@@ -5315,12 +5378,12 @@ function renderSettings() {
                 <div class="job-code-info">
                   <div class="sector-title-wrap">
                     <span class="sector-color-dot" style="background-color: ${color};"></span>
-                    <strong style="font-size: 15px;">${sector.name}</strong>
+                    <strong style="font-size: 15px;">${escapeHtml(sector.name)}</strong>
                   </div>
-                  ${sector.notes ? `<p class="job-code-note">${sector.notes}</p>` : ""}
+                  ${sector.notes ? `<p class="job-code-note">${escapeHtml(sector.notes)}</p>` : ""}
                 </div>
                 <div class="job-code-actions">
-                  <button class="delete-sector-btn" onclick="handleDeleteSector('${sector.id}', '${sector.name.replace(/'/g, "\\'")}')" type="button" title="Izbriši sektor">
+                  <button class="delete-sector-btn" onclick="handleDeleteSector('${escapeHtml(sector.id)}')" type="button" title="Izbriši sektor">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="3 6 5 6 21 6"></polyline>
                       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -5534,7 +5597,7 @@ function renderShiftPresetsSettings() {
           <div class="shift-preset-item-info" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span class="shift-preset-badge">${p.startTime} – ${p.endTime}</span>
             ${daysBadge}
-            ${p.label ? `<span class="shift-preset-label" style="font-weight: 700;">${p.label}</span>` : ""}
+            ${p.label ? `<span class="shift-preset-label" style="font-weight: 700;">${escapeHtml(p.label)}</span>` : ""}
             <span class="shift-preset-duration" style="color: var(--muted); font-size: 11.5px;">(${number.format(totalHours)} ur${isWeekly ? "/teden" : ""})</span>
           </div>
           <button type="button" class="delete-preset-btn" onclick="handleDeleteShiftPreset('${p.id}')" title="Izbriši to hitro izbiro">
@@ -5706,8 +5769,8 @@ window.handleDismissEmployee = async function (employeeId, specificSectorId = nu
   }
 
   const confirmMsg = specificSectorId
-    ? `Ali ste prepričani, da želite zaposlenega "${empName}" odstraniti iz tega sektorja? Povezava bo prekinjena, vsi pretekli podatki in ure pa bodo trajno ohranjeni v vaši evidenci.`
-    : `Ali ste prepričani, da želite odpustiti zaposlenega "${empName}"? Povezava bo prekinjena, vsi pretekli podatki, evidence in ure pa ostanejo trajno shranjeni v vašem 4P dashboardu.`;
+    ? `Ali ste prepričani, da želite zaposlenega "${escapeHtml(empName)}" odstraniti iz tega sektorja? Povezava bo prekinjena, vsi pretekli podatki in ure pa bodo trajno ohranjeni v vaši evidenci.`
+    : `Ali ste prepričani, da želite odpustiti zaposlenega "${escapeHtml(empName)}"? Povezava bo prekinjena, vsi pretekli podatki, evidence in ure pa ostanejo trajno shranjeni v vašem 4P dashboardu.`;
 
   const confirmed = await showConfirmDialog({
     title: specificSectorId ? "Odstranitev iz sektorja" : "Odpust zaposlenega",
@@ -5844,6 +5907,14 @@ window.handlePurgeEmployeeHistory = async function (employeeId) {
         .delete()
         .eq("employer_id", state.currentUser.id)
         .eq("user_id", employeeId);
+
+      if (emp?.connectionId) {
+        await supabaseClient
+          .from("employer_connections")
+          .delete()
+          .eq("id", emp.connectionId)
+          .eq("employer_id", state.currentUser.id);
+      }
     }
 
     // 4. Lokalno čiščenje
@@ -5873,6 +5944,8 @@ window.handlePurgeEmployeeHistory = async function (employeeId) {
 
 // Delete Sector Permanently from Database
 window.handleDeleteSector = async function (sectorId, sectorName) {
+  const _sec = (state.sectors || []).find((x) => String(x.id) === String(sectorId));
+  sectorName = _sec ? _sec.name : (sectorName || "");
   const confirmed = await showConfirmDialog({
     title: "Izbris sektorja",
     message: `Ali ste prepričani, da želite dokončno izbrisati sektor "${sectorName}" iz baze podatkov?`,
@@ -5910,14 +5983,14 @@ window.handleDeleteSector = async function (sectorId, sectorName) {
 function renderFilters() {
   const sectorOptions = `
     <option value="all">Vsi sektorji</option>
-    ${state.sectors.map((sector) => `<option value="${sector.id}">${sector.name} (${sector.code})</option>`).join("")}
+    ${state.sectors.map((sector) => `<option value="${sector.id}">${escapeHtml(sector.name)} (${sector.code})</option>`).join("")}
   `;
   if ($("#sectorFilter")) $("#sectorFilter").innerHTML = sectorOptions;
   if ($("#calSectorFilter")) $("#calSectorFilter").innerHTML = sectorOptions;
 
   const employeeOptions = `
     <option value="all">Vsi zaposleni</option>
-    ${state.employees.map((emp) => `<option value="${emp.id}">${emp.name}</option>`).join("")}
+    ${state.employees.map((emp) => `<option value="${emp.id}">${escapeHtml(emp.name)}</option>`).join("")}
   `;
   if ($("#calEmployeeFilter")) $("#calEmployeeFilter").innerHTML = employeeOptions;
 }
@@ -5984,7 +6057,7 @@ function renderSectorEmployeeRow(employee, sectorId, monthKey) {
         <div class="person">
           <span class="avatar">${initials(employee.name)}</span>
           <div style="display: flex; align-items: center; gap: 6px;">
-            <strong>${employee.name}</strong>
+            <strong>${escapeHtml(employee.name)}</strong>
             ${payIndicatorHTML}
           </div>
         </div>
@@ -6008,7 +6081,7 @@ function formatSectorPageTitle(sector) {
   return `
     <span class="sector-title-wrap" style="display: inline-flex; align-items: center; gap: 10px;">
       <span class="sector-color-dot" style="background-color: ${color}; width: 14px; height: 14px;"></span>
-      <span>${sector.name}</span>
+      <span>${escapeHtml(sector.name)}</span>
     </span>
   `;
 }
@@ -6099,7 +6172,7 @@ function renderSectorDetail(sectorId) {
     const prevVal = filterEl.value || "all";
     filterEl.innerHTML = `
       <option value="all">Vsi zaposleni (${sectorEmployees.length})</option>
-      ${sectorEmployees.map((emp) => `<option value="${emp.id}">${emp.name}</option>`).join("")}
+      ${sectorEmployees.map((emp) => `<option value="${emp.id}">${escapeHtml(emp.name)}</option>`).join("")}
     `;
     if (prevVal === "all" || sectorEmployees.some((e) => e.id === prevVal)) {
       filterEl.value = prevVal;
@@ -6159,8 +6232,8 @@ function renderSectorDetail(sectorId) {
   }
 
   $("#sectorDetailSubtitle").innerHTML = selectedEmpId === "all"
-    ? `<strong style="color: var(--primary);">${monthObj.label}</strong> · ${formatEmployeeCount(stats.employees)} · ${number.format(stats.hours)} h · ${currency.format(stats.earnings)}${stats.travelExpenses > 0 ? ` (vključuje ${currency.format(stats.travelExpenses)} potnih stroškov)` : ""}${sector.notes ? ` · ${sector.notes}` : ""}`
-    : `<strong style="color: var(--primary);">${monthObj.label}</strong> · <strong>${displayedEmployees[0]?.name || ""}</strong> · ${number.format(dispHours)} h · ${currency.format(dispEarnings)}${dispTravel > 0 ? ` (vključuje ${currency.format(dispTravel)} potnih stroškov)` : ""}`;
+    ? `<strong style="color: var(--primary);">${escapeHtml(monthObj.label)}</strong> · ${formatEmployeeCount(stats.employees)} · ${number.format(stats.hours)} h · ${currency.format(stats.earnings)}${stats.travelExpenses > 0 ? ` (vključuje ${currency.format(stats.travelExpenses)} potnih stroškov)` : ""}${sector.notes ? ` · ${escapeHtml(sector.notes)}` : ""}`
+    : `<strong style="color: var(--primary);">${escapeHtml(monthObj.label)}</strong> · <strong>${displayedEmployees[0]?.name || ""}</strong> · ${number.format(dispHours)} h · ${currency.format(dispEarnings)}${dispTravel > 0 ? ` (vključuje ${currency.format(dispTravel)} potnih stroškov)` : ""}`;
 
   // Posodobi metrike za izbrani mesec
   if ($("#sectorDetailTotalHours")) {
@@ -6288,7 +6361,7 @@ function renderSchedule() {
     empSelect.innerHTML = `
       <option value="all" ${currentVal === "all" ? "selected" : ""}>Vsi zaposleni</option>
       ${state.employees
-        .map((e) => `<option value="${e.id}" ${currentVal === e.id ? "selected" : ""}>${e.name}</option>`)
+        .map((e) => `<option value="${e.id}" ${currentVal === e.id ? "selected" : ""}>${escapeHtml(e.name)}</option>`)
         .join("")}
     `;
   }
@@ -6343,7 +6416,7 @@ function renderScheduleSectorDropdown() {
   secSelect.innerHTML = `
     <option value="all" ${currentVal === "all" ? "selected" : ""}>Vsa delovna mesta</option>
     ${state.sectors
-      .map((s) => `<option value="${s.id}" ${currentVal === s.id ? "selected" : ""}>${s.name}</option>`)
+      .map((s) => `<option value="${s.id}" ${currentVal === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`)
       .join("")}
   `;
 }
@@ -6445,7 +6518,7 @@ function renderScheduleMonthView(container, dateObj, shifts) {
         <div class="schedule-cell-top">
           <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden;">
             <span class="cal-day-num outside-num">${dayNum}</span>
-            ${prevHoliday ? `<span class="cal-holiday-badge outside-holiday" title="${prevHoliday}">${prevHoliday}</span>` : ""}
+            ${prevHoliday ? `<span class="cal-holiday-badge outside-holiday" title="${escapeHtml(prevHoliday)}">${escapeHtml(prevHoliday)}</span>` : ""}
           </div>
         </div>
       </div>
@@ -6483,9 +6556,9 @@ function renderScheduleMonthView(container, dateObj, shifts) {
       extEventsHtml = dayExtEvents
         .map(
           (ev) => `
-            <div class="cal-personal-event-chip" onclick="event.stopPropagation();" title="Osebni dogodek: ${ev.title}${ev.startTime ? ` (${ev.startTime}–${ev.endTime})` : ''}">
+            <div class="cal-personal-event-chip" onclick="event.stopPropagation();" title="Osebni dogodek: ${escapeHtml(ev.title)}${ev.startTime ? ` (${ev.startTime}–${ev.endTime})` : ''}">
               <span style="font-size: 11px;">📅</span>
-              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">${ev.startTime ? `<strong style="font-weight: 700; margin-right: 2px;">${ev.startTime}</strong> ` : ''}${ev.title}</span>
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">${ev.startTime ? `<strong style="font-weight: 700; margin-right: 2px;">${ev.startTime}</strong> ` : ''}${escapeHtml(ev.title)}</span>
             </div>
           `
         )
@@ -6506,7 +6579,7 @@ function renderScheduleMonthView(container, dateObj, shifts) {
                 <span style="font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: ${isFull ? '#dcfce7; color: #15803d;' : '#fef3c7; color: #b45309;'}">${signupsCount}/${s.requiredSpots}</span>
               </div>
               <div class="schedule-shift-chip-main" style="margin-top: 2px;">
-                <div class="schedule-shift-chip-sector" style="font-size: 11px; font-weight: 700; color: var(--ink);">● ${s.sectorName}</div>
+                <div class="schedule-shift-chip-sector" style="font-size: 11px; font-weight: 700; color: var(--ink);">● ${escapeHtml(s.sectorName)}</div>
                 <div class="schedule-shift-chip-time" style="font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 1px;"><span class="shift-time-icon">🕒</span> ${s.startTime}–${s.endTime} (${number.format(s.hours)}h)</div>
               </div>
             </div>
@@ -6523,11 +6596,11 @@ function renderScheduleMonthView(container, dateObj, shifts) {
           return `
             <div class="schedule-shift-chip" style="border: 1px solid ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="Kliknite za urejanje izmene">
               <div class="schedule-shift-chip-main">
-                <strong class="schedule-shift-chip-emp">${s.userName}</strong>
+                <strong class="schedule-shift-chip-emp">${escapeHtml(s.userName)}</strong>
                 <span class="schedule-shift-chip-time"><span class="shift-time-icon">🕒</span> ${s.startTime}–${s.endTime}</span>
               </div>
               <div class="schedule-shift-chip-meta">
-                <span class="schedule-shift-chip-sector" style="color: ${color};">● ${s.sectorName}</span>
+                <span class="schedule-shift-chip-sector" style="color: ${color};">● ${escapeHtml(s.sectorName)}</span>
                 <span class="schedule-shift-chip-hours">${number.format(s.hours)}h</span>
               </div>
               ${s.note ? `<span class="schedule-shift-chip-note">${formatShiftNoteChip(s.note)}</span>` : ""}
@@ -6544,10 +6617,10 @@ function renderScheduleMonthView(container, dateObj, shifts) {
       absencesHtml = `
         <div class="schedule-cell-absences-wrap">
           ${dayAbsences.map((ab) => `
-            <div class="schedule-absence-chip ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${ab.userName} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za podrobnosti.">
+            <div class="schedule-absence-chip ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${escapeHtml(ab.userName)} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za podrobnosti.">
               <div style="display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;">
                 <span style="font-size: 10px;">${ab.type === 'vacation' ? '🌴' : (ab.type === 'sick_leave' ? '🩺' : '📋')}</span>
-                <span style="font-size: 10px; font-weight: 700; color: #b91c1c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Odsoten: ${ab.userName}</span>
+                <span style="font-size: 10px; font-weight: 700; color: #b91c1c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Odsoten: ${escapeHtml(ab.userName)}</span>
               </div>
               <span style="font-size: 9px; font-weight: 800; flex-shrink: 0; padding: 1px 4px; border-radius: 3px; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;">${getAbsenceTypeShortLabel(ab.type)}</span>
             </div>
@@ -6562,7 +6635,7 @@ function renderScheduleMonthView(container, dateObj, shifts) {
           <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden;">
             <span class="cal-day-num ${isToday ? "is-today-badge" : ""}">${d}</span>
             ${isToday ? `<span class="today-indicator-pill">Danes</span>` : ""}
-            ${holidayName ? `<span class="cal-holiday-badge" title="${holidayName}">${holidayName}</span>` : ""}
+            ${holidayName ? `<span class="cal-holiday-badge" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</span>` : ""}
           </div>
           <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
             ${totalDayHours > 0 ? `<span class="cal-day-hours-badge" title="${number.format(totalDayHours)} načrtovanih ur">${number.format(totalDayHours)} h</span>` : ""}
@@ -6593,7 +6666,7 @@ function renderScheduleMonthView(container, dateObj, shifts) {
         <div class="schedule-cell-top">
           <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden;">
             <span class="cal-day-num outside-num">${n}</span>
-            ${nextHoliday ? `<span class="cal-holiday-badge outside-holiday" title="${nextHoliday}">${nextHoliday}</span>` : ""}
+            ${nextHoliday ? `<span class="cal-holiday-badge outside-holiday" title="${escapeHtml(nextHoliday)}">${escapeHtml(nextHoliday)}</span>` : ""}
           </div>
         </div>
       </div>
@@ -6657,7 +6730,7 @@ function renderScheduleWeekView(container, days, shifts) {
               <div style="display: flex; flex-direction: column; gap: 3px; margin-top: 4px;">
                 <div style="display: flex; align-items: center; gap: 5px;">
                   <span class="sector-color-dot" style="background-color: ${color}; width: 7px; height: 7px;"></span>
-                  <strong style="font-size: 12px; color: var(--ink);">${s.sectorName}</strong>
+                  <strong style="font-size: 12px; color: var(--ink);">${escapeHtml(s.sectorName)}</strong>
                 </div>
                 <div style="font-size: 11px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 4px;">
                   <span>🕒</span>
@@ -6682,12 +6755,12 @@ function renderScheduleWeekView(container, days, shifts) {
       extEventsHtml = dayExtEvents
         .map(
           (ev) => `
-            <div class="cal-personal-event-chip" style="margin-bottom: 6px; padding: 6px 9px; border-left: 3.5px solid #8b5cf6; background: #f5f3ff; border: 1px solid #ddd6fe; border-left-width: 3.5px; border-radius: 7px;" title="Osebni dogodek: ${ev.title}">
+            <div class="cal-personal-event-chip" style="margin-bottom: 6px; padding: 6px 9px; border-left: 3.5px solid #8b5cf6; background: #f5f3ff; border: 1px solid #ddd6fe; border-left-width: 3.5px; border-radius: 7px;" title="Osebni dogodek: ${escapeHtml(ev.title)}">
               <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 2px;">
                 <span style="font-size: 10px;">📅</span>
                 <span style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #7c3aed;">Osebni dogodek</span>
               </div>
-              <div style="font-weight: 700; color: #4c1d95; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${ev.title}</div>
+              <div style="font-weight: 700; color: #4c1d95; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(ev.title)}</div>
               <div style="font-size: 10px; color: #6d28d9; margin-top: 1px;">${ev.startTime ? `${ev.startTime}${ev.endTime ? ' – ' + ev.endTime : ''}` : 'Celodnevno'}</div>
             </div>
           `
@@ -6702,17 +6775,17 @@ function renderScheduleWeekView(container, days, shifts) {
       absencesWeekHtml = `
         <div class="schedule-week-absences-section">
           ${dayAbsences.map((ab) => `
-            <div class="schedule-week-absence-card ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${ab.userName} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za podrobnosti.">
+            <div class="schedule-week-absence-card ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${escapeHtml(ab.userName)} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za podrobnosti.">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                 <span style="font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b91c1c;">
                   <span>${ab.type === 'vacation' ? '🌴' : (ab.type === 'sick_leave' ? '🩺' : '📋')}</span>
-                  <span>Odsoten: <strong>${ab.userName}</strong></span>
+                  <span>Odsoten: <strong>${escapeHtml(ab.userName)}</strong></span>
                 </span>
                 <span style="font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;">
                   ${getAbsenceTypeLabel(ab.type)}
                 </span>
               </div>
-              ${ab.note ? `<div style="font-size: 10px; color: #b91c1c; opacity: 0.85; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${ab.note}</div>` : ""}
+              ${ab.note ? `<div style="font-size: 10px; color: #b91c1c; opacity: 0.85; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(ab.note)}</div>` : ""}
             </div>
           `).join("")}
         </div>
@@ -6731,7 +6804,7 @@ function renderScheduleWeekView(container, days, shifts) {
               <div class="schedule-week-shift-emp-stacked">
                 <div class="schedule-week-shift-emp">
                   <span class="avatar" style="width: 24px; height: 24px; font-size: 9.5px; flex-shrink: 0;">${initials(s.userName)}</span>
-                  <strong style="font-size: 13px; color: var(--ink); line-height: 1.2;">${s.userName}</strong>
+                  <strong style="font-size: 13px; color: var(--ink); line-height: 1.2;">${escapeHtml(s.userName)}</strong>
                 </div>
                 <div class="schedule-week-shift-time-stacked" style="margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 4px;">
                   <span>🕒</span>
@@ -6742,7 +6815,7 @@ function renderScheduleWeekView(container, days, shifts) {
               <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding-top: 5px; border-top: 1px solid var(--line);">
                 <span class="sector-code-badge" style="background-color: ${color}15; color: ${color}; border: 1px solid ${color}35; font-size: 10px; padding: 1px 6px;">
                   <span class="sector-color-dot" style="background-color: ${color}; width: 6px; height: 6px;"></span>
-                  ${s.sectorName}
+                  ${escapeHtml(s.sectorName)}
                 </span>
                 <strong style="font-size: 12px; color: var(--ink);">${number.format(s.hours)} ur</strong>
               </div>
@@ -6765,7 +6838,7 @@ function renderScheduleWeekView(container, days, shifts) {
           <div class="cal-week-date-row" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
             <div style="display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;">
               <span class="cal-week-date-num ${isToday ? "is-today-badge" : ""}">${dayDate.getDate()}. ${SLO_MONTH_NAMES[dayDate.getMonth()].slice(0, 3)}</span>
-              ${holidayName ? `<span class="cal-holiday-badge" title="${holidayName}">${holidayName}</span>` : ""}
+              ${holidayName ? `<span class="cal-holiday-badge" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</span>` : ""}
             </div>
             ${totalDayHours > 0 ? `<span class="cal-week-hours-badge" style="flex-shrink: 0;">${number.format(totalDayHours)} h</span>` : ""}
           </div>
@@ -7102,9 +7175,9 @@ window.populateModalShiftEmployees = function (selectedDate, currentSelectedId) 
         const isSelected = e.id === currentSelectedId;
         if (absence) {
           const typeLabel = getAbsenceTypeLabel(absence.type);
-          return `<option value="${e.id}" disabled style="color: #dc2626; font-weight: 700; background: #fef2f2;" ${isSelected ? 'selected' : ''}>⚠️ ${e.name} (Odsoten - ${typeLabel})</option>`;
+          return `<option value="${e.id}" disabled style="color: #dc2626; font-weight: 700; background: #fef2f2;" ${isSelected ? 'selected' : ''}>⚠️ ${escapeHtml(e.name)} (Odsoten - ${typeLabel})</option>`;
         }
-        return `<option value="${e.id}" ${isSelected ? 'selected' : ''}>${e.name}</option>`;
+        return `<option value="${e.id}" ${isSelected ? 'selected' : ''}>${escapeHtml(e.name)}</option>`;
       })
       .join("")}
   `;
@@ -7154,7 +7227,7 @@ window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSec
     secSelect.innerHTML = `
       <option value="">Izberite sektor...</option>
       ${state.sectors
-        .map((s) => `<option value="${s.id}">${s.name}</option>`)
+        .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
         .join("")}
     `;
   }
@@ -7201,7 +7274,7 @@ window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSec
       } else {
         signupsList.innerHTML = signups.map((su) => `
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 4px 0; border-bottom: 1px solid #f1f5f9;">
-            <span><strong>${su.userName}</strong></span>
+            <span><strong>${escapeHtml(su.userName)}</strong></span>
             <button type="button" onclick="handleRemoveOpenShiftSignup('${openShift.id}', '${su.id || ''}', '${su.userId}')" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 11px; font-weight: 700;">Odstrani</button>
           </div>
         `).join("");
@@ -7356,7 +7429,7 @@ window.openOpenShiftDetailsModal = function (openShiftId) {
           <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Sektor / Delovno mesto</div>
           <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
             <span class="sector-color-dot" style="background-color: ${color}; width: 8px; height: 8px;"></span>
-            <strong style="font-size: 14px; color: var(--ink);">${openShift.sectorName || 'Sektor'}</strong>
+            <strong style="font-size: 14px; color: var(--ink);">${escapeHtml(openShift.sectorName || 'Sektor')}</strong>
           </div>
         </div>
         <div>
@@ -7398,7 +7471,7 @@ window.openOpenShiftDetailsModal = function (openShiftId) {
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span class="avatar" style="width: 26px; height: 26px; font-size: 10px; font-weight: 700; background: ${color}20; color: ${color};">${initials(su.userName)}</span>
                   <div>
-                    <strong style="font-size: 13px; color: var(--ink); display: block;">${su.userName}</strong>
+                    <strong style="font-size: 13px; color: var(--ink); display: block;">${escapeHtml(su.userName)}</strong>
                   </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px;">
@@ -7423,7 +7496,7 @@ window.openOpenShiftDetailsModal = function (openShiftId) {
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span class="avatar" style="width: 26px; height: 26px; font-size: 10px; font-weight: 700; background: rgba(225, 29, 72, 0.15); color: #e11d48;">${initials(dec.userName)}</span>
                   <div>
-                    <strong style="font-size: 13px; color: #9f1239; display: block;">${dec.userName}</strong>
+                    <strong style="font-size: 13px; color: #9f1239; display: block;">${escapeHtml(dec.userName)}</strong>
                   </div>
                 </div>
                 <div>
@@ -7536,7 +7609,7 @@ window.openDayDetailsModal = function (dateStr) {
     if (holidayName) {
       holidayBadgeEl.style.display = "inline-flex";
       holidayBadgeEl.textContent = `🇸🇮 ${holidayName}`;
-      holidayBadgeEl.title = `Praznik: ${holidayName}`;
+      holidayBadgeEl.title = `Praznik: ${escapeHtml(holidayName)}`;
     } else {
       holidayBadgeEl.style.display = "none";
     }
@@ -7582,7 +7655,7 @@ window.openDayDetailsModal = function (dateStr) {
       <div style="display: flex; align-items: center; gap: 10px; background: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 10px 14px;">
         <span style="font-size: 20px;">🎉</span>
         <div>
-          <div style="font-weight: 800; font-size: 13.5px; color: #92400e;">${holidayName}</div>
+          <div style="font-weight: 800; font-size: 13.5px; color: #92400e;">${escapeHtml(holidayName)}</div>
           <div style="font-size: 11.5px; color: #b45309;">Dela prost dan v Republiki Sloveniji</div>
         </div>
       </div>
@@ -7604,7 +7677,7 @@ window.openDayDetailsModal = function (dateStr) {
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f5f3ff; border: 1px solid #ddd6fe; border-left: 3.5px solid #8b5cf6; border-radius: 8px; padding: 8px 12px;">
               <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
                 <span style="font-size: 14px;">🔒</span>
-                <span style="font-weight: 700; font-size: 13px; color: #4c1d95; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${ev.title}</span>
+                <span style="font-weight: 700; font-size: 13px; color: #4c1d95; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(ev.title)}</span>
               </div>
               <div style="font-size: 11.5px; font-weight: 700; color: #6d28d9; white-space: nowrap; flex-shrink: 0; background: #ede9fe; padding: 2px 8px; border-radius: 5px;">
                 ${ev.startTime ? `${ev.startTime} – ${ev.endTime || ''}` : 'Celodnevno'}
@@ -7632,7 +7705,7 @@ window.openDayDetailsModal = function (dateStr) {
               <div style="background: ${isFull ? '#ecfdf5' : '#ffffff'}; border: 1px ${isFull ? 'solid #10b981' : 'dashed ' + color}; border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: all 0.15s ease;" onclick="closeDayDetailsModal(); openOpenShiftDetailsModal('${os.id}');" title="Kliknite za podrobnosti odprte izmene">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                   <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="font-weight: 800; font-size: 13px; color: ${isFull ? '#10b981' : color};">${os.sectorName}</span>
+                    <span style="font-weight: 800; font-size: 13px; color: ${isFull ? '#10b981' : color};">${escapeHtml(os.sectorName)}</span>
                     <span style="font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: ${isFull ? '#dcfce7; color: #15803d;' : '#fef3c7; color: #b45309;'}">${signupsCount}/${os.requiredSpots} mest</span>
                   </div>
                   <div style="font-size: 12px; font-weight: 700; color: var(--ink);">
@@ -7644,7 +7717,7 @@ window.openDayDetailsModal = function (dateStr) {
                     ${os.signups.map((su) => `
                       <span style="display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--ink);">
                         <span class="avatar" style="width: 14px; height: 14px; font-size: 8px;">${initials(su.userName)}</span>
-                        ${su.userName}
+                        ${escapeHtml(su.userName)}
                       </span>
                     `).join("")}
                   </div>
@@ -7679,13 +7752,13 @@ window.openDayDetailsModal = function (dateStr) {
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span style="font-size: 18px;">${ab.type === 'vacation' ? '🌴' : (ab.type === 'sick_leave' ? '🩺' : '📋')}</span>
                   <div>
-                    <div style="font-weight: 800; font-size: 13.5px; color: var(--ink);">Odsoten: ${ab.userName}</div>
+                    <div style="font-weight: 800; font-size: 13.5px; color: var(--ink);">Odsoten: ${escapeHtml(ab.userName)}</div>
                     <div style="font-size: 11px; color: var(--muted);">${ab.startDate} do ${ab.endDate} (${ab.hoursPerDay} h/dan)</div>
                   </div>
                 </div>
                 <span class="absence-badge-pill ${ab.type}">${getAbsenceTypeLabel(ab.type)} (${ab.payRatePercent} %)</span>
               </div>
-              ${ab.note ? `<div style="margin-top: 6px; font-size: 11.5px; color: var(--muted); font-style: italic;">${ab.note}</div>` : ""}
+              ${ab.note ? `<div style="margin-top: 6px; font-size: 11.5px; color: var(--muted); font-style: italic;">${escapeHtml(ab.note)}</div>` : ""}
             </div>
           `).join("")}
         </div>
@@ -7724,11 +7797,11 @@ window.openDayDetailsModal = function (dateStr) {
                 <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
                   <span class="avatar" style="width: 32px; height: 32px; font-size: 11px; flex-shrink: 0; background: ${color}20; color: ${color}; font-weight: 700;">${initials(s.userName)}</span>
                   <div style="min-width: 0;">
-                    <div style="font-weight: 700; font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.userName}</div>
+                    <div style="font-weight: 700; font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(s.userName)}</div>
                     <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
                       <span class="sector-code-badge" style="background-color: ${color}15; color: ${color}; border: 1px solid ${color}35; font-size: 10px; padding: 1px 6px;">
                         <span class="sector-color-dot" style="background-color: ${color}; width: 6px; height: 6px;"></span>
-                        ${s.sectorName}
+                        ${escapeHtml(s.sectorName)}
                       </span>
                     </div>
                   </div>
@@ -7809,7 +7882,7 @@ window.openAbsenceModal = function (defaultUserId, defaultDate) {
     empSelect.innerHTML = `
       <option value="">Izberite zaposlenega...</option>
       ${activeEmployees
-        .map((e) => `<option value="${e.id}">${e.name}</option>`)
+        .map((e) => `<option value="${e.id}">${escapeHtml(e.name)}</option>`)
         .join("")}
     `;
     if (defaultUserId && activeEmployees.some((e) => e.id === defaultUserId)) {
@@ -7932,7 +8005,7 @@ window.renderExistingAbsencesForEmployee = function (userId) {
               </div>
               <div style="font-size: 11px; color: var(--muted); margin-top: 1px;">
                 ${formatEuDateShort(ab.startDate)} do ${formatEuDateShort(ab.endDate)} · ${workDays} dni (${number.format(totalHours)} h)
-                ${ab.note ? ` · <span style="font-style: italic;">${ab.note}</span>` : ""}
+                ${ab.note ? ` · <span style="font-style: italic;">${escapeHtml(ab.note)}</span>` : ""}
               </div>
             </div>
           </div>
@@ -7986,7 +8059,7 @@ window.handleAbsenceFormSubmit = async function (e) {
   if (overlappingAbsence) {
     const existingType = getAbsenceTypeLabel(overlappingAbsence.type);
     showNotification(
-      `Napaka: Zaposleni ${employee.name} že ima vneseno odsotnost (${existingType}: ${overlappingAbsence.startDate} do ${overlappingAbsence.endDate}). Za istega zaposlenega ne morete vnesti več odsotnosti na isti dan!`,
+      `Napaka: Zaposleni ${escapeHtml(employee.name)} že ima vneseno odsotnost (${existingType}: ${overlappingAbsence.startDate} do ${overlappingAbsence.endDate}). Za istega zaposlenega ne morete vnesti več odsotnosti na isti dan!`,
       "error"
     );
     return;
@@ -8042,7 +8115,7 @@ window.handleAbsenceFormSubmit = async function (e) {
   }
 
   closeAbsenceModal();
-  showNotification(`Odsotnost (${getAbsenceTypeLabel(type)}) za ${employee.name} je bila uspešno shranjena.`, "success");
+  showNotification(`Odsotnost (${getAbsenceTypeLabel(type)}) za ${escapeHtml(employee.name)} je bila uspešno shranjena.`, "success");
 
   renderSchedule();
   if (state.activeEmployeeId) {
@@ -8215,7 +8288,7 @@ function renderShiftModalPresets() {
         }
       }
 
-      const labelPart = p.label ? `<span style="font-weight: 700; color: var(--primary-dark); margin-right: 4px;">${p.label}:</span>` : "";
+      const labelPart = p.label ? `<span style="font-weight: 700; color: var(--primary-dark); margin-right: 4px;">${escapeHtml(p.label)}:</span>` : "";
       const scopeIcon = isWeekly ? "📅 " : "";
       const scopeBadge = isWeekly ? `<span style="font-size: 10px; background: rgba(86, 130, 157, 0.16); color: var(--primary-dark); padding: 1px 5px; border-radius: 4px; margin-right: 4px; font-weight: 700;">${scopeLabel}</span>` : "";
 
@@ -8355,8 +8428,8 @@ function generateScheduleICalendar() {
     const endStr = `${endCleanDate}T${eh.padStart(2, "0")}${em.padStart(2, "0")}00`;
 
     const uid = `shift-${s.id || Math.random().toString(36).slice(2)}@finance4p.si`;
-    const summary = `${s.userName || "Zaposleni"} · ${s.sectorName || "Delo"}`;
-    const desc = `Zaposleni: ${s.userName || "Zaposleni"}\\nDelovno mesto: ${s.sectorName || ""}\\nČas izmene: ${s.startTime} – ${s.endTime} (${s.hours || 0} ur)${s.note ? `\\nOpomba: ${s.note}` : ""}\\n\\nUrnik Finance 4P`;
+    const summary = `${escapeHtml(s.userName || "Zaposleni")} · ${escapeHtml(s.sectorName || "Delo")}`;
+    const desc = `Zaposleni: ${escapeHtml(s.userName || "Zaposleni")}\\nDelovno mesto: ${escapeHtml(s.sectorName || "")}\\nČas izmene: ${s.startTime} – ${s.endTime} (${s.hours || 0} ur)${s.note ? `\\nOpomba: ${escapeHtml(s.note)}` : ""}\\n\\nUrnik Finance 4P`;
     const location = s.sectorName || "";
 
     lines.push("BEGIN:VEVENT");
@@ -8395,8 +8468,8 @@ function generateScheduleICalendar() {
 
     const signupsCount = os.signups ? os.signups.length : 0;
     const uid = `open-shift-${os.id || Math.random().toString(36).slice(2)}@finance4p.si`;
-    const summary = `Odprta izmena: ${os.sectorName || "Delo"} (${signupsCount}/${os.requiredSpots || 1})`;
-    const desc = `Odprta izmena: ${os.sectorName || ""}\\nPotrebno oseb: ${os.requiredSpots || 1}\\nPrijavljenih: ${signupsCount}\\nČas: ${os.startTime} – ${os.endTime} (${os.hours || 0} ur)${os.note ? `\\nOpomba: ${os.note}` : ""}\\n\\nUrnik Finance 4P`;
+    const summary = `Odprta izmena: ${escapeHtml(os.sectorName || "Delo")} (${signupsCount}/${os.requiredSpots || 1})`;
+    const desc = `Odprta izmena: ${escapeHtml(os.sectorName || "")}\\nPotrebno oseb: ${os.requiredSpots || 1}\\nPrijavljenih: ${signupsCount}\\nČas: ${os.startTime} – ${os.endTime} (${os.hours || 0} ur)${os.note ? `\\nOpomba: ${escapeHtml(os.note)}` : ""}\\n\\nUrnik Finance 4P`;
 
     lines.push("BEGIN:VEVENT");
     lines.push(`UID:${uid}`);
@@ -8415,17 +8488,35 @@ function generateScheduleICalendar() {
   return lines.join("\r\n");
 }
 
+function generateCalendarFeedToken() {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return "4p_feed_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function getCalendarFeedToken() {
   let token = localStorage.getItem(getUserStorageKey("calendar_feed_token"));
-  if (!token || token.length < 16) {
-    const randomHex = typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID().replace(/-/g, "")
-      : Math.random().toString(36).slice(2) + Date.now().toString(36);
-    token = `4p_feed_${randomHex}`;
+  if (!token || token.length < 32) {
+    token = generateCalendarFeedToken();
     localStorage.setItem(getUserStorageKey("calendar_feed_token"), token);
   }
   return token;
 }
+
+// Ponastavi povezavo koledarja: nov naključen žeton, stara povezava takoj preneha delovati.
+window.resetCalendarFeedToken = async function () {
+  const confirmed = await showConfirmDialog({
+    title: "Ponastavitev povezave koledarja",
+    message: "Obstoječa povezava za naročnino na koledar bo prenehala delovati. Povezavo boste morali ponovno dodati v svoj koledar. Nadaljujem?",
+    confirmText: "Ponastavi",
+    cancelText: "Prekliči",
+    isDanger: true,
+  });
+  if (!confirmed) return;
+  localStorage.setItem(getUserStorageKey("calendar_feed_token"), generateCalendarFeedToken());
+  await syncCalendarFeedToSupabase();
+  showToast("Povezava koledarja je ponastavljena. Stara povezava ne deluje več.", "success");
+};
 
 function getCalendarFeedUrls() {
   const token = getCalendarFeedToken();
@@ -8443,7 +8534,7 @@ async function syncCalendarFeedToSupabase() {
       {
         employer_id: state.currentUser.id,
         token: token,
-        calendar_name: `Urnik 4P - ${state.companyName || "Moje podjetje"}`,
+        calendar_name: `Urnik 4P - ${escapeHtml(state.companyName || "Moje podjetje")}`,
         calendar_data: icsData,
         updated_at: new Date().toISOString(),
       },
@@ -8655,7 +8746,7 @@ function updateExternalCalStatusUI(corsWarning = false) {
                   <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 6px; padding: 4px 8px; font-size: 11px;">
                     <div style="display: flex; align-items: center; gap: 5px; min-width: 0;">
                       <span style="color: #8b5cf6;">📅</span>
-                      <span style="font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${ev.title}</span>
+                      <span style="font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(ev.title)}</span>
                     </div>
                     <div style="font-size: 10px; color: #6d28d9; white-space: nowrap; flex-shrink: 0; font-weight: 600;">
                       ${dayNum}. ${mName}.${ev.startTime ? ` ob ${ev.startTime}` : ""}
@@ -9066,7 +9157,7 @@ window.populateShiftRecurringTasksDropdown = function () {
     optionsHtml = `<option value="">Ni še shranjenih rednih predlog</option>`;
   } else {
     optionsHtml += recurringTasks.map(t => {
-      const locStr = t.location ? ` [${t.location}]` : "";
+      const locStr = t.location ? ` [${escapeHtml(t.location)}]` : "";
       return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)}${escapeHtml(locStr)}</option>`;
     }).join("");
   }
@@ -9706,7 +9797,7 @@ window.closeTaskModal = function () {
 
 window.confirmDeleteTask = async function (taskId) {
   const task = (state.tasks || []).find(t => t.id === taskId);
-  const taskTitle = task ? `"${task.title}"` : "to nalogo";
+  const taskTitle = task ? `"${escapeHtml(task.title)}"` : "to nalogo";
   const ok = await window.showConfirmDialog({
     title: "Izbris naloge",
     message: `Ali ste prepričani, da želite izbrisati zadolžitev ${taskTitle}?`,
@@ -9994,7 +10085,7 @@ $("#sectorModalForm")?.addEventListener("submit", async (event) => {
   const notes = $("#modalSectorNotes") ? $("#modalSectorNotes").value.trim() : "";
   const id = `${slugify(name)}-${Date.now().toString(36)}`;
   const currentUserId = state.currentUser ? state.currentUser.id : "";
-  const notesWithTag = currentUserId ? `[emp:${currentUserId}] ${notes}`.trim() : notes;
+  const notesWithTag = currentUserId ? `[emp:${currentUserId}] ${escapeHtml(notes)}`.trim() : notes;
 
   // Optimistic instant UI update
   state.sectors.push({ id, name, color, notes });
@@ -10496,11 +10587,11 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
         const emp = state.employees.find((item) => item.id === userId);
         const empName = emp ? emp.name : "Zaposleni";
         if (absentDates.length === dates.length) {
-          showNotification(`Napaka: ${empName} je v celotnem izbranem obdobju odsoten (dopust / bolniška) in mu ni mogoče ustvariti izmen!`, "error");
+          showNotification(`Napaka: ${escapeHtml(empName)} je v celotnem izbranem obdobju odsoten (dopust / bolniška) in mu ni mogoče ustvariti izmen!`, "error");
           return;
         }
         const validDates = dates.filter((d) => !getAbsenceForEmployeeOnDate(userId, d));
-        showNotification(`Opozorilo: ${empName} je odsoten na ${absentDates.length} ${absentDates.length === 1 ? 'dan' : 'dni'}. Izmene bodo ustvarjene za preostalih ${validDates.length} dni.`, "warning");
+        showNotification(`Opozorilo: ${escapeHtml(empName)} je odsoten na ${absentDates.length} ${absentDates.length === 1 ? 'dan' : 'dni'}. Izmene bodo ustvarjene za preostalih ${validDates.length} dni.`, "warning");
         dates = validDates;
         if (dates.length === 0) return;
       }
@@ -10721,7 +10812,7 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
     const emp = state.employees.find((item) => item.id === userId);
     const empName = emp ? emp.name : "Zaposleni";
     const typeText = getAbsenceTypeLabel(absence.type);
-    showNotification(`Napaka: ${empName} je na dan ${date} na ${typeText.toLowerCase()} in mu ni mogoče dodeliti izmene!`, "error");
+    showNotification(`Napaka: ${escapeHtml(empName)} je na dan ${date} na ${typeText.toLowerCase()} in mu ni mogoče dodeliti izmene!`, "error");
     return;
   }
 
@@ -10848,7 +10939,7 @@ window.openCreateEmployeeModal = function (employeeId = null) {
       sectorSelect.innerHTML = `<option value="">Ni sektorjev - najprej ustvarite sektor</option>`;
     } else {
       sectorSelect.innerHTML = state.sectors
-        .map((s) => `<option value="${s.id}">${s.name}</option>`)
+        .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
         .join("");
     }
   }
@@ -11008,41 +11099,43 @@ window.handleDeleteManualEmployee = async function (employeeId) {
   const emp = (state.manualEmployees || []).find((e) => e.id === employeeId) || state.employees.find((e) => e.id === employeeId);
   const empName = emp ? emp.name : "tega zaposlenega";
 
-  showCustomConfirm({
+  const confirmed = await showConfirmDialog({
     title: "Izbris profila zaposlenega",
     message: `Ali ste prepričani, da želite dokončno izbrisati ročno ustvarjeni profil zaposlenega »${empName}« in vse njegove vnose?`,
     confirmText: "Izbriši profil",
+    cancelText: "Prekliči",
     isDanger: true,
-    onConfirm: async () => {
-      // Remove from manual employees
-      let stored = getStoredManualEmployees();
-      stored = stored.filter((e) => e.id !== employeeId);
-      saveStoredManualEmployees(stored);
-      state.manualEmployees = stored;
-
-      // Remove from manual work logs
-      let storedLogs = getStoredManualWorkLogs();
-      storedLogs = storedLogs.filter((l) => l.manual_employee_id !== employeeId && l.user_id !== employeeId);
-      saveStoredManualWorkLogs(storedLogs);
-
-      if (supabaseClient && state.currentUser) {
-        try {
-          await supabaseClient.from("employer_manual_employees").delete().eq("id", employeeId);
-          await supabaseClient.from("work_logs").delete().eq("manual_employee_id", employeeId);
-        } catch (err) {
-          console.warn("Supabase manual employee deletion error:", err);
-        }
-      }
-
-      window.closeEmployeeDetail();
-      const approvedReqs = state.approvedRequests || [];
-      const sources = state.incomeSources || [];
-      const logs = await fetchWorkLogs();
-      syncEmployeesAndLogs(approvedReqs, sources, logs);
-      renderAll();
-      showToast(`Profil zaposlenega »${empName}« je bil izbrisan.`, "success");
-    }
   });
+
+  if (!confirmed) return;
+
+  // Remove from manual employees
+  let stored = getStoredManualEmployees();
+  stored = stored.filter((e) => e.id !== employeeId);
+  saveStoredManualEmployees(stored);
+  state.manualEmployees = stored;
+
+  // Remove from manual work logs
+  let storedLogs = getStoredManualWorkLogs();
+  storedLogs = storedLogs.filter((l) => l.manual_employee_id !== employeeId && l.user_id !== employeeId);
+  saveStoredManualWorkLogs(storedLogs);
+
+  if (supabaseClient && state.currentUser) {
+    try {
+      await supabaseClient.from("employer_manual_employees").delete().eq("id", employeeId);
+      await supabaseClient.from("work_logs").delete().eq("manual_employee_id", employeeId);
+    } catch (err) {
+      console.warn("Supabase manual employee deletion error:", err);
+    }
+  }
+
+  window.closeEmployeeDetail();
+  const approvedReqs = state.approvedRequests || [];
+  const sources = state.incomeSources || [];
+  const logs = await fetchWorkLogs();
+  syncEmployeesAndLogs(approvedReqs, sources, logs);
+  renderAll();
+  showToast(`Profil zaposlenega »${empName}« je bil izbrisan.`, "success");
 };
 
 window.openManualWorkLogModal = function (preselectedEmployeeId = null, logId = null) {
@@ -11071,7 +11164,7 @@ window.openManualWorkLogModal = function (preselectedEmployeeId = null, logId = 
   // Populate employee select
   if (empSelect) {
     empSelect.innerHTML = state.employees
-      .map((e) => `<option value="${e.id}">${e.name}${e.isManual ? " (Ročni profil)" : ""}</option>`)
+      .map((e) => `<option value="${e.id}">${escapeHtml(e.name)}${e.isManual ? " (Ročni profil)" : ""}</option>`)
       .join("");
   }
 
@@ -11160,11 +11253,11 @@ window.onManualLogEmployeeChanged = function () {
 
   if (empSectors.length > 0) {
     sectorSelect.innerHTML = empSectors
-      .map((s) => `<option value="${s.sectorId}">${s.sectorName}</option>`)
+      .map((s) => `<option value="${s.sectorId}">${escapeHtml(s.sectorName)}</option>`)
       .join("");
   } else if (state.sectors.length > 0) {
     sectorSelect.innerHTML = state.sectors
-      .map((s) => `<option value="${s.id}">${s.name}</option>`)
+      .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
       .join("");
   } else {
     sectorSelect.innerHTML = `<option value="">Ni sektorjev</option>`;
