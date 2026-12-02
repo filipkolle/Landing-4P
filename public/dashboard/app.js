@@ -4771,9 +4771,8 @@ window.hideEmployeeDetailBanner = function (employeeId) {
 
   const manualBadgeHTML = employee.isManual
     ? `<span class="chip" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; font-weight: 700; font-size: 11px; padding: 4px 10px;">👤 Ročno ustvarjen profil</span>
-       <button type="button" class="ghost-button" onclick="openCreateEmployeeModal('${employee.id}')" style="padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid var(--line); background: #fff;">✏️ Uredi profil</button>
-       <button type="button" class="ghost-button" onclick="handleDeleteManualEmployee('${employee.id}')" style="padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid #fecaca; color: #ef4444; background: #fff;">🗑️ Izbriši profil</button>`
-    : `<button type="button" class="ghost-button" onclick="handlePurgeEmployeeHistory('${employee.id}')" style="padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid #fecaca; color: #ef4444; background: #fff;">🗑️ Izbriši profil</button>`;
+       <button type="button" class="ghost-button" onclick="openCreateEmployeeModal('${employee.id}')" style="padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid var(--line); background: #fff;">✏️ Uredi profil</button>`
+    : "";
 
   const empRejectedInvs = (state.rejectedInvitations || []).filter((inv) => {
     if (inv.userId !== employee.id) return false;
@@ -4818,9 +4817,19 @@ window.hideEmployeeDetailBanner = function (employeeId) {
       ${statusBadgeHTML}
       ${isDisconnected ? "" : workTypeDropdownHTML}
       ${manualBadgeHTML}
-      ${disconnectedBannerHTML}
-      ${invitedBannerHTML}
     `;
+  }
+
+  const statusBannersEl = $("#empDetailStatusBanners");
+  if (statusBannersEl) {
+    const bannersContent = `${disconnectedBannerHTML}${invitedBannerHTML}`.trim();
+    if (bannersContent) {
+      statusBannersEl.hidden = false;
+      statusBannersEl.innerHTML = bannersContent;
+    } else {
+      statusBannersEl.hidden = true;
+      statusBannersEl.innerHTML = "";
+    }
   }
 
   const dismissBtn = $("#dismissEmployeeBtn");
@@ -10898,9 +10907,13 @@ $("#dismissEmployeeBtn")?.addEventListener("click", () => {
   }
 });
 
-// Purge employee history button from Employee Detail
+// Purge employee history / delete profile button from Employee Detail
 $("#purgeEmployeeHistoryBtn")?.addEventListener("click", () => {
-  if (state.selectedEmployeeId) {
+  if (!state.selectedEmployeeId) return;
+  const emp = state.employees.find((e) => e.id === state.selectedEmployeeId);
+  if (emp?.isManual) {
+    handleDeleteManualEmployee(state.selectedEmployeeId);
+  } else {
     handlePurgeEmployeeHistory(state.selectedEmployeeId);
   }
 });
