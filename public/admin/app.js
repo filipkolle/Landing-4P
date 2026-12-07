@@ -265,6 +265,7 @@ VIEWS["overview.main"] = async () => {
     ]),
     cols("Registracije v aplikaciji", "Novi uporabniki po tednih", d.weeks.map((w) => w.users), labels, TEAL),
     cols("Registracije delodajalcev", "Novi delodajalci po tednih", d.weeks.map((w) => w.employers), labels, INDIGO),
+    note("Vir aktivnosti", a.tracking_since ? `WAU in MAU upoštevata prijave in odprtja aplikacije (dogodki se beležijo od ${fmtDate(a.tracking_since)}). Uporabniki starejših verzij aplikacije se štejejo samo prek prijav, zato so številke lahko še nekoliko podcenjene.` : "WAU in MAU zaenkrat temeljita samo na zadnji prijavi, zato sta podcenjena. Natančnejši bosta, ko aplikacija začne pošiljati dogodke app_open."),
     table("Opozorila", "Stvari, ki zahtevajo tvojo pozornost", [["Opozorilo", "1fr"], ["Svet", "150px"], ["Nujnost", "110px"]], alerts.map((r) => r.map((c, i) => (i === 0 ? esc(c) : c))), { minW: "560px", empty: "Trenutno ni opozoril." }),
   ];
 };
@@ -275,13 +276,13 @@ function usersToolbar() {
 function usersTable() {
   const canOpen = ["super_admin", "support"].includes(S.me.role);
   const rows = S.usersRows.map((u) => [
-    mono(u.id.slice(0, 8)), esc(u.email), esc(u.provider), esc(fmtDate(u.created_at)), esc(ago(u.last_sign_in_at)),
+    mono(u.id.slice(0, 8)), esc(u.email), esc(u.provider), esc(fmtDate(u.created_at)), esc(ago(u.last_active)),
     esc(u.connected ? "Da" : "Ne"), u.status === "active" ? pill("Aktiven", "green") : pill("Neaktiven", "amber"),
     canOpen ? `<button class="btn small" type="button" data-open-user="${esc(u.id)}">Odpri</button>` : "",
   ]);
   const more = S.usersRows.length < S.usersTotal ? `<div style="padding:14px 20px"><button class="btn small" type="button" id="usersMore">Naloži več</button></div>` : "";
   return table("Uporabniki aplikacije", `Prikazano ${num(S.usersRows.length)} od ${num(S.usersTotal)} · delodajalci niso všteti`, [
-    ["ID", "100px"], ["E-pošta (maskirana)", "1.3fr"], ["Prijava", "0.7fr"], ["Registracija", "0.9fr"], ["Zadnja prijava", "1fr"], ["Z delodajalcem", "0.8fr"], ["Status", "110px"], ["", "80px"],
+    ["ID", "100px"], ["E-pošta (maskirana)", "1.3fr"], ["Prijava", "0.7fr"], ["Registracija", "0.9fr"], ["Zadnja aktivnost", "1fr"], ["Z delodajalcem", "0.8fr"], ["Status", "110px"], ["", "80px"],
   ], rows, { minW: "960px", toolbar: usersToolbar(), empty: "Ni zadetkov.", footer: more });
 }
 async function loadUsers(reset) {
@@ -298,13 +299,17 @@ VIEWS["app.users"] = async () => {
   ];
 };
 
+const SCREEN_LABELS = { home: "Domov", work_time: "Delovni čas", schedule: "Urnik", payouts: "Izplačila", cash: "Gotovina", history: "Zgodovina", budgets: "Proračuni", expense_plan: "Stroškovni plan", net_worth: "Neto vrednost", reports: "Poročila", shared_expenses: "Skupna poraba", income_sources: "Viri dohodka", employer_connect: "Povezava z delodajalcem", settings: "Nastavitve", menu: "Meni", guide: "Vodič", useful_features: "Uporabne funkcije" };
 VIEWS["app.features"] = async () => {
-  const d = await rpc("admin_feature_usage");
+  const [d, sv] = await Promise.all([rpc("admin_feature_usage"), rpc("admin_section_usage").catch(() => null)]);
   const t = d.total;
   const sections = d.sections.map((s) => ({ label: SECTION_LABELS[s.key] || s.key, val: `${pctOf(s.n, t)} % (${num(s.n)})`, pct: pctOf(s.n, t) })).sort((x, y) => y.pct - x.pct);
   const guide = d.guide.map((g) => ({ label: GUIDE_LABELS[g.key] || g.key, val: `${pctOf(g.n, t)} % (${num(g.n)})`, pct: pctOf(g.n, t) })).slice(0, 14);
   const paths = d.paths.map((p) => ({ label: p.key === "—" ? "Brez izbire" : `Pot ${p.key}`, val: `${pctOf(p.n, t)} % (${num(p.n)})`, pct: pctOf(p.n, t) }));
+  const tr = sv ? sv.users_tracked_30d : 0;
+  const screens = sv && sv.sections.length ? bars("Ogledi sekcij", `Delež uporabnikov z dogodki (${num(tr)}), ki je sekcijo odprl v 30 dneh`, sv.sections.map((x) => ({ label: SCREEN_LABELS[x.section] || x.section, val: `${pctOf(x.users, tr)} % (${num(x.users)}), ${num(x.views)} ogledov`, pct: pctOf(x.users, tr) })), TEAL) : "";
   return [
+    screens,
     bars("Sprejetost funkcij", `Delež uporabnikov (skupaj ${num(t)}), ki je funkcijo kdaj uporabil. Šteje obstoj vnosa, ne vsebina.`, sections, TEAL),
     bars("Koraki vodiča", "Delež uporabnikov, ki je korak vodiča opravil", guide, TEAL),
     bars("Pot onboardinga", "Izbira v onboardingu (oznake A, B, C kot so shranjene v bazi)", paths, TEAL),
@@ -330,13 +335,25 @@ VIEWS["app.retention"] = async () => {
     table("Neaktivni uporabniki", "Brez prijave dlje kot 14 dni", [["Obdobje neaktivnosti", "1fr"], ["Št. uporabnikov", "1fr"], ["Delež vseh", "1fr"]], [
       ["14 do 29 dni", i.d14_29], ["30 do 59 dni", i.d30_59], ["60 dni ali več", i.d60],
     ].map((r) => [esc(r[0]), esc(num(r[1])), esc(`${pctOf(r[1], i.total)} %`)]), { minW: "460px" }),
-    note("Opomba", "Retention je približek, ker Supabase hrani samo zadnjo prijavo. Natančen bo, ko bo aplikacija pošiljala dogodke v tabelo analytics_events."),
+    note("Opomba", d.tracking_since ? `Retention temelji na zadnji aktivnosti (prijava ali odprtje aplikacije, dogodki od ${fmtDate(d.tracking_since)}). Še vedno je približek, ker šteje samo zadnjo aktivnost, ne vsakega obiska.` : "Retention je približek, ker temelji samo na zadnji prijavi. Natančnejši bo, ko aplikacija začne pošiljati dogodke app_open."),
   ];
 };
 
-VIEWS["app.health"] = async () => [
-  emptyState("Tehnično zdravje še ni na voljo", "Za crashe, verzije aplikacije in platforme (iOS/Android) mora aplikacija pošiljati dogodke z oznako platforme in verzije v tabelo analytics_events (naslednja faza). Tabela že obstaja."),
-];
+VIEWS["app.health"] = async () => {
+  const d = await rpc("admin_app_health");
+  if (!d.tracking_since) {
+    return [emptyState("Čakam na prve dogodke", "Aplikacija še ne pošilja dogodkov app_open. Ko bo posodobljena verzija v uporabi, se tu pokažejo platforme in verzije aplikacije.")];
+  }
+  const total = d.versions.reduce((a, v) => a + v.users, 0);
+  const plat = (p) => (p === "ios" ? "iOS" : p === "android" ? "Android" : p);
+  const vers = d.versions.map((v) => ({ label: `${plat(v.platform)} · ${v.version}`, val: `${pctOf(v.users, total)} % (${num(v.users)})`, pct: pctOf(v.users, total) }));
+  const rows = d.sessions_7d.map((x) => [esc(plat(x.platform)), mono(x.version), esc(num(x.sessions)), esc(num(x.users))]);
+  return [
+    bars("Verzije aplikacije v uporabi", `Zadnja znana verzija po uporabniku v 30 dneh (${num(total)} uporabnikov z dogodki od ${fmtDate(d.tracking_since)})`, vers, TEAL),
+    table("Seje po platformi in verziji", "Zadnjih 7 dni, odprtja aplikacije", [["Platforma", "1fr"], ["Verzija", "1fr"], ["Seje", "0.8fr"], ["Uporabniki", "0.8fr"]], rows, { minW: "480px", empty: "Ni sej v zadnjih 7 dneh." }),
+    note("Crashi", "Podatkov o crashih ta tabela ne vsebuje. Za to je primernejše Firebase Crashlytics ali Sentry."),
+  ];
+};
 
 VIEWS["dash.employers"] = async () => {
   const d = await rpc("admin_employers_list");
@@ -455,7 +472,7 @@ async function render() {
   try {
     const blocks = await VIEWS[`${S.route.sec}.${S.route.tab}`]();
     if (token !== S.token) return;
-    content.innerHTML = blocks.map((b) => (b.includes('class="card') || b.includes('class="note') ? b : `<div class="span">${b}</div>`)).join("");
+    content.innerHTML = blocks.filter(Boolean).map((b) => (b.includes('class="card') || b.includes('class="note') ? b : `<div class="span">${b}</div>`)).join("");
     bindView();
   } catch (err) {
     if (token !== S.token) return;

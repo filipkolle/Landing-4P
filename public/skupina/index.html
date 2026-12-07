@@ -171,7 +171,12 @@
       var cleanInviter = inviter;
       try { cleanInviter = decodeURIComponent(String(inviter).replace(/\+/g, ' ')); } catch (_) {}
       document.getElementById('groupTitle').textContent = cleanTitle;
-      document.getElementById('inviterText').innerHTML = '<strong>' + cleanInviter + '</strong> vas vabi, da se pridružite skupini.';
+      var inviterEl = document.getElementById('inviterText');
+      inviterEl.textContent = '';
+      var inviterStrong = document.createElement('strong');
+      inviterStrong.textContent = cleanInviter;
+      inviterEl.appendChild(inviterStrong);
+      inviterEl.appendChild(document.createTextNode(' vas vabi, da se pridružite skupini.'));
       document.getElementById('openAppBtn').href = appUrl;
       document.getElementById('storeBtn').href = storeUrl;
       document.getElementById('storeBtn').textContent = isAndroid ? 'Prenesi v Google Play' : 'Prenesi v App Store';

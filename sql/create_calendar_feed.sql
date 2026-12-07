@@ -27,13 +27,8 @@ CREATE POLICY "Employer can manage own calendar feed"
   USING (auth.uid() = employer_id)
   WITH CHECK (auth.uid() = employer_id);
 
--- Anonimno branje preko varnostnega žetona (za Google/Apple koledar)
-DROP POLICY IF EXISTS "Public can read feed with valid token" ON public.calendar_feeds;
-CREATE POLICY "Public can read feed with valid token"
-  ON public.calendar_feeds
-  FOR SELECT
-  TO anon, authenticated
-  USING (token IS NOT NULL AND length(token) >= 16);
+-- OPOZORILO: politika "Public can read feed with valid token" je bila odstranjena (25. 11. 2026, glej secure_calendar_feeds_rls.sql).
+-- Anonimno branje je mogoče samo prek RPC get_calendar_feed.
 
 -- 3. Ustvari domeno "text/calendar", da PostgREST vrne čist koledarski format brez JSON narekovajev
 DO $$ 

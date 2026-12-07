@@ -46,8 +46,8 @@ function getInitialView() {
 const state = {
   companyName: "Moje podjetje",
   employerConnectCode: "",
-  supabaseUrl: localStorage.getItem("4p_supabase_url") || SUPABASE_DEFAULT_URL,
-  supabaseKey: localStorage.getItem("4p_supabase_key") || SUPABASE_DEFAULT_KEY,
+  supabaseUrl: SUPABASE_DEFAULT_URL,
+  supabaseKey: SUPABASE_DEFAULT_KEY,
   currentUser: null,
   activeView: getInitialView(),
   scheduleMode: sessionStorage.getItem("4p_schedule_mode") || localStorage.getItem("4p_schedule_mode") || "month",
@@ -831,7 +831,7 @@ async function fetchEmployerConnections() {
 async function fetchUserProfiles() {
   if (!supabaseClient) return;
   try {
-    const { data, error } = await supabaseClient.from("user_profiles").select("id, name");
+    const { data, error } = await supabaseClient.rpc("get_employer_employee_names");
     if (!error && Array.isArray(data)) {
       state.userProfiles.clear();
       data.forEach((p) => {
@@ -5158,7 +5158,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
                     <h3 style="margin: 0; font-size: 16px;">${escapeHtml(sec.sectorName)}</h3>
                     ${payTypeBadgeHTML}
                   </div>
-                  <p class="emp-sector-job-name">${sec.jobName || sec.sectorName}</p>
+                  <p class="emp-sector-job-name">${escapeHtml(sec.jobName || sec.sectorName)}</p>
                 </div>
               </div>
 
@@ -5221,7 +5221,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
       const secObj = state.sectors.find((s) => s.id === secId) || empSectors.find((s) => s.sectorId === secId);
       const secName = secObj?.name || secObj?.sectorName || "Sektor";
       const secLogsCount = empMonthLogs.filter((l) => l.sectorId === secId).length;
-      optionsHtml += `<option value="${secId}" ${selectedSector === secId ? "selected" : ""}>${secName} (${secLogsCount})</option>`;
+      optionsHtml += `<option value="${escapeHtml(secId)}" ${selectedSector === secId ? "selected" : ""}>${escapeHtml(secName)} (${secLogsCount})</option>`;
     });
     filterSelect.innerHTML = optionsHtml;
   }
@@ -5236,7 +5236,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
     } else if (displayLogs.length === 0) {
       const selectedSecObj = state.sectors.find((s) => s.id === selectedSector) || Object.values(employee.sectors || {}).find((s) => s.sectorId === selectedSector);
       const selectedSecName = selectedSecObj?.name || selectedSecObj?.sectorName || "izbrani sektor";
-      dailyLogsTable.innerHTML = `<tr><td colspan="10" class="empty-cell">Za sektor »${selectedSecName}« v mesecu ${monthLabel} ni zabeleženih delovnih ur</td></tr>`;
+      dailyLogsTable.innerHTML = `<tr><td colspan="10" class="empty-cell">Za sektor »${escapeHtml(selectedSecName)}« v mesecu ${escapeHtml(monthLabel)} ni zabeleženih delovnih ur</td></tr>`;
     } else {
       const sortedLogs = [...displayLogs].sort((a, b) => b.date.localeCompare(a.date));
       dailyLogsTable.innerHTML = sortedLogs
