@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Valid email is required' });
   }
 
-  const apiKey = process.env.BREVO_API_KEY || process.env.VITE_BREVO_API_KEY;
+  const apiKey = process.env.BREVO_API_KEY;
 
   if (!apiKey) {
     console.error('BREVO_API_KEY is not configured');

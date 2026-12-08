@@ -6304,7 +6304,7 @@ function renderSectorDetail(sectorId) {
   let hoursSub = `${monthObj.label} · Vsi zaposleni`;
   let earningsSub = dispTravel > 0 ? `Vključuje ${currency.format(dispTravel)} potnih str.` : `${monthObj.label} · Vsi zaposleni`;
   let unpaidSub = dispUnpaid > 0 ? `Neoznačeno kot plačano (${stats.employees - stats.paidEmployees}/${stats.employees})` : `Vsa izplačila poravnana`;
-  let empCountSub = `V sektorju ${sector.name}`;
+  let empCountSub = `V sektorju ${escapeHtml(sector.name)}`;
 
   if (selectedEmpId !== "all") {
     const singleEmp = sectorEmployees.find((e) => e.id === selectedEmpId);
