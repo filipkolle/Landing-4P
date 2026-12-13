@@ -1545,13 +1545,13 @@ async function fetchPendingRequests() {
   try {
     let combined = [];
 
-    // A) Nove povezave iz employer_connections (pending)
+    // A) Nove povezave iz employer_connections (pending ali prošnja za dodaten sektor)
     try {
       const { data: conns, error: connErr } = await supabaseClient
         .from("employer_connections")
         .select("*")
         .eq("employer_id", state.currentUser.id)
-        .eq("status", "pending")
+        .or("status.eq.pending,and(status.eq.approved,has_pending_sector_request.eq.true)")
         .order("created_at", { ascending: false });
 
       if (!connErr && Array.isArray(conns)) {
@@ -1559,11 +1559,12 @@ async function fetchPendingRequests() {
           combined.push({
             id: c.id,
             isConnection: true,
+            isSectorRequest: c.status === "approved" && Boolean(c.has_pending_sector_request),
             connection_id: c.id,
             user_id: c.user_id,
             user_name: (state.userProfiles.get(c.user_id) && state.userProfiles.get(c.user_id) !== "Neznan uporabnik") ? state.userProfiles.get(c.user_id) : (c.user_name || "Uporabnik"),
             company_name: c.company_name,
-            created_at: c.created_at,
+            created_at: c.sector_request_at || c.created_at,
           });
         });
       }
@@ -1709,16 +1710,20 @@ function renderPendingRequestsNotification() {
       const safeUserName = userName.replace(/'/g, "\\'");
       const reqId = req.connection_id || req.id;
 
+      const reqText = req.isSectorRequest
+        ? `<strong>${escapeHtml(userName)}</strong> se želi povezati v nov sektor vašega podjetja <strong>${escapeHtml(state.companyName || "Moje podjetje")}</strong>.`
+        : `<strong>${escapeHtml(userName)}</strong> se želi povezati z vašim podjetjem <strong>${escapeHtml(state.companyName || "Moje podjetje")}</strong>.`;
+
       return `
         <div class="request-banner" id="request-${req.id}">
           <div class="request-content-wrap">
             <div class="request-icon">🔔</div>
             <p class="request-text">
-              <strong>${escapeHtml(userName)}</strong> se želi povezati z vašim podjetjem <strong>${escapeHtml(state.companyName || "Moje podjetje")}</strong>.
+              ${reqText}
             </p>
           </div>
           <div class="request-actions">
-            <button class="btn-approve" data-name="${escapeHtml(userName)}" onclick="openApproveRequestModal('${escapeHtml(reqId)}', this.dataset.name)" type="button">Odobri</button>
+            <button class="btn-approve" data-name="${escapeHtml(userName)}" onclick="openApproveRequestModal('${escapeHtml(reqId)}', this.dataset.name, ${Boolean(req.isSectorRequest)}, '${escapeHtml(req.user_id || "")}')" type="button">Odobri</button>
             <button class="btn-deny" onclick="handleDenyRequest('${reqId}', ${Boolean(req.isConnection)})" type="button">Zavrni</button>
           </div>
         </div>
@@ -1737,20 +1742,36 @@ window.dismissResignationNotice = function (empId) {
 };
 
 // Odpri modal za odobritev prošnje (izbira sektorjev)
-window.openApproveRequestModal = function (connectionOrRequestId, userName) {
+window.openApproveRequestModal = function (connectionOrRequestId, userName, isSectorRequest = false, targetUserId = "") {
   const modal = $("#approveRequestModal");
   if (!modal) return;
 
   $("#approveRequestConnectionId").value = connectionOrRequestId;
   const subtitle = $("#approveRequestSubtitle");
-  if (subtitle) subtitle.textContent = `Izberite sektorje za zaposlenega »${userName}«:`;
+  if (subtitle) {
+    subtitle.textContent = isSectorRequest
+      ? `Izberite nove sektorje za zaposlenega »${userName}«:`
+      : `Izberite sektorje za zaposlenega »${userName}«:`;
+  }
+
+  let availableSectors = state.sectors || [];
+  if (isSectorRequest && targetUserId) {
+    const assignedIds = new Set(
+      (state.approvedRequests || [])
+        .filter((r) => r.user_id === targetUserId && r.status === "approved" && r.is_active !== false)
+        .map((r) => r.workplace_id)
+    );
+    availableSectors = availableSectors.filter((s) => !assignedIds.has(s.id));
+  }
 
   const list = $("#approveRequestSectorsList");
   if (list) {
     if (state.sectors.length === 0) {
       list.innerHTML = `<p style="font-size: 13px; color: #ef4444; margin: 4px 0;">Trenutno nimate ustvarjenih sektorjev. Najprej dodajte sektor v Nastavitvah.</p>`;
+    } else if (availableSectors.length === 0) {
+      list.innerHTML = `<p style="font-size: 13px; color: var(--text-muted); margin: 4px 0;">Ta zaposleni ima že dodeljene vse sektorje vašega podjetja.</p>`;
     } else {
-      list.innerHTML = state.sectors
+      list.innerHTML = availableSectors
         .map(
           (s) => `
         <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer;">
@@ -1827,6 +1848,8 @@ window.handleConfirmApproveRequest = async function (event) {
           .from("employer_connections")
           .update({
             status: "approved",
+            has_pending_sector_request: false,
+            sector_request_at: null,
             responded_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           })
@@ -7023,6 +7046,9 @@ window.setShiftModalType = function (type) {
     if (saveBtn) saveBtn.textContent = isEditing ? "Shrani spremembe" : "Shrani na urnik";
   }
 
+  if (typeof window.populateModalShiftSectors === "function") {
+    window.populateModalShiftSectors($("#modalShiftSector")?.value || null);
+  }
   if (typeof window.updateShiftRecurrenceCalculation === "function") {
     window.updateShiftRecurrenceCalculation();
   }
@@ -7295,6 +7321,88 @@ window.populateModalShiftEmployees = function (selectedDate, currentSelectedId) 
   `;
 };
 
+window.getAssignedSectorsForEmployee = function (employeeId) {
+  if (!employeeId) return [];
+  const assignedIds = new Set();
+
+  const emp = (state.employees || []).find((e) => e.id === employeeId);
+  if (emp && emp.sectors) {
+    Object.values(emp.sectors).forEach((s) => {
+      if (s && s.sectorId && s.isAssigned !== false && !s.isDisconnected) {
+        assignedIds.add(String(s.sectorId));
+      }
+    });
+  }
+
+  const manualEmp = (state.manualEmployees || []).find((e) => e.id === employeeId);
+  if (manualEmp) {
+    if (Array.isArray(manualEmp.sectorIds)) {
+      manualEmp.sectorIds.forEach((id) => {
+        if (id) assignedIds.add(String(id));
+      });
+    } else if (manualEmp.workplace_id) {
+      assignedIds.add(String(manualEmp.workplace_id));
+    }
+  }
+
+  (state.approvedRequests || []).forEach((req) => {
+    if (
+      req.user_id === employeeId &&
+      req.status === "approved" &&
+      req.is_active !== false &&
+      !req.disconnected_at &&
+      req.workplace_id
+    ) {
+      assignedIds.add(String(req.workplace_id));
+    }
+  });
+
+  return (state.sectors || []).filter((s) => assignedIds.has(String(s.id)));
+};
+
+window.populateModalShiftSectors = function (preferredSectorId = null) {
+  const secSelect = $("#modalShiftSector");
+  if (!secSelect) return;
+
+  const shiftType = $("#modalShiftType")?.value || "assigned";
+  const empId = $("#modalShiftEmployee")?.value || "";
+  const isEditing = Boolean($("#modalShiftId")?.value);
+
+  let availableSectors = state.sectors || [];
+  if (shiftType !== "open") {
+    if (!empId) {
+      secSelect.innerHTML = `<option value="">Najprej izberite zaposlenega...</option>`;
+      secSelect.value = "";
+      return;
+    }
+    availableSectors = window.getAssignedSectorsForEmployee(empId);
+    if (isEditing && preferredSectorId && !availableSectors.some((s) => String(s.id) === String(preferredSectorId))) {
+      const existingSec = (state.sectors || []).find((s) => String(s.id) === String(preferredSectorId));
+      if (existingSec) availableSectors = [existingSec, ...availableSectors];
+    }
+    if (availableSectors.length === 0) {
+      secSelect.innerHTML = `<option value="">Zaposleni nima dodeljenih sektorjev</option>`;
+      secSelect.value = "";
+      return;
+    }
+  }
+
+  secSelect.innerHTML = `
+    <option value="">Izberite sektor...</option>
+    ${availableSectors
+      .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
+      .join("")}
+  `;
+
+  if (preferredSectorId && availableSectors.some((s) => String(s.id) === String(preferredSectorId))) {
+    secSelect.value = preferredSectorId;
+  } else if (availableSectors.length > 0) {
+    secSelect.value = availableSectors[0].id;
+  } else {
+    secSelect.value = "";
+  }
+};
+
 window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSectorId = null, isOpenShift = false) {
   const modal = $("#shiftModal");
   if (!modal) return;
@@ -7333,16 +7441,7 @@ window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSec
     : (state.employees.length > 0 ? state.employees[0].id : "");
 
   window.populateModalShiftEmployees(initialDate, initialEmpId);
-
-  // Populate Sector Select
-  if (secSelect) {
-    secSelect.innerHTML = `
-      <option value="">Izberite sektor...</option>
-      ${state.sectors
-        .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
-        .join("")}
-    `;
-  }
+  window.populateModalShiftSectors(defaultSectorId && defaultSectorId !== "all" ? defaultSectorId : null);
 
   if (shiftId && isEditingOpen) {
     // Edit Open Shift Mode
@@ -7406,7 +7505,7 @@ window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSec
     window.setShiftDateMode("single");
     if (signupsGroup) signupsGroup.style.display = "none";
     if (empSelect) empSelect.value = shift.userId;
-    if (secSelect) secSelect.value = shift.sectorId;
+    window.populateModalShiftSectors(shift.sectorId);
     if (dateInput) dateInput.value = shift.date;
     if (startInput) startInput.value = shift.startTime || "08:00";
     if (endInput) endInput.value = shift.endTime || "16:00";
@@ -7437,15 +7536,10 @@ window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSec
     if (empSelect) {
       empSelect.value = state.employees.length > 0 ? state.employees[0].id : "";
     }
-    if (secSelect) {
-      if (defaultSectorId && defaultSectorId !== "all") {
-        secSelect.value = defaultSectorId;
-      } else if (state.scheduleSectorFilter && state.scheduleSectorFilter !== "all") {
-        secSelect.value = state.scheduleSectorFilter;
-      } else if (state.sectors.length > 0) {
-        secSelect.value = state.sectors[0].id;
-      }
-    }
+    const desiredSectorId = (defaultSectorId && defaultSectorId !== "all")
+      ? defaultSectorId
+      : (state.scheduleSectorFilter && state.scheduleSectorFilter !== "all" ? state.scheduleSectorFilter : null);
+    window.populateModalShiftSectors(desiredSectorId);
     if (dateInput) {
       if (defaultDate) {
         dateInput.value = defaultDate;
@@ -10642,6 +10736,9 @@ $("#modalShiftEndDate")?.addEventListener("input", () => {
   if (typeof updateShiftRecurrenceCalculation === "function") updateShiftRecurrenceCalculation();
 });
 $("#modalShiftEmployee")?.addEventListener("change", () => {
+  if (typeof window.populateModalShiftSectors === "function") {
+    window.populateModalShiftSectors($("#modalShiftSector")?.value || null);
+  }
   if (typeof updateShiftRecurrenceCalculation === "function") updateShiftRecurrenceCalculation();
 });
 $("#modalShiftSector")?.addEventListener("change", () => {
