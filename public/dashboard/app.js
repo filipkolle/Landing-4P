@@ -1734,12 +1734,7 @@ function renderPendingRequestsNotification() {
   container.innerHTML = resignationBannersHTML + requestBannersHTML;
 }
 
-window.dismissResignationNotice = function (empId) {
-  try {
-    localStorage.setItem(`dismissed_resignation_notice_${empId}`, "true");
-  } catch (e) {}
-  renderPendingRequestsNotification();
-};
+// Skrbi za zapiranje obvestila o odpovedi je enotna spodaj (dismissResignationNotice)
 
 // Odpri modal za odobritev prošnje (izbira sektorjev)
 window.openApproveRequestModal = function (connectionOrRequestId, userName, isSectorRequest = false, targetUserId = "") {
@@ -4218,8 +4213,10 @@ function renderSectors() {
 window.dismissResignationNotice = function (empId) {
   const employerId = state.currentUser?.id || "anon";
   try {
+    localStorage.setItem(`dismissed_resignation_notice_${empId}`, "true");
     localStorage.setItem(`ack_resignation_${employerId}_${empId}`, "true");
   } catch (e) {}
+  renderPendingRequestsNotification();
   renderResignationNotifications();
 };
 
