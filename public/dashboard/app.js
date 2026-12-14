@@ -280,6 +280,8 @@ function updateConnectionStatus(online) {
 async function testConnection() {
   if (!supabaseClient) return;
   try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    if (!sessionData?.session) return;
     const { error } = await supabaseClient.from("workplace_requests").select("id").limit(1);
     if (!error) {
       updateConnectionStatus(true);
@@ -892,6 +894,8 @@ async function fetchApprovedRequests() {
           pendingInvites.push(req);
         } else if ((isConnApproved || !conn) && (req.status === "approved" || req.is_active === true)) {
           approved.push(req);
+        } else if (conn && conn.status === "disconnected" && (req.status === "approved" || req.is_active === true)) {
+          approved.push({ ...req, status: "disconnected", is_active: false });
         } else if (req.status === "disconnected" || req.status === "resigned" || req.status === "dismissed") {
           approved.push(req);
         }
@@ -1481,8 +1485,9 @@ function setupRealtimeListeners() {
         { event: "*", schema: "public", table: "open_shift_signups" },
         async () => {
           if (state.currentUser) {
-            await fetchOpenShifts();
+            await Promise.all([fetchOpenShifts(), fetchScheduleShifts()]);
             renderSchedule();
+            if (typeof renderOverview === "function") renderOverview();
           }
         }
       )
@@ -1662,12 +1667,33 @@ function saveSectorPayoutStatus(statusObj) {
   } catch (e) {}
 }
 
+function getResignationAckKey(emp) {
+  const employerId = state.currentUser?.id || "anon";
+  const resignedSecIds = Object.values(emp?.sectors || {})
+    .filter((s) => s.isResigned && s.sectorId)
+    .map((s) => s.sectorId)
+    .sort()
+    .join(",");
+  return `ack_resignation_${employerId}_${emp?.id || ""}${resignedSecIds ? "_" + resignedSecIds : ""}`;
+}
+
+function isResignationNoticeAcknowledged(emp) {
+  if (!emp) return true;
+  const employerId = state.currentUser?.id || "anon";
+  try {
+    if (localStorage.getItem(getResignationAckKey(emp)) === "true") return true;
+    if (!emp.hasPartialResignation && localStorage.getItem(`ack_resignation_${employerId}_${emp.id}`) === "true") return true;
+    if (!emp.hasPartialResignation && localStorage.getItem(`dismissed_resignation_notice_${emp.id}`) === "true") return true;
+  } catch (e) {}
+  return false;
+}
+
 function renderPendingRequestsNotification() {
   const container = $("#requestsNotificationArea");
   if (!container) return;
 
   const resignationNotices = (state.employees || []).filter(
-    (e) => e.isResigned && !localStorage.getItem(`dismissed_resignation_notice_${e.id}`)
+    (e) => (e.isResigned || e.hasPartialResignation) && !isResignationNoticeAcknowledged(e)
   );
 
   if (state.pendingRequests.length === 0 && resignationNotices.length === 0) {
@@ -1680,17 +1706,24 @@ function renderPendingRequestsNotification() {
 
   const resignationBannersHTML = resignationNotices
     .map((emp) => {
-      const safeName = (emp.name || "Zaposleni").replace(/'/g, "\\'");
+      const resignedSectorNames = Object.values(emp.sectors || {})
+        .filter((s) => s.isResigned)
+        .map((s) => s.sectorName || s.name)
+        .filter(Boolean)
+        .join(", ");
+      const descriptionHTML = emp.hasPartialResignation
+        ? `<strong>Kaj to pomeni v logiki dashboarda:</strong> Zaposleni je podal odpoved ${resignedSectorNames ? `za sektor <strong>${escapeHtml(resignedSectorNames)}</strong>` : "za izbrani sektor"}, vendar <strong>ostaja aktiven v preostalih dodeljenih sektorjih</strong>. Pretekli podatki in ure so trajno ohranjeni v evidenci.`
+        : `<strong>Kaj to pomeni v logiki dashboarda:</strong> Vsi pretekli podatki, delovne ure in evidence ostajajo trajno ohranjeni v vaši evidenci za obračun in zgodovino. Zaposleni je bil umaknjen iz aktivnih sektorjev in ne more več oddajati novih delovnih ur za vaše podjetje.`;
       return `
         <div class="request-banner" id="resignation-${emp.id}" style="background: #fff1f2; border: 1px solid #fecdd3; border-left: 5px solid #e11d48;">
           <div class="request-content-wrap" style="align-items: flex-start;">
             <div class="request-icon" style="font-size: 22px;">⚠️</div>
             <div style="display: flex; flex-direction: column; gap: 4px;">
               <p class="request-text" style="color: #9f1239; font-weight: 700; font-size: 14px; margin: 0;">
-                Zaposleni <strong>${escapeHtml(emp.name)}</strong> je podal odpoved v aplikaciji 4P.
+                Zaposleni <strong>${escapeHtml(emp.name)}</strong> je podal odpoved v aplikaciji 4P${emp.hasPartialResignation && resignedSectorNames ? ` (${escapeHtml(resignedSectorNames)})` : ""}.
               </p>
               <p style="margin: 0; font-size: 12.5px; color: #881337; line-height: 1.45;">
-                <strong>Kaj to pomeni v logiki dashboarda:</strong> Vsi pretekli podatki, delovne ure in evidence ostajajo trajno ohranjeni v vaši evidenci za obračun in zgodovino. Zaposleni je bil umaknjen iz aktivnih sektorjev in ne more več oddajati novih delovnih ur za vaše podjetje.
+                ${descriptionHTML}
               </p>
             </div>
           </div>
@@ -2389,11 +2422,11 @@ window.handleSaveEmployeeSectors = async function (event) {
           }
         } else {
           // SEKTOR JE ODSTRANJEN (onemogočen)
-          if (existing && (existing.status !== "disconnected" || existing.is_active !== false)) {
+          if (existing && (existing.status === "approved" || existing.status === "invited" || existing.status === "pending" || existing.is_active === true)) {
             await supabaseClient
               .from("workplace_requests")
               .update({
-                status: "disconnected",
+                status: "dismissed",
                 is_active: false,
                 disconnected_at: new Date().toISOString(),
                 updated_at: new Date().toISOString()
@@ -2504,6 +2537,7 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
         isDisconnected: !isSectorActive && !isConnInvited,
         isResigned: isResigned,
         isDismissed: isDismissed,
+        hasPartialResignation: false,
         isInvited: Boolean(isConnInvited || req.status === "invited"),
         joinedMonth: reqMonthKey,
         sectors: {},
@@ -2540,6 +2574,7 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
       const reqHourlyRate = Number(req.hourly_rate) || 0;
       const reqRateHistory = req.rate_history || [];
       const hasReqPaymentConfig = Boolean(reqSalaryType || reqHourlyRate > 0 || (Array.isArray(reqRateHistory) && reqRateHistory.length > 0));
+      const terminatedAt = req.disconnected_at || req.updated_at || "";
 
       if (!emp.sectors[matchedSector.id]) {
         emp.sectors[matchedSector.id] = {
@@ -2555,6 +2590,9 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
           jobName: wp.name || matchedSector.name,
           isAssigned: isSectorActive,
           isDisconnected: !isSectorActive,
+          isResigned: isResigned,
+          isDismissed: isDismissed,
+          terminatedAt,
           joinedMonth: reqMonthKey,
           hasConfiguredPayment: hasReqPaymentConfig,
           hours: {},
@@ -2565,6 +2603,11 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
       } else {
         emp.sectors[matchedSector.id].isAssigned = isSectorActive;
         emp.sectors[matchedSector.id].isDisconnected = !isSectorActive;
+        emp.sectors[matchedSector.id].isResigned = isResigned;
+        emp.sectors[matchedSector.id].isDismissed = isDismissed;
+        if (terminatedAt) {
+          emp.sectors[matchedSector.id].terminatedAt = terminatedAt;
+        }
         if (hasReqPaymentConfig) {
           emp.sectors[matchedSector.id].hasConfiguredPayment = true;
           if (reqSalaryType) {
@@ -2585,19 +2628,32 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
 
   // Določi emp.isDisconnected in status glede na aktivne sektorje
   empMap.forEach((emp) => {
-    const hasAnyActiveSector = Object.values(emp.sectors).some((s) => s.isAssigned && !s.isDisconnected);
+    const sectorsList = Object.values(emp.sectors);
+    const hasAnyActiveSector = sectorsList.some((s) => s.isAssigned && !s.isDisconnected);
+    emp.hasPartialResignation = hasAnyActiveSector && sectorsList.some((s) => s.isResigned);
     if (hasAnyActiveSector) {
       emp.isDisconnected = false;
+      emp.isResigned = false;
+      emp.isDismissed = false;
       if (!emp.isInvited) {
         emp.status = state.employeeCustomStatuses?.[emp.id] || "Zaposlen";
       }
     } else {
       emp.isDisconnected = true;
-      if (emp.isResigned) {
+      const lastTerminated = sectorsList
+        .filter((s) => s.isResigned || s.isDismissed)
+        .sort((a, b) => String(b.terminatedAt || "").localeCompare(String(a.terminatedAt || "")))[0];
+      if (lastTerminated?.isResigned || (!lastTerminated && emp.isResigned)) {
+        emp.isResigned = true;
+        emp.isDismissed = false;
         emp.status = "Delavec je dal odpoved";
-      } else if (emp.isDismissed) {
+      } else if (lastTerminated?.isDismissed || (!lastTerminated && emp.isDismissed)) {
+        emp.isDismissed = true;
+        emp.isResigned = false;
         emp.status = "Zaposleni odpuščen";
       } else if (!emp.isInvited) {
+        emp.isResigned = false;
+        emp.isDismissed = false;
         emp.status = "Prekinjena povezava";
       }
     }
@@ -4212,7 +4268,11 @@ function renderSectors() {
 
 window.dismissResignationNotice = function (empId) {
   const employerId = state.currentUser?.id || "anon";
+  const emp = (state.employees || []).find((e) => e.id === empId);
   try {
+    if (emp) {
+      localStorage.setItem(getResignationAckKey(emp), "true");
+    }
     localStorage.setItem(`dismissed_resignation_notice_${empId}`, "true");
     localStorage.setItem(`ack_resignation_${employerId}_${empId}`, "true");
   } catch (e) {}
@@ -4236,12 +4296,8 @@ function renderResignationNotifications() {
   if (!section && !overviewSection) return;
   const employerId = state.currentUser?.id || "anon";
   const resignedEmps = state.employees.filter((emp) => {
-    if (!emp.isResigned) return false;
-    try {
-      return localStorage.getItem(`ack_resignation_${employerId}_${emp.id}`) !== "true";
-    } catch (e) {
-      return true;
-    }
+    if (!emp.isResigned && !emp.hasPartialResignation) return false;
+    return !isResignationNoticeAcknowledged(emp);
   });
 
   const rejectedInvs = (state.rejectedInvitations || []).filter((inv) => {
@@ -4261,9 +4317,13 @@ function renderResignationNotifications() {
   const resignationHTML = resignedEmps
     .map((emp) => {
       const sectorNames = Object.values(emp.sectors || {})
+        .filter((s) => s.isResigned)
         .map((s) => s.sectorName || s.name)
         .filter(Boolean)
         .join(", ");
+      const subText = emp.hasPartialResignation
+        ? `${sectorNames ? `Sektor: <strong>${escapeHtml(sectorNames)}</strong> · ` : ""}Zaposleni ostaja aktiven v preostalih dodeljenih sektorjih.`
+        : `${sectorNames ? `Sektor: <strong>${escapeHtml(sectorNames)}</strong> · ` : ""}Delavec je bil premaknjen med Pretekle delavce.`;
       return `
         <div class="panel" style="margin-bottom: 14px; padding: 14px 18px; border-left: 4px solid #ef4444; background: #fef2f2; border-color: #fecaca; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
           <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
@@ -4273,7 +4333,7 @@ function renderResignationNotifications() {
                 ${escapeHtml(emp.name)} je podal/a odpoved
               </div>
               <div style="font-size: 12px; color: #b91c1c; margin-top: 2px;">
-                ${sectorNames ? `Sektor: <strong>${sectorNames}</strong> · ` : ""}Delavec je bil premaknjen med Pretekle delavce.
+                ${subText}
               </div>
             </div>
           </div>
@@ -4430,7 +4490,6 @@ function renderEmployeeRowHTML(employee, monthKey) {
               <strong style="${isDisconnected ? 'color: #dc2626;' : (isInvited ? 'color: #92400e;' : '')}">${escapeHtml(employee.name)}</strong>
               ${payIndicatorHTML}
             </div>
-            ${isResigned ? `<span style="display: block; font-size: 11px; color: #dc2626; font-weight: 700;">Delavec je dal odpoved</span>` : (isDismissed ? `<span style="display: block; font-size: 11px; color: #b91c1c; font-weight: 700;">Zaposleni odpuščen</span>` : (isDisconnected ? `<span style="display: block; font-size: 11px; color: #ef4444; font-weight: 600;">Prekinjena povezava</span>` : ''))}
             ${isInvited ? `<span style="display: block; font-size: 11px; color: #d97706; font-weight: 600;">Čaka na odobritev zaposlenega</span>` : ''}
           </div>
           <span class="chip" style="background: ${statusBg}; color: ${statusColor}; border: 1px solid ${statusBorder}; font-weight: 700; font-size: 11px; padding: 3px 9px; margin-left: 6px;">● ${statusText}</span>
@@ -4445,7 +4504,7 @@ function renderEmployeeRowHTML(employee, monthKey) {
           <div class="emp-progress-cell" style="display: flex; flex-direction: column; gap: 4px; max-width: 220px;">
             <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px;">
               <span style="font-weight: 700; color: ${isDisconnected ? redColor : (isZeroEarnings ? 'var(--muted)' : (isFull ? '#10b981' : (paidPercent > 0 ? 'var(--primary-dark)' : 'var(--muted)')))};">
-                ${isResigned ? 'Delavec je dal odpoved' : (isDismissed ? 'Odpuščen' : (isDisconnected ? 'Prekinjena povezava' : (isZeroEarnings ? 'Ni zabeleženih ur' : `${paidPercent}% izplačano`)))}
+                ${isZeroEarnings ? 'Ni zabeleženih ur' : `${paidPercent}% izplačano`}
               </span>
               <span style="font-size: 11px; color: ${isDisconnected ? redColor : 'var(--muted)'}; font-weight: 600;">
                 ${currency.format(paidEarnings)} / ${currency.format(totalEarnings)}
@@ -5111,10 +5170,13 @@ window.hideEmployeeDetailBanner = function (employeeId) {
   // Sector breakdown cards
   const sectorCardsContainer = $("#empSectorCardsContainer");
   if (sectorCardsContainer) {
-    if (employeeSectors.length === 0) {
+    const visibleSectors = employeeSectors.filter(
+      (sec) => !sec.isDisconnected || employee.isDisconnected || empMonthLogs.some((l) => l.sectorId === sec.sectorId)
+    );
+    if (visibleSectors.length === 0) {
       sectorCardsContainer.innerHTML = `<p class="empty-state">Zaposleni ni povezan z nobenim sektorjem.</p>`;
     } else {
-      sectorCardsContainer.innerHTML = employeeSectors
+      sectorCardsContainer.innerHTML = visibleSectors
         .map((sec) => {
           const color = sec.color || "#56829d";
           const secJoined = sec.joinedMonth || employee.joinedMonth || "2000-01";
@@ -5213,7 +5275,9 @@ window.hideEmployeeDetailBanner = function (employeeId) {
                 }
                 <div style="display: flex; gap: 8px; align-items: center;">
                   <span class="chip ${isPaid ? "" : "warning"}" style="cursor: pointer;" onclick="toggleSectorPayout('${employee.id}', '${sec.sectorId}')" title="Kliknite za spremembo statusa izplačila">${isPaid ? "Izplačano" : "Za izplačilo"}</span>
-                  <button type="button" onclick="handleDismissEmployee('${employee.id}', '${sec.sectorId}')" class="ghost-button" style="color: #ef4444; font-size: 11px; padding: 4px 8px; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer;" title="Prekini povezavo in odstrani zaposlenega iz tega sektorja">Odstrani iz sektorja</button>
+                  ${sec.isDisconnected
+                    ? `<span class="chip neutral" style="font-size: 11px;">${sec.isResigned ? "Odpoved" : "Odstranjen iz sektorja"}</span>`
+                    : `<button type="button" onclick="handleDismissEmployee('${employee.id}', '${sec.sectorId}')" class="ghost-button" style="color: #ef4444; font-size: 11px; padding: 4px 8px; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer;" title="Prekini povezavo in odstrani zaposlenega iz tega sektorja">Odstrani iz sektorja</button>`}
                 </div>
               </div>
             </article>
@@ -5906,7 +5970,7 @@ window.handleDismissEmployee = async function (employeeId, specificSectorId = nu
     }
 
     // 2. Posodobi povezavo v employer_connections na 'disconnected', če je odpuščen iz vseh sektorjev ali celotnega podjetja
-    const remainingActiveSectors = (emp && emp.assignedSectors ? emp.assignedSectors : []).filter(
+    const remainingActiveSectors = getEmployeeAssignedSectors(emp).filter(
       (s) => !targetSectorIds.includes(s.sectorId)
     );
     if (!specificSectorId || remainingActiveSectors.length === 0) {
@@ -5933,7 +5997,12 @@ window.handleDismissEmployee = async function (employeeId, specificSectorId = nu
       console.warn("Napaka pri brisanju dodeljenih bodočih izmen:", shiftErr);
     }
 
-    alert(`Zaposleni "${empName}" je bil uspešno odpuščen. Vsi pretekli podatki in delovne ure so trajno shranjeni v evidenci.`);
+    if (specificSectorId && remainingActiveSectors.length > 0) {
+      const removedSecName = (state.sectors.find((s) => s.id === specificSectorId)?.name || "izbranega sektorja").replace(/\.+$/, "");
+      alert(`Zaposleni "${empName}" je bil odstranjen iz sektorja "${removedSecName}". Pretekli podatki in delovne ure ostanejo shranjeni v evidenci.`);
+    } else {
+      alert(`Zaposleni "${empName}" je bil uspešno odpuščen. Vsi pretekli podatki in delovne ure so trajno shranjeni v evidenci.`);
+    }
 
     // 3. Ponovno naloži podatke
     await loadAllData();
@@ -6115,7 +6184,7 @@ window.handleDeleteSector = async function (sectorId, sectorName) {
 function renderFilters() {
   const sectorOptions = `
     <option value="all">Vsi sektorji</option>
-    ${state.sectors.map((sector) => `<option value="${sector.id}">${escapeHtml(sector.name)} (${sector.code})</option>`).join("")}
+    ${state.sectors.map((sector) => `<option value="${sector.id}">${escapeHtml(sector.name)}${sector.code ? ` (${escapeHtml(sector.code)})` : ""}</option>`).join("")}
   `;
   if ($("#sectorFilter")) $("#sectorFilter").innerHTML = sectorOptions;
   if ($("#calSectorFilter")) $("#calSectorFilter").innerHTML = sectorOptions;
@@ -10281,14 +10350,14 @@ sectorModal?.addEventListener("click", (event) => {
 $("#sectorModalForm")?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const nameInput = $("#modalSectorName");
-  const name = nameInput.value.trim();
+  const name = nameInput.value.trim().slice(0, 60);
   if (!name) return;
 
   const color = modalColorInput ? modalColorInput.value : "#56829d";
   const notes = $("#modalSectorNotes") ? $("#modalSectorNotes").value.trim() : "";
   const id = `${slugify(name)}-${Date.now().toString(36)}`;
   const currentUserId = state.currentUser ? state.currentUser.id : "";
-  const notesWithTag = currentUserId ? `[emp:${currentUserId}] ${escapeHtml(notes)}`.trim() : notes;
+  const notesWithTag = currentUserId ? `[emp:${currentUserId}] ${notes}`.trim() : notes;
 
   // Optimistic instant UI update
   state.sectors.push({ id, name, color, notes });
@@ -10846,21 +10915,24 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
       closeShiftModal();
       renderSchedule();
 
-      // Sinhroniziraj dodeljene naloge za vsako ustvarjeno odprto izmeno v sekcijo nalog
+      if (supabaseClient && state.currentUser && newOpenShifts.length > 0) {
+        try {
+          await supabaseClient.from("open_shifts").upsert(newOpenShifts);
+        } catch (err) {
+          console.warn("Supabase multi open_shifts upsert error:", err);
+        }
+      }
+
+      // Sinhroniziraj dodeljene naloge šele po shranitvi izmen v bazo (prepreči 409 FK)
       if (window.currentShiftTasks && window.currentShiftTasks.length > 0) {
         for (const nos of newOpenShifts) {
-          syncShiftTasksToEmployerTasks(nos.id, nos.date, nos.start_time, sectorName, null, window.currentShiftTasks);
+          await syncShiftTasksToEmployerTasks(nos.id, nos.date, nos.start_time, sectorName, null, window.currentShiftTasks);
         }
       }
 
       if (supabaseClient && state.currentUser && newOpenShifts.length > 0) {
-        try {
-          await supabaseClient.from("open_shifts").upsert(newOpenShifts);
-          await fetchOpenShifts();
-          renderSchedule();
-        } catch (err) {
-          console.warn("Supabase multi open_shifts upsert error:", err);
-        }
+        await fetchOpenShifts();
+        renderSchedule();
       }
       syncCalendarFeedToSupabase();
       return;
@@ -10915,22 +10987,25 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
       closeShiftModal();
       renderSchedule();
 
-      // Sinhroniziraj dodeljene naloge za vsako ustvarjeno izmeno v sekcijo nalog
+      if (supabaseClient && state.currentUser && newScheduleShifts.length > 0) {
+        try {
+          await supabaseClient.from("schedule_shifts").upsert(newScheduleShifts);
+        } catch (err) {
+          console.warn("Supabase multi schedule_shifts upsert error:", err);
+        }
+      }
+
+      // Sinhroniziraj dodeljene naloge šele po shranitvi izmen v bazo (prepreči 409 FK)
       if (window.currentShiftTasks && window.currentShiftTasks.length > 0) {
         for (const nss of newScheduleShifts) {
-          syncShiftTasksToEmployerTasks(nss.id, nss.date, nss.start_time, sectorName, userId, window.currentShiftTasks);
+          await syncShiftTasksToEmployerTasks(nss.id, nss.date, nss.start_time, sectorName, userId, window.currentShiftTasks);
         }
       }
 
       if (supabaseClient && state.currentUser && newScheduleShifts.length > 0) {
-        try {
-          await supabaseClient.from("schedule_shifts").upsert(newScheduleShifts);
-          await fetchScheduleShifts();
-          await carryOverUncompletedShiftTasks();
-          renderSchedule();
-        } catch (err) {
-          console.warn("Supabase multi schedule_shifts upsert error:", err);
-        }
+        await fetchScheduleShifts();
+        await carryOverUncompletedShiftTasks();
+        renderSchedule();
       } else {
         await carryOverUncompletedShiftTasks();
       }
@@ -10980,9 +11055,6 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
     closeShiftModal();
     renderSchedule();
 
-    // Sinhroniziraj dodeljene naloge te izmene v sekcijo nalog
-    syncShiftTasksToEmployerTasks(openShiftId, date, startTime, sectorName, null, window.currentShiftTasks);
-
     if (supabaseClient && state.currentUser) {
       try {
         await supabaseClient.from("open_shifts").upsert({
@@ -10996,11 +11068,17 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
           required_spots: requiredSpots,
           note: note
         });
-        await fetchOpenShifts();
-        renderSchedule();
       } catch (err) {
         console.warn("Supabase open_shifts upsert error:", err);
       }
+    }
+
+    // Sinhroniziraj dodeljene naloge šele po shranitvi odprte izmene v bazo
+    await syncShiftTasksToEmployerTasks(openShiftId, date, startTime, sectorName, null, window.currentShiftTasks);
+
+    if (supabaseClient && state.currentUser) {
+      await fetchOpenShifts();
+      renderSchedule();
     }
     syncCalendarFeedToSupabase();
     return;
@@ -11057,9 +11135,6 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
   closeShiftModal();
   renderSchedule();
 
-  // Sinhroniziraj dodeljene naloge te izmene v sekcijo nalog
-  syncShiftTasksToEmployerTasks(shiftId, date, startTime, sectorName, userId, window.currentShiftTasks);
-
   if (supabaseClient && state.currentUser) {
     try {
       const shiftEmp = state.employees.find((e) => e.id === userId);
@@ -11081,6 +11156,10 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
       console.warn("Supabase schedule_shifts upsert error:", err);
     }
   }
+
+  // Sinhroniziraj dodeljene naloge šele po shranitvi izmene v bazo (prepreči 409 FK)
+  await syncShiftTasksToEmployerTasks(shiftId, date, startTime, sectorName, userId, window.currentShiftTasks);
+
   await carryOverUncompletedShiftTasks();
   syncCalendarFeedToSupabase();
 });
@@ -11624,8 +11703,16 @@ window.handleSaveManualWorkLog = async function (event) {
     alert("Prosimo, izberite datum dela.");
     return;
   }
-  if (hoursVal <= 0) {
-    alert("Število delovnih ur mora biti večje od 0.");
+  if (hoursVal <= 0 || hoursVal > 24) {
+    alert("Število delovnih ur v enem dnevu mora biti med 0 in 24.");
+    return;
+  }
+  if (rateVal < 0 || rateVal > 10000) {
+    alert("Urna postavka mora biti med 0 € in 10.000 €.");
+    return;
+  }
+  if (travelVal < 0 || travelVal > 10000) {
+    alert("Potni stroški morajo biti med 0 € in 10.000 €.");
     return;
   }
 
@@ -11648,7 +11735,7 @@ window.handleSaveManualWorkLog = async function (event) {
   const logEntry = {
     id: logId,
     user_id: isRealUser ? emp.id : null,
-    manual_employee_id: emp.id,
+    manual_employee_id: isRealUser ? null : (emp ? emp.id : null),
     employee_name: emp ? emp.name : "Zaposleni",
     workplace_id: sectorId,
     date: dateVal,
@@ -11665,7 +11752,18 @@ window.handleSaveManualWorkLog = async function (event) {
     created_at: new Date().toISOString(),
   };
 
-  // 1. Save to local storage cache
+  // 1. Upsert to Supabase work_logs najprej (brez neobstoječega stolpca is_fixed)
+  if (supabaseClient) {
+    const { is_fixed: _omitIsFixed, ...dbLogEntry } = logEntry;
+    const { error: upsertErr } = await supabaseClient.from("work_logs").upsert([dbLogEntry]);
+    if (upsertErr) {
+      console.error("Supabase work_logs manual entry upsert error:", upsertErr);
+      alert("Napaka pri shranjevanju delovnih ur v bazo: " + (upsertErr.message || "Neznana napaka"));
+      return;
+    }
+  }
+
+  // 2. Save to local storage cache šele ob uspešnem zapisu v bazo
   const localLogs = getStoredManualWorkLogs();
   const exIdx = localLogs.findIndex((l) => l.id === logId);
   if (exIdx >= 0) {
@@ -11674,15 +11772,6 @@ window.handleSaveManualWorkLog = async function (event) {
     localLogs.unshift(logEntry);
   }
   saveStoredManualWorkLogs(localLogs);
-
-  // 2. Upsert to Supabase work_logs
-  if (supabaseClient) {
-    try {
-      await supabaseClient.from("work_logs").upsert([logEntry]);
-    } catch (err) {
-      console.warn("Supabase work_logs manual entry upsert error:", err);
-    }
-  }
 
   // 3. Re-sync and update UI
   await fetchWorkLogs();
