@@ -1,28 +1,9 @@
 import React from 'react';
-import Navbar from '../components/Navbar';
-import Hero from '../components/Hero';
+import Home from '../home/Home';
 
-import ProblemSolution from '../components/ProblemSolution';
-import FeatureSwitcher from '../components/FeatureSwitcher';
-import FeaturesGrid from '../components/FeaturesGrid';
-import SocialFAQ from '../components/SocialFAQ';
-import Footer from '../components/Footer';
-
+// Domov: novi dizajn. Stran O nas, pravni dokumenti in čakalna vrsta ostanejo nespremenjeni.
 function LandingPage() {
-  return (
-    <div className="landing-page">
-      <Navbar />
-      <main>
-        <Hero />
-
-        <ProblemSolution />
-        <FeatureSwitcher />
-        <FeaturesGrid />
-        <SocialFAQ />
-      </main>
-      <Footer />
-    </div>
-  );
+  return <Home />;
 }
 
 export default LandingPage;

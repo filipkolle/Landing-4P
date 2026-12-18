@@ -35,7 +35,7 @@ const PrivacyPolicy = () => {
           <div className="legal-meta-tags">
             <div className="legal-meta-item">
               <Calendar size={16} />
-              <span>Datum zadnje posodobitve: <strong>9. september 2026</strong></span>
+              <span>Datum zadnje posodobitve: <strong>1. december 2026</strong></span>
             </div>
             <div className="legal-meta-item">
               <Globe size={16} />
@@ -48,146 +48,222 @@ const PrivacyPolicy = () => {
 
         <article className="legal-content">
         <h2 className="legal-h2">Dobrodošli pri Finance 4P.</h2>
-        <p className="legal-p">Vaša pravica do zasebnosti in digitalni varnosti je zelo pomembna. Ta Politika zasebnosti opisuje, katere osebne podatke zbiramo, zakaj jih zbiramo, kako jih varujemo in katere pravice imate v zvezi z njimi. Preberite jo pozorno — s tem boste natanko vedeli, kako ravnamo z vašimi podatki.</p>
+        <p className="legal-p">Vaša pravica do zasebnosti in digitalne varnosti je zelo pomembna. Ta Politika zasebnosti opisuje, katere osebne podatke zbiramo, zakaj jih zbiramo, kako jih varujemo in katere pravice imate v zvezi z njimi. Preberite jo pozorno, s tem boste natanko vedeli, kako ravnamo z vašimi podatki.</p>
         <p className="legal-p">Ta dokument velja za vse digitalne platforme in produkte Finance 4P:</p>
         <ul className="legal-list">
-          <li>Spletna stran <a href="https://finance4p.com" target="_blank" rel="noopener noreferrer" className="legal-link">finance4p.com</a></li>
-          <li>Mobilna aplikacija Finance 4P (iOS in Android)</li>
-          <li>Spletna platforma 4P dashboard</li>
+          <li>spletna stran <a href="https://finance4p.com" target="_blank" rel="noopener noreferrer" className="legal-link">finance4p.com</a>,</li>
+          <li>mobilna aplikacija Finance 4P (iOS in Android),</li>
+          <li>spletna platforma 4P Dashboard (<a href="https://finance4p.com/dashboard" target="_blank" rel="noopener noreferrer" className="legal-link">finance4p.com/dashboard</a>).</li>
         </ul>
-        <p className="legal-p"><em>Če se s to Politiko zasebnosti v celoti ne strinjate, vas prosimo, da ne uporabljate nobene od naših digitalnih storitev.</em></p>
+        <p className="legal-p">Če se s to Politiko zasebnosti v celoti ne strinjate, vas prosimo, da ne uporabljate nobene od naših digitalnih storitev.</p>
         <p className="legal-p">Za vprašanja o zasebnosti nas kadar koli kontaktirajte na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>. Na vašo zahtevo bomo odgovorili v 30 dneh.</p>
-        <h2 className="legal-h2">Kratek pregled storitev</h2>
+        <h3 className="legal-h3">Kratek pregled storitev</h3>
         <h3 className="legal-h3">Aplikacija Finance 4P</h3>
-        <p className="legal-p">Finance 4P je osebno finančno orodje in evidenca delovnega časa za posameznike. Omogoča sledenje prihodkom in odhodkom, beleženje delovnih ur, spremljnaje delovnega časa, izračun zaslužka in pregled finančne analitike.</p>
-        <p className="legal-p"><strong>Ustvarjanje računa: </strong>Za dostop do aplikacije se registrirate prek Google Sign-In ali Apple ID. Ob registraciji prejmemo vaše ime, priimek in e-poštni naslov. Te podatke uporabljamo za upravljanje vašega računa, stik z vami če je to potrebno (npr. varnostna obvestila ali podpora), ter da vas lahko najdejo osebe, ki z vami delijo delovno razmerje (npr. delodajalec prek 4P dashboarda).</p>
+        <p className="legal-p">Finance 4P je osebno finančno orodje in evidenca delovnega časa za posameznike. Omogoča sledenje prihodkom in odhodkom, beleženje delovnih ur, spremljanje delovnega časa, izračun zaslužka in pregled finančne analitike.</p>
+        <p className="legal-p"><strong>Ustvarjanje računa:</strong> Za dostop do aplikacije se registrirate prek Google Sign-In, Apple ID ali z e-naslovom in geslom. Ob registraciji prejmemo vaše ime in e-poštni naslov. Te podatke uporabljamo za upravljanje vašega računa, stik z vami, če je to potrebno (npr. varnostna obvestila ali podpora), ter da vas lahko najdejo osebe, ki z vami delijo delovno razmerje (npr. delodajalec prek 4P Dashboarda).</p>
         <h3 className="legal-h3">Finance 4P Dashboard</h3>
-        <p className="legal-p">Finance 4P Dashboard je ločen spletni vmesnik, namenjen delodajalcem. Omogoča pregled delovnih ur zaposlenih in izračun obveznosti za izplačilo — izključno na podlagi podatkov, ki jih zaposleni sam prostovoljno odobri preko enkratne dostopne kode.</p>
-        <p className="legal-p"><strong>Ustvarjanje računa: </strong>Delodajalec se registrira neposredno na spletni strani <a href="https://finance4p.com/dashboard" target="_blank" rel="noopener noreferrer" className="legal-link">finance4p.com/dashboard</a>. Ob registraciji zbiramo ime in priimek ali naziv podjetja ter e-poštni naslov. Te podatke uporabljamo za upravljanje računa, stik v primeru potreb (npr. tehnična podpora ali varnostna obvestila), ter da ga zaposleni lahko identificira, ko mu posreduje dostopno kodo.</p>
+        <p className="legal-p">Finance 4P Dashboard je ločen spletni vmesnik, namenjen delodajalcem. Omogoča pregled delovnih ur zaposlenih in izračun obveznosti za izplačilo, na podlagi podatkov, ki jih zaposleni prostovoljno odobri z enkratno dostopno kodo, in podatkov, ki jih delodajalec vnese sam (npr. urnik, ročno dodani zaposleni, naloge, odsotnosti).</p>
+        <p className="legal-p"><strong>Ustvarjanje računa:</strong> Delodajalec se registrira neposredno na spletni strani <a href="https://finance4p.com/dashboard" target="_blank" rel="noopener noreferrer" className="legal-link">finance4p.com/dashboard</a>. Ob registraciji zbiramo ime in priimek ali naziv podjetja ter e-poštni naslov. Te podatke uporabljamo za upravljanje računa, stik v primeru potreb (npr. tehnična podpora ali varnostna obvestila), ter da ga zaposleni lahko identificira, ko mu posreduje dostopno kodo.</p>
         <h3 className="legal-h3">Varstvo otrok</h3>
-        <p className="legal-p"><em>Naše storitve niso namenjene otrokom, mlajšim od 13 let, in zavestno ne zbiramo osebnih podatkov oseb, mlajših od 13 let. Če ste starš ali zakoniti skrbnik in ugotovite, da vaš otrok, mlajši od 13 let, uporablja katerikoli produkt Finance 4P, nas prosimo nemudoma kontaktirajte na </em><em><a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a></em><em>. Račun bomo takoj izbrisali skupaj z vsemi podatki.</em></p>
-        <h2 className="legal-h2">PODATKI, KI JIH ZBIRAMO, IN KAKO JIH UPORABLJAMO</h2>
-        <h3 className="legal-h3">Podatki, ki jih vnesete sami — v aplikaciji Finance 4P</h3>
-        <p className="legal-p"><strong>Registracijski podatki: </strong>Ko se registrirate prek Google Sign-In ali Apple ID, prejmemo vaše ime, priimek in e-poštni naslov. Te podatke uporabljamo za upravljanje vašega računa in stik z vami, če je to potrebno.</p>
-        <p className="legal-p"><strong>Finančni podatki: </strong>V aplikacijo sami vnašate prihodke, odhodke, delovne ure, narocnine, vire dohodka in kategorije. Vi odločate, katere podatke vnesete, in mi ne preverjamo njihove pravilnosti. Obdelujemo jih izključno za zagotavljanje funkcionalnosti aplikacije — ne za oglaševanje in ne za prodajo tretjim. Ponudnik ima tehnični dostop do finančnih podatkov, ki jih vnesete v aplikacijo, izključno v obsegu, ki je potreben za zagotavljanje delovanja storitve, tehnično podporo in odpravljanje napak. Ponudnik teh podatkov ne analizira v komercialne namene, jih ne prodaja tretjim osebam in do njih ne dostopa brez utemeljenega tehničnega razloga.</p>
-        <h3 className="legal-h3">Podatki, ki jih zbiramo na spletni strani finance4p.com</h3>
-        <p className="legal-p"><strong>E-poštni naslov: </strong>Prek obrazca na spletni strani zbiramo e-poštne naslove tistih, ki se prostovoljno prijavijo za obvestila o dostopnosti aplikacije na Androidu in novostih. Ta naslov posredujemo storitvi Brevo SAS, ki je naš pogodbeni obdelovalec za pošiljanje e-pošte. Naslov shranjujemo do vaše odjave.</p>
-        <p className="legal-p"><strong>Piškotki in analitika: </strong>Preko Google Analytics zbiramo anonimizirane podatke o obisku (katere strani so bile obiskane, trajanje, vrsta naprave, približna geografska lokacija na ravni države). IP naslov je anonimiziran. Analitični piškotki se nastavijo SAMO če jim izrecno privolite prek bannerja ob prvem obisku. Podrobnosti so opisane v razdelku Piškotki.</p>
-        <h3 className="legal-h3">Podatki v delodajalskem dashboardu</h3>
-        <p className="legal-p">Delodajalski dashboard je ločen spletni vmesnik. Delodajalec pridobi dostop do podatkov zaposlenega izključno prek enkratne dostopne kode, ki jo zaposleni sam generira in prostovoljno posreduje delodajalcu, ki jo prostovoljno vnese v aplikacijo in omogoči dostop delodajalcu. Zaposleni lahko kadarkoli dostop prekine z izbrisom kode, kar delodajalcu onemogoči vpogled v njegove nadaljne vnose.</p>
-        <h4 className="legal-h4">Kar delodajalec vidi:</h4>
+        <p className="legal-p">Naše storitve so namenjene osebam, <strong>starim 16 let ali več</strong>. Mlajše osebe jih lahko uporabljajo le s predhodno privolitvijo staršev ali zakonitih zastopnikov, zavestno pa ne zbiramo osebnih podatkov oseb, mlajših od 16 let, brez ustrezne privolitve. Če ste starš ali zakoniti skrbnik in ugotovite, da vaš otrok, mlajši od 16 let, uporablja katerikoli produkt Finance 4P brez vaše privolitve, nas prosimo nemudoma kontaktirajte na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>. Račun bomo takoj izbrisali skupaj z vsemi podatki.</p>
+        <p className="legal-p">Upravljavec osebnih podatkov (v nadaljevanju: <strong>Upravljavec</strong> ali <strong>Ponudnik</strong>) je:</p>
         <ul className="legal-list">
-          <li>Delovne ure po posameznih dnevih, opravljene pri tem delodajalcu</li>
-          <li>Urna postavka, dogovorjena za ta vir dohodka</li>
-          <li>Opombe zaposlenega pri posameznih vnosih delovnega časa</li>
-          <li>Skupni znesek za izplačilo na podlagi vnesenih ur — izključno za tega delodajalca</li>
+          <li><strong>Filip Kolle</strong>, fizična oseba, Ljubljana, Slovenija</li>
+          <li>E-naslov za zasebnost in uveljavljanje pravic: <strong><a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a></strong></li>
+          <li>Telefon: +386 70 736 947 (ponedeljek–petek, 10:00–20:00)</li>
         </ul>
-        <p className="legal-p"><em>Delodajalec ne vidi skupnega zaslužka zaposlenega, njegovih ostalih virov dohodka, odhodkov, naročnin ali katerih koli drugih osebnih finančnih podatkov. Dostop je strogo omejen na podatke specifičnega delovnega razmerja, ki ga je zaposleni eksplicitno odobril.</em></p>
-        <p className="legal-p"><strong>Podatki delodajalca ob registraciji: </strong>ime in priimek ali naziv podjetja, e-poštni naslov za prijavo, dostopne kode (shranjene v zašifrirani obliki).</p>
-        <h3 className="legal-h3">Podatki, ki se zbirajo avtomatsko — v aplikaciji Finance 4P</h3>
-        <p className="legal-p"><strong>Tehnični podatki naprave: </strong>Ko prenesete ali uporabljate aplikacijo, prejmemo informacije o vaši napravi (vrsta naprave, operacijski sistem, verzija aplikacije) in IP naslov. Te podatke uporabljamo za zagotavljanje delovanja storitve, izboljšanje aplikacije in varnost računa.</p>
-        <p className="legal-p"><strong>Statistika uporabe: </strong>Zbiramo anonimizirane podatke o tem, katere funkcije aplikacije se uporabljajo (prek Google Analytics). Te informacije nam pomagajo razumeti, katere funkcije so koristne, in izboljšati aplikacijo.</p>
-        <p className="legal-p"><strong>Advertising ID (IDFA/AAID): </strong>Advertising ID se zbira le ob vaši izrecni privolitvi za namene personaliziranih oglasov. Če privolitvi ne date, se ne zbira.</p>
-        <h2 className="legal-h2">VEČ O TEM, KAKO DELIMO VAŠE PODATKE</h2>
-        <h3 className="legal-h3">Deljenje podatkov zaposlenega z delodajalcem</h3>
-        <p className="legal-p">Ko zaposleni generira dostopno kodo in jo posreduje delodajalcu, ta prostovoljno odobri dostop do omejenega nabora svojih podatkov. Privolitev je izrecna, saj zaposleni sam kreira kodo in jo aktivno posreduje. Brez te kode delodajalec ne more pridobiti nobenega dostopa.</p>
-        <p className="legal-p">Zaposleni lahko ta dostop kadar koli in brez navedbe razloga prekliče neposredno v aplikaciji. Po preklicu delodajalec takoj in trajno izgubi dostop do vseh prihodnjih podatkov. Ponudnik tega preklica ne more razveljaviti na zahtevo delodajalca.</p>
-        <p className="legal-p"><strong>Izvoz podatkov (PDF/CSV): </strong>Delodajalec ima možnost izvoza podatkov zaposlenega v formatu PDF ali CSV. Z izvozom delodajalec postane samostojni upravljavec teh podatkov v smislu čl. 4(7) GDPR. Ponudnik ne odgovarja za ravnanje delodajalca z izvoženimi podatki po prenosu iz sistema.</p>
-        <h3 className="legal-h3">Naši zunanji obdelovalci</h3>
-        <p className="legal-p">Finance 4P ter njegovi ponudniki storitev in partnerji poslujejo v Sloveniji in drugih državah ter lahko vaše osebne podatke obdelujejo zunaj države, v kateri se nahajate. Nekatere od teh jurisdikcij morda ne zagotavljajo enake ravni varstva podatkov kot vaša matična jurisdikcija. Z izbiro naše storitve in posredovanjem informacij se strinjate in privolite v prenos, shranjevanje in obdelavo svojih osebnih podatkov v državah, ki niso vaša matična država. Ne glede na lokacijo uporabljamo tehnične, organizacijske in pogodbene zaščitne ukrepe, namenjene varovanju vaših osebnih podatkov ter zagotavljanju, da se ti obdelujejo v skladu s to Izjavo o zasebnosti. </p>
-        <p className="legal-p">Vaših osebnih podatkov ne prodajamo. Delimo jih le z naslednjimi preverjenimi obdelovalci, s katerimi ima upravljavec sklenjene pogodbe o obdelavi podatkov (DPA) v skladu s čl. 28 GDPR:</p>
+        <p className="legal-p">Na vašo zahtevo odgovorimo brez nepotrebnega odlašanja, najkasneje v enem mesecu (30 dneh) od prejema.</p>
+        <p className="legal-p">Pri Finance 4P se podatki včasih pretakajo med več osebami (vi, vaš delodajalec, člani skupine). Zato je pomembno vedeti, kdo za kateri del odgovarja:</p>
         <ul className="legal-list">
-          <li>Supabase Inc. — hramba podatkov in avtentikacija. Strežniki v Zahodni Evropi (London, UK). Prenos temelji na Sklepu EU o ustreznosti za UK in SCC.</li>
-          <li>Google LLC — Google Analytics (anonimizirana analitika; IP anonimizacija aktivirana) in Google Sign-In. Prenos temelji na EU-US Data Privacy Framework in SCC.</li>
-          <li>Brevo SAS — pošiljanje e-poštnih obvestil za prijavljene prek spletne strani. Certificiran po ISO 27001. Prenos temelji na SCC.</li>
-          <li>Apple Inc. — Apple ID prijava in In-App Purchases. Ureja lastna politika zasebnosti Apple.</li>
-          <li>Stripe Inc. — procesiranje plačil (bodoča funkcija). Prenos temelji na SCC.</li>
-          <li>RevenueCat Inc. — upravljanje naročnin (bodoča funkcija).</li>
+          <li><strong>Vaš račun, vaši osebni finančni podatki, uporaba aplikacije:</strong> o njih odloča Ponudnik (Filip Kolle), ki je upravljavec.</li>
+          <li><strong>Podatki o delu, ki jih z dostopno kodo odobrite delodajalcu:</strong> po prejemu v dashboardu o njih odloča delodajalec za svoje namene (evidenca dela, izplačilo). Do vpogleda smo mi upravljavec (hramba, prenos). Po vpogledu in izvozu je delodajalec samostojni upravljavec.</li>
+          <li><strong>Podatki zaposlenih, ki jih delodajalec sam vnese v dashboard</strong> (ročno dodani zaposleni, urnik, naloge, odsotnosti): o njih odloča delodajalec, mi pa smo obdelovalec po njegovih navodilih (razdelek »Delodajalci: vloge in odgovornosti«).</li>
+          <li><strong>Vnosi v skupni porabi:</strong> vsak član odloča o svojih vnosih, mi pa smo upravljavec (hramba in prikaz članom skupine).</li>
         </ul>
-        <p className="legal-p">Podatki, ki jih delodajalec ali uporabnik izvozi (PDF/CSV), so pod upravljanjem delodajalca oziroma uporabnika kot samostojnega upravljavca in niso več pod nadzorom Ponudnika.</p>
-        <h3 className="legal-h3">Pravne obveznosti</h3>
-        <p className="legal-p">Osebne podatke bomo razkrili, kadar je to zahtevano z veljavno zakonodajo — na primer v odgovor na sodne odločbe, za preprečevanje goljufij ali v nujnih primerih za zaščito varnosti oseb. Vsako takšno razkritje bomo omejili na minimum, ki ga zahteva situacija.</p>
-        <h2 className="legal-h2">NAMEN IN PRAVNA PODLAGA OBDELAVE</h2>
-        <p className="legal-p">Osebne podatke obdelujemo izključno, kadar za to obstaja veljavna pravna podlaga:</p>
-        <p className="legal-p"><strong>Izvajanje pogodbe (čl. 6(1)(b) GDPR): </strong>registracija in vzdrŽevanje računa zaposlenega in delodajalca, izvajanje plačil in upravljanje narocnin.</p>
-        <p className="legal-p"><strong>Privolitev (čl. 6(1)(a) GDPR): </strong>deljenje podatkov zaposlenega z delodajalcem prek dostopne kode; pošiljanje e-poštnih obvestil (prijava prek spletne strani); analitični piškotki Google Analytics; tehnična potisna obvestila v aplikaciji; dostop do kamere za nalaganje slik; Advertising ID za personalizirane oglase.</p>
-        <p className="legal-p"><strong>Zakoniti interes (čl. 6(1)(f) GDPR): </strong>zagotavljanje varnosti IT sistemov in preprečevanje zlorab, odkrivanje in odpravljanje tehničnih napak. Opravili smo presojo uravnoteženosti (balancing test) in ugotovili, da zakoniti interes ne prevlada nad pravicami posameznikov.</p>
-        <p className="legal-p">Vašo privolitev lahko kadar koli umaknete: za deljenje z delodajalcem prek preklica kode v aplikaciji; za e-pošto prek odjave v katerem koli e-poštnem sporočilu ali z zahtevo na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>; za piškotke prek nastavitev na spletni strani. Umik privolitve ne vpliva na zakonitost obdelave pred umikom.</p>
-        <h2 className="legal-h2">PIŠKOTKI</h2>
-        <p className="legal-p">Spletna stran <a href="https://finance4p.com" target="_blank" rel="noopener noreferrer" className="legal-link">finance4p.com</a> in 4P dashboard (<a href="https://finance4p.com/dashboard" target="_blank" rel="noopener noreferrer" className="legal-link">finance4p.com/dashboard</a>) uporabljata piškotke za zagotavljanje delovanja in analizo obiskov. Ob prvem obisku vam prikažemo baner za privolitev v piškotke.</p>
-        <h3 className="legal-h3">Nujni piškotki</h3>
-        <p className="legal-p">So nujni za delovanje strani in ne zahtevajo privolitve. V dashboardu vključujejo piškotek seje za ohranjanje vaše prijave. Brez teh piškotkov storitev ne more delovati pravilno.</p>
-        <h3 className="legal-h3">Analitični piškotki (Google Analytics)</h3>
-        <p className="legal-p">Zbiramo anonimizirane podatke o obiščenosti strani (katere strani ste obiskali, trajanje obiska, vrsta naprave). IP naslov je anonimiziran pred prenosom in se ne shrani.</p>
+        <h2 className="legal-h2">KATERE PODATKE ZBIRAMO</h2>
+        <h3 className="legal-h3">Račun in prijava</h3>
         <ul className="legal-list">
-          <li>Piškotki: _ga (rok hrambe: 2 leti), _gid (24 ur), _gat (1 minuta)</li>
-          <li>Ponudnik: Google LLC</li>
-          <li>Prenos: EU-US Data Privacy Framework in SCC</li>
-          <li>Pravna podlaga: vaša privolitev (čl. 6(1)(a) GDPR)</li>
+          <li><strong>Prijava:</strong> prek Google, Apple ali z e-naslovom in geslom. Ob prijavi z Googlom ali Applom prejmemo ime in e-naslov, ki ju delite z nami. Pri prijavi z geslom geslo shranimo le v zgoščeni (hashirani) obliki, ki je ne moremo prebrati.</li>
+          <li><strong>Profil:</strong> ime, neobvezen poklicni naziv in neobvezna <strong>profilna slika</strong>. Sliko pred shranitvijo na napravi pomanjšamo in jo hranimo v vašem profilu na naših strežnikih.</li>
+          <li><strong>Nastavitve in stanje računa:</strong> npr. tema, način aplikacije, ali ste končali uvodni vodič, katere funkcije imate odklenjene.</li>
         </ul>
-        <p className="legal-p">Analitični piškotki se nastavijo SAMO, če jim izrecno privolite prek bannerja. Svojo privolitev lahko kadar koli umaknete prek nastavitev piškotkov na spletni strani ali s čiščenjem piškotkov v brskalniku.</p>
-        <h2 className="legal-h2">VARNOST PODATKOV</h2>
-        <p className="legal-p">Varnost vaših podatkov jemljemo resno. Zaščito zagotavljamo z naslednjimi tehničnimi in organizacijskimi ukrepi:</p>
+        <h3 className="legal-h3">Finančni podatki in delovni čas (osebna evidenca)</h3>
+        <p className="legal-p">To so podatki, ki jih sami vnesete ali izberete v aplikaciji: prihodki in odhodki, kategorije in mesečni limiti proračuna, naročnine in fiksni stroški, načrt porabe, sredstva in obveznosti (neto vrednost), stanje denarja in usklajevanja stanja, viri dohodka z urnimi postavkami in plačilnimi dnevi, delovne ure, izmene in urnik, odsotnosti, oznake o izplačilu ter izračuni, ki iz tega izhajajo. Vi odločate, kaj vnesete, in vnosov ne preverjamo. Obdelujemo jih izključno za delovanje aplikacije, ne za oglaševanje in ne za prodajo.</p>
+        <h3 className="legal-h3">Tehnični dostop Ponudnika do vaših vnosov</h3>
+        <p className="legal-p">Podatki so shranjeni v bazi, ki jo upravlja Ponudnik. Ponudnik ima zato <strong>tehnični dostop</strong> do vnesenih finančnih podatkov, vendar le v obsegu, ki je potreben za delovanje storitve, tehnično podporo, odpravljanje napak, varnost in izpolnjevanje zakonskih obveznosti. Vaših finančnih vnosov ne analiziramo v komercialne namene, jih ne prodajamo in do njih ne dostopamo brez utemeljenega razloga.</p>
+        <h3 className="legal-h3">Skupna poraba in nameni porabe</h3>
+        <p className="legal-p">Če ustvarite skupino skupne porabe ali se ji pridružite (s povabilom ali kodo), vidijo vsi člani skupine: ime skupine, seznam članov z imeni, vnesene stroške (naslov, znesek, datum, kategorija, kdo je plačal, kako se razdeli) in poravnave med člani. Podobno velja za namene porabe, ki jih delite s kodo. <strong>Vnašajte samo podatke, ki ste jih upravičeni deliti, in ne vpisujte podatkov tretjih oseb brez njihove vednosti.</strong></p>
+        <h3 className="legal-h3">Povezava z delodajalcem (dostopna koda)</h3>
+        <p className="legal-p">Aplikacija ustvari vašo osebno kodo za povezavo. Ko jo posredujete delodajalcu, ali ko vi vnesete kodo delodajalca, odobrite povezavo in delitev omejenega nabora podatkov. Brez vaše odobritve delodajalec do vaših podatkov ne more dostopati.</p>
+        <p className="legal-p"><strong>Kaj delodajalec vidi:</strong></p>
         <ul className="legal-list">
-          <li>Šifrirane povezave (HTTPS/TLS) med aplikacijo, spletno stranjo, dashboardom in strežniki</li>
-          <li>Dostopne kode za dashboard so shranjene v zašifrirani obliki</li>
-          <li>Nadzor dostopnih pravic do baz podatkov prek Row Level Security (RLS)</li>
-          <li>Varnostna infrastruktura Supabase (certificiran po SOC 2 Type II)</li>
+          <li>vaše ime in delovno mesto oziroma sektor, v katerega ste vključeni,</li>
+          <li>delovne ure po dnevih, opravljene pri tem delodajalcu, in dogovorjeno urno postavko za ta vir dohodka,</li>
+          <li>opombe, ki jih sami vpišete k vnosom delovnega časa,</li>
+          <li>znesek za izplačilo na podlagi vnesenih ur (samo za tega delodajalca),</li>
+          <li>izmene in urnik, odprte izmene in vaše prijave nanje, naloge ter odsotnosti (dopust, bolniška, drugo, z morebitno opombo), ki jih vpišete vi ali delodajalec.</li>
         </ul>
-        <p className="legal-p">Nobena metoda prenosa podatkov prek interneta ali shranjevanja ni 100 % varna. Če zaznate sum nepooblaščenega dostopa do vašega računa, nas nemudoma kontaktirajte na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>.</p>
-        <p className="legal-p">V primeru kršitve varnosti, ki bi ogrozila vaše pravice ali svoboščine, bomo Informacijskega pooblaščenca RS obvestili v 72 urah od odkritja. Prizadete uporabnike bomo obvestili brez nepotrebnega odlašanja v skladu s čl. 34 GDPR.</p>
-        <h2 className="legal-h2">VAŠE PRAVICE IN IZBIRE</h2>
-        <h3 className="legal-h3">Dostop do vaših podatkov in njihovo urejanje</h3>
-        <p className="legal-p">Do svojih finančnih podatkov dostopate neposredno v aplikaciji in jih kadar koli urejate ali brišete. Za vpogled v podatke, ki jih hranimo o vas zunaj aplikacije (npr. tehnični logi), ali za njihov izvoz v strojno berljivi obliki nas kontaktirajte na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>.</p>
-        <h3 className="legal-h3">Vaše pravice po GDPR</h3>
+        <p className="legal-p"><strong>Česa delodajalec ne vidi:</strong> vašega skupnega zaslužka, drugih virov dohodka, odhodkov, naročnin, sredstev, obveznosti ali drugih osebnih financ.</p>
+        <h3 className="legal-h3">Odsotnosti in zdravje</h3>
+        <p className="legal-p">Vrsta odsotnosti »bolniška« lahko pomeni podatek o zdravju, ki je po GDPR posebna vrsta podatkov. <strong>Ne zahtevamo in ne potrebujemo vzroka ali diagnoze.</strong> Prosimo vas, da v opombe ne vpisujete zdravstvenih podrobnosti. Z vpisom odsotnosti, ki je vidna delodajalcu, izrecno privolite v to, da jo ta vidi.</p>
+        <p className="legal-p">Povezavo lahko kadar koli prekinete v aplikaciji. Delodajalec takrat izgubi dostop do vaših prihodnjih vnosov. Preklica ne moremo razveljaviti na zahtevo delodajalca. Kaj ostane pri delodajalcu, je opisano v razdelku »Izbris računa in kaj po izbrisu ostane«.</p>
+        <h3 className="legal-h3">Sinhronizacija koledarja (neobvezno)</h3>
         <ul className="legal-list">
-          <li>Pravica do dostopa (čl. 15): vpogled v podatke, ki jih hranimo o vas</li>
-          <li>Pravica do popravka (čl. 16): popravek netočnih ali nepopolnih podatkov</li>
-          <li>Pravica do izbrisa (čl. 17): „pozaba“ — izbris vaših podatkov</li>
-          <li>Pravica do omejitve obdelave (čl. 18): omejitev obdelave v določenih primerih</li>
-          <li>Pravica do prenosljivosti (čl. 20): prenos podatkov v strojno berljivi obliki</li>
-          <li>Pravica do ugovora (čl. 21): ugovor obdelavi za namene neposrednega trženja ali zakonitega interesa</li>
-          <li>Pravica do umika privolitve: kadar koli, brez vpliva na zakonitost predhodne obdelave</li>
+          <li><strong>Apple koledar (iPhone):</strong> na vaše dovoljenje aplikacija dostopa do koledarja v napravi in v njem vodi koledar »Finance 4P« z vašimi izmenami. Dogodek vsebuje naslov (npr. »Izmena · ime delovnega mesta«), čas, lokacijo in opombo. Teh podatkov iz koledarja ne prejemamo na svoje strežnike.</li>
+          <li><strong>Google koledar:</strong> če povezavo vklopite, prek Google prijave podelite dostop do koledarja (obseg »calendar«). Za dolgotrajno povezavo shranimo <strong>osvežitveni žeton (refresh token)</strong> v vaših nastavitvah na naših strežnikih. Osvežitveni žeton ostaja le na strežniku; strežniška funkcija z njim pridobi kratkotrajni dostopni žeton, ki se lahko za čas svoje veljavnosti (približno eno uro) začasno hrani v vaši napravi. Dostop uporabljamo samo za ustvarjanje, posodabljanje, brisanje in preverjanje izmen Finance 4P v vašem koledarju. Vsebine drugih vaših dogodkov ne shranjujemo na naših strežnikih.</li>
+          <li>Povezavo prekinete v nastavitvah aplikacije ali v svojem Google računu (varnost, dostop tretjih aplikacij). Žeton ob prekinitvi povezave, preklicu dostopa ali izbrisu računa izbrišemo.</li>
         </ul>
-        <p className="legal-p">Zahteve za uveljavljanje pravic pošljite na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>. Odgovorili vam bomo v 30 dneh.</p>
-        <h3 className="legal-h3">Zaprtje računa in izbris podatkov</h3>
-        <p className="legal-p"><strong>Zaposleni (aplikacija): </strong>Svoji račun izbrpišete neposredno v nastavitvah aplikacije. S tem se takoj prekličejo vsi dostopi delodajalcev do vaših podatkov. Vsi vaši osebni in finančni podatki bodo trajno odstranjeni iz naših strežnikov v roku 30 dni.</p>
-        <p className="legal-p"><strong>Delodajalec (dashboard): </strong>Svoji račun izbrpišete v nastavitvah dashboarda. Po izbrisu takoj izgubite dostop do podatkov vseh zaposlenih. Podatki, ki ste jih predhodno izvozili, so pod vašo lastno odgovornostjo.</p>
-        <p className="legal-p"><strong>Preklic dostopa delodajalca brez izbrisa računa: </strong>Zaposleni lahko kadar koli in brez razloga prekliče dostop posameznega delodajalca v aplikaciji, ne da bi izbrisal svoji račun. Po preklicu delodajalec takoj izgubi dostop do vseh podatkov.</p>
-        <p className="legal-p"><strong>Odjava od e-poštnih obvestil: </strong>Kliknite „Odjava“ v katerem koli e-poštnem sporočilu ali pišite na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>. Vaš e-naslov bo izbrisan iz naših sistemov v roku 30 dni.</p>
-        <p className="legal-p">Izjema so podatki, ki jih moramo hraniti po zakonu (npr. podatki o plačilih za davčne namene — 10 let po ZGD-1), in anonimizirani podatki, ki se ne morejo več povezati z vašo osebo.</p>
-        <h2 className="legal-h2">ROKI HRAMBE PODATKOV</h2>
+        <p className="legal-p">Uporaba informacij, prejetih iz Google API-jev, je skladna s Pravilnikom o uporabi podatkov Google API Services, vključno z zahtevami o omejeni uporabi (Limited Use). Podatkov iz Google koledarja ne prodajamo, ne uporabljamo za oglaševanje in jih ne prenašamo tretjim osebam, razen kadar je to nujno za delovanje funkcije ali zahtevano z zakonom.</p>
+        <h3 className="legal-h3">PDF poročila in izvozi</h3>
+        <p className="legal-p">PDF poročila nastanejo na vaši napravi iz vaših vnosov. Shranite ali delite jih z izbiro v sistemu naprave. Ko poročilo delite ali pošljete naprej, za to datoteko odgovarjate vi.</p>
+        <h3 className="legal-h3">Povratne informacije</h3>
+        <p className="legal-p">Če nam pošljete povratno informacijo, shranimo besedilo sporočila in, če ste prijavljeni, oznako vašega računa. Besedilo preberemo zaradi podpore in izboljšav. <strong>Ne pišite občutljivih podatkov.</strong></p>
+        <h3 className="legal-h3">Podatki delodajalcev v dashboardu</h3>
         <ul className="legal-list">
-          <li>Podatki o računu in finančni podatki v aplikaciji: do izbrisa računa</li>
-          <li>Podatki, dostopni delodajalcu prek dashboarda: dokler zaposleni ne prekliče dostopa; po preklicu takoj nedostopni</li>
-          <li>Račun delodajalca in z njim povezani podatki: do izbrisa računa ali najdlje 2 leti od zadnje prijave</li>
-          <li>E-poštni naslov za obvestila (Brevo): do odjave, najdlje 3 leta od zadnje interakcije</li>
-          <li>Tehnični podatki (IP, logovi): največ 90 dni</li>
-          <li>Podatki o plačilih: 10 let (ZGD-1)</li>
-          <li>Podatki o privolitvah: do poteka zastaranja morebitnih zahtevkov</li>
-          <li>Piškotki: _ga (2 leti), _gid (24 ur), _gat (1 minuta)</li>
+          <li><strong>Račun delodajalca:</strong> ime in priimek ali naziv podjetja, e-naslov, geslo (zgoščeno) ali prijava z Googlom, osebna koda delodajalca za povezavo z zaposlenimi.</li>
+          <li><strong>Podatki o zaposlenih, ki jih delodajalec sam vnese:</strong> ročno dodani zaposleni (ime, e-naslov, telefon, naziv delovnega mesta, vrsta plačila, urna postavka ali neto plača, status, opombe), izmene, odprte izmene, prednastavitve izmen, naloge, odsotnosti in ročno vneseni delovni časi.</li>
+          <li><strong>Povezava za naročnino na koledar (iCal):</strong> delodajalec lahko ustvari povezavo, s katero se urnik prikaže v Google ali Apple koledarju. Povezava vsebuje skrivni žeton in <strong>vsak, ki jo ima, lahko vidi vsebino urnika</strong> (izmene, ki lahko vključujejo imena zaposlenih). Delodajalec naj je ne deli.</li>
+          <li><strong>Uvoz koledarja:</strong> delodajalec lahko uvozi dogodke iz Google koledarja (samo za branje) ali iz datoteke .ics, da jih vidi ob urniku. Izvoz urnika (.ics) poteka v njegovo napravo.</li>
         </ul>
+        <h3 className="legal-h3">Samodejno zbrani podatki</h3>
+        <ul className="legal-list">
+          <li><strong>Tehnični podatki:</strong> IP naslov, vrsta naprave, operacijski sistem, različica aplikacije in tehnični dnevniki strežnikov. Namen: delovanje, varnost, odpravljanje napak, preprečevanje zlorab.</li>
+          <li><strong>Statistika uporabe (lastna, brez Googla):</strong> ko aplikacijo odprete ali odprete glavni zaslon, zabeležimo dogodek (»odprtje aplikacije«, »ogled zaslona«, v dashboardu »odprtje dashboarda«) skupaj z oznako računa, časom, platformo in različico aplikacije. <strong>Ne beležimo zneskov, imen, opomb, kategorij ali vsebine vnosov.</strong> Dogodki so povezani z vašim računom prek psevdonimne oznake, zato jih ne štejemo za anonimne. Uporabljamo jih v agregirani obliki (število aktivnih uporabnikov, uporaba zaslonov, zadrževanje). Podatkov ne delimo s tretjimi osebami.</li>
+          <li><strong>Posodobitve aplikacije:</strong> manjše posodobitve spletnega dela aplikacije prenašamo brez nove različice v trgovini (storitev Capgo). Ob preverjanju posodobitev se lahko prenesejo tehnični podatki: naključni identifikator aplikacije in naprave, različica, platforma in IP naslov. Finančni podatki se ne prenašajo.</li>
+        </ul>
+        <h3 className="legal-h3">Spletna stran finance4p.com</h3>
+        <ul className="legal-list">
+          <li><strong>Prijava na obvestila:</strong> če se prijavite na seznam za novosti, zbiramo e-naslov in vašo izbiro glede trženjskih sporočil. Podatke hrani Brevo SAS.</li>
+          <li><strong>Piškotki in analitika:</strong> analitiko Google Analytics in druge neobvezne piškotke vklopimo <strong>samo po vaši privolitvi</strong> prek pasice za piškotke (razdelek »Piškotki in lokalno shranjevanje«).</li>
+        </ul>
+        <h3 className="legal-h3">Podatki v vaši napravi</h3>
+        <p className="legal-p">Aplikacija za hitrejše delovanje in delovanje brez povezave shranjuje v napravi sejo in kopijo vaših podatkov (lokalni pomnilnik in nastavitve naprave) ter nastavitve, kot so tema ali stanje koledarske sinhronizacije. Zato <strong>zaklenite napravo</strong> in jo zaščitite z geslom ali biometrijo. Med te podatke sodijo prijavna seja in kratkotrajni dostopni žetoni, ki jih za delovanje potrebujemo; šteje se, da so nujno potrebni za zagotavljanje storitve, ki ste jo zahtevali. Dolgotrajnih žetonov Google računa v napravi ne hranimo. V spletni nadzorni plošči se seja in nastavitve hranijo v lokalnem pomnilniku brskalnika; na skupnem ali javnem računalniku se po uporabi odjavite. Povezavo za naročnino na koledar (iCal) lahko kadar koli ponastavite, s čimer stara povezava preneha delovati. V predstavitvenem (demo) načinu se vsi podatki hranijo samo v napravi.</p>
+        <h2 className="legal-h2">ZA KAJ IN NA KATERI PRAVNI PODLAGI OBDELUJEMO PODATKE</h2>
+        <ul className="legal-list">
+          <li><strong>Ustvarjanje in vzdrževanje računa, delovanje aplikacije in dashboarda, shranjevanje in prikaz vaših vnosov, PDF poročila:</strong> izvajanje pogodbe (čl. 6(1)(b) GDPR). Podatki: račun, profil, finančni podatki, delovni čas.</li>
+          <li><strong>Deljenje podatkov o delu z delodajalcem prek dostopne kode:</strong> vaša privolitev (čl. 6(1)(a)), ki jo umaknete s prekinitvijo povezave. Podatki iz razdelka »Povezava z delodajalcem (dostopna koda)«.</li>
+          <li><strong>Odsotnosti, ki so vidne delodajalcu (vključno z »bolniško«):</strong> vaša izrecna privolitev (čl. 9(2)(a)); pri vnosu delodajalca njegova lastna pravna podlaga. Podatki: vrsta in obdobje odsotnosti, opomba.</li>
+          <li><strong>Skupna poraba in nameni porabe:</strong> izvajanje pogodbe (čl. 6(1)(b)). Podatki: skupine, člani, vnosi, poravnave.</li>
+          <li><strong>Sinhronizacija koledarja:</strong> vaša privolitev (dovoljenje v napravi ali Googlu). Podatki: izmene, žeton za Google koledar.</li>
+          <li><strong>Statistika uporabe in izboljšave aplikacije:</strong> zakoniti interes (čl. 6(1)(f)), da razumemo uporabo in izboljšamo storitev. Ugovarjate lahko (razdelek »Vaše pravice«). Podatki iz razdelka »Samodejno zbrani podatki«.</li>
+          <li><strong>Varnost, preprečevanje zlorab, odpravljanje napak, tehnična podpora, nadzor dostopov:</strong> zakoniti interes (čl. 6(1)(f)). Podatki: IP in tehnični podatki, dnevniki, podatki o računu.</li>
+          <li><strong>Povratne informacije in podpora:</strong> zakoniti interes in vaša pobuda. Podatki: besedilo sporočila, oznaka računa.</li>
+          <li><strong>Obvestila po e-pošti (spletna stran):</strong> vaša privolitev. Podatki: e-naslov, izbira glede trženja.</li>
+          <li><strong>Analitični piškotki na spletni strani:</strong> vaša privolitev (čl. 6(1)(a), ZEKom-2). Piškotki iz razdelka »Piškotki in lokalno shranjevanje«.</li>
+          <li><strong>Obravnava zahtevkov po GDPR, varovanje pravnih zahtevkov, zakonske obveznosti:</strong> zakonska obveznost in zakoniti interes (čl. 6(1)(c) in (f)). Podatki: zahtevek, podatki za preverjanje identitete.</li>
+        </ul>
+        <p className="legal-p">Zakoniti interes smo ocenili s presojo uravnoteženosti: gre za omejene tehnične podatke, ki so nujni za varno delovanje in izboljšave, in ne prevlada nad vašimi pravicami. Privolitev lahko kadar koli umaknete, kar ne vpliva na zakonitost obdelave pred umikom.</p>
+        <h2 className="legal-h2">DOSTOP PONUDNIKA DO PODATKOV</h2>
+        <p className="legal-p">Ponudnik za upravljanje storitve uporablja interno skrbniško orodje, ki je namenjeno pregledu uporabe, podpori in obravnavi zahtevkov po GDPR. Dostop imajo samo pooblaščene osebe, uporaba pa se beleži. Ponudnik ima kot upravitelj baze podatkov tehnični dostop do podatkov, kot je navedeno v razdelku »Finančni podatki in delovni čas (osebna evidenca)«. Takšen dostop uporabimo le za podporo, odpravljanje napak, varnost, zakonske obveznosti ali izvajanje vaših zahtevkov.</p>
+        <h2 className="legal-h2">KDO VIDI KAJ</h2>
+        <ul className="legal-list">
+          <li><strong>Osebne finance</strong> (prihodki, odhodki, proračuni, sredstva, obveznosti, naročnine): vidite jih samo vi. Delodajalec in člani skupine jih ne vidijo. Ponudnik ima le tehnični dostop (razdelek »Finančni podatki in delovni čas (osebna evidenca)«).</li>
+          <li><strong>Delovne ure, postavka, opombe in znesek za izplačilo pri tem delodajalcu:</strong> vidite jih vi in ta delodajalec. Člani skupine jih ne vidijo. Ponudnik ima le tehnični dostop.</li>
+          <li><strong>Izmene, odprte izmene, naloge, odsotnosti z delodajalcem:</strong> vidite jih vi in ta delodajalec. Člani skupine jih ne vidijo. Ponudnik ima le tehnični dostop.</li>
+          <li><strong>Vnosi in poravnave skupne porabe:</strong> vidite jih vi in člani te skupine. Delodajalec jih ne vidi. Ponudnik ima le tehnični dostop.</li>
+          <li><strong>Ime (in e-naslov za prijavo):</strong> vidite ga vi. Delodajalec in člani skupine vidijo vaše ime. Ponudnik vidi ime in e-naslov.</li>
+          <li><strong>Dogodki uporabe (odprtje, zasloni):</strong> vidi jih samo Ponudnik.</li>
+        </ul>
+        <h2 className="legal-h2">DELODAJALCI: VLOGE IN ODGOVORNOSTI</h2>
+        <h3 className="legal-h3">Kdaj je delodajalec samostojni upravljavec</h3>
+        <p className="legal-p">Ko delodajalec prek dashboarda prejme vaše podatke o delu ali jih izvozi (PDF, CSV, ICS), jih obdeluje za svoje namene (evidenca dela, obračun, izplačilo) in je zanje <strong>samostojni upravljavec</strong> po čl. 4(7) GDPR. Ponudnik ne odgovarja za ravnanje delodajalca s podatki po tem, ko jih prejme ali izvozi iz sistema.</p>
+        <h3 className="legal-h3">Kdaj smo mi obdelovalec delodajalca</h3>
+        <p className="legal-p">Za podatke, ki jih delodajalec sam vnese v dashboard (npr. ročno dodani zaposleni, urnik, naloge, odsotnosti), smo <strong>obdelovalec</strong> po čl. 28 GDPR:</p>
+        <ul className="legal-list">
+          <li>podatke obdelujemo samo po dokumentiranih navodilih delodajalca, izraženih z uporabo funkcij dashboarda, ter za zagotavljanje in varovanje storitve,</li>
+          <li>zagotovimo zaupnost in ukrepe iz razdelka »Varnost« ter podatke obdelujemo le, dokler ima delodajalec račun,</li>
+          <li>uporabljamo podobdelovalce iz razdelka »Zunanji obdelovalci in prenosi izven EU« in pomagamo delodajalcu pri zahtevkih posameznikov in ob kršitvah varnosti,</li>
+          <li>po prenehanju računa podatke izbrišemo ali vrnemo, razen če zakon zahteva hrambo.</li>
+        </ul>
+        <h3 className="legal-h3">Zaveze delodajalca</h3>
+        <p className="legal-p">Delodajalec ob registraciji in uporabi dashboarda jamči in se zavezuje, da bo:</p>
+        <ul className="legal-list">
+          <li>imel pravno podlago za obdelavo podatkov zaposlenih in jih o tem obveščal,</li>
+          <li>dostopne kode vnašal samo z vednostjo in privolitvijo zaposlenega, podatke pa uporabljal samo za evidenco dela in izplačilo,</li>
+          <li>v dashboard ne vnašal nepotrebnih podatkov, zlasti ne zdravstvenih (vzroka bolniške odsotnosti, diagnoz) ali drugih posebnih vrst podatkov,</li>
+          <li>skrbel za varnost prijave, izvozov in povezave za naročnino na koledar ter odgovarjal na zahtevke zaposlenih,</li>
+          <li>Ponudnika odškodoval za škodo, ki bi nastala zaradi kršitve teh zavez (podrobneje v Splošnih pogojih poslovanja).</li>
+        </ul>
+        <p className="legal-p">Ponudnik lahko dostop delodajalca začasno ali trajno onemogoči, če sumi na zlorabo ali kršitev teh zavez.</p>
+        <h2 className="legal-h2">IZBRIS RAČUNA IN KAJ PO IZBRISU OSTANE</h2>
+        <p className="legal-p">Račun izbrišete sami v nastavitvah aplikacije (zaposleni) oziroma dashboarda (delodajalec). Povezave z delodajalci se takoj prekinejo. Vaši osebni in finančni podatki, povezani z računom (profil, vnosi, nastavitve, koda za povezavo, koledarski žeton), se trajno odstranijo iz naših podatkovnih baz v <strong>30 dneh</strong>.</p>
+        <h3 className="legal-h3">Kaj lahko ostane tudi po izbrisu</h3>
+        <ul className="legal-list">
+          <li><strong>Evidenca delodajalca:</strong> delovne ure, izmene in ime, ki jih je delodajalec že prejel in jih potrebuje za svojo evidenco dela, obračun in morebitne zakonske obveznosti, ostanejo v dashboardu delodajalca. Povezava z vašim računom se prekine. Za te podatke odgovarja delodajalec. Zahtevke naslovite nanj. Če ni odziva, nam pišite.</li>
+          <li><strong>Skupna poraba:</strong> skupine, vnosi in poravnave, ki jih vidijo drugi člani, lahko ostanejo drugim članom. Na vašo zahtevo (<a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>) vaše ime v skupini v 30 dneh nadomestimo z nevtralno oznako ali vnose izbrišemo, če to ne škoduje upravičenim interesom drugih članov.</li>
+          <li><strong>Podatki, ki jih moramo hraniti po zakonu</strong> (npr. v prihodnosti podatki o plačilih po ZGD-1) in podatki, potrebni za varovanje pravnih zahtevkov.</li>
+          <li><strong>Varnostne kopije:</strong> izbrisani podatki se iz njih prepišejo v rednem ciklu, najkasneje v 30 dneh po izbrisu iz glavne baze.</li>
+          <li><strong>Izvozi in kopije</strong>, ki ste jih naredili ali jih je naredil delodajalec (PDF, CSV, ICS, dogodki v vašem koledarju).</li>
+        </ul>
+        <p className="legal-p">Če delodajalec izbriše svoj račun, takoj izgubi dostop do podatkov zaposlenih. Podatke, ki jih je predhodno izvozil, hrani na lastno odgovornost.</p>
+        <h2 className="legal-h2">ZUNANJI OBDELOVALCI IN PRENOSI IZVEN EU</h2>
+        <p className="legal-p">Podatkov ne prodajamo. Posredujemo jih samo obdelovalcem, ki so nujni za delovanje storitev, na podlagi pogodb o obdelavi (čl. 28 GDPR):</p>
+        <ul className="legal-list">
+          <li><strong>Supabase Inc.:</strong> baza podatkov, avtentikacija, strežniške funkcije. Zahodna Evropa (London, VB). Sklep o ustreznosti za VB in SCC.</li>
+          <li><strong>Vercel Inc.:</strong> gostovanje spletne strani in dashboarda. EU/ZDA. SCC in EU-ZDA okvir za varstvo podatkov, kjer velja.</li>
+          <li><strong>Google LLC:</strong> prijava z Googlom, Google koledar (če ga povežete), Google Analytics na spletni strani (le s privolitvijo). ZDA. EU-ZDA okvir za varstvo podatkov in SCC.</li>
+          <li><strong>Google Fonts in jsDelivr:</strong> nalaganje pisav in knjižnic na spletni strani in v dashboardu. Ponudnika ob nalaganju prejmeta vaš IP naslov. ZDA.</li>
+          <li><strong>Apple Inc.:</strong> prijava z Apple ID, trgovina App Store. Apple obdeluje po svoji politiki zasebnosti.</li>
+          <li><strong>Brevo SAS:</strong> e-poštna obvestila po prijavi na spletni strani. EU (Francija).</li>
+          <li><strong>Cookiebot (Usercentrics A/S):</strong> upravljanje privolitev za piškotke na spletni strani. EU (Danska).</li>
+          <li><strong>Capgo:</strong> dostava posodobitev spletnega dela aplikacije. Po pogodbi o obdelavi. Podlaga prenosa: SCC, kjer je potrebno.</li>
+        </ul>
+        <p className="legal-p">V pripravi so plačljivi paketi (Stripe, RevenueCat, plačila prek App Store in Google Play). Pred uvedbo bomo to politiko posodobili in vas obvestili.</p>
+        <p className="legal-p">Kjer podatki zapustijo EU/EGP, uporabljamo sklepe o ustreznosti, standardne pogodbene klavzule (čl. 46 GDPR) in dodatne ukrepe. Podatke lahko razkrijemo organom, kadar to zahteva zakon (npr. sodna odločba), omejeno na nujni obseg.</p>
+        <h2 className="legal-h2">ROKI HRAMBE</h2>
+        <ul className="legal-list">
+          <li><strong>Račun, profil in finančni podatki v aplikaciji:</strong> do izbrisa računa (nato 30 dni, razdelek »Izbris računa in kaj po izbrisu ostane«) ali do samodejnega izbrisa zaradi neaktivnosti (razdelek »Samodejni izbris neaktivnih računov«).</li>
+          <li><strong>Podatki, vidni delodajalcu v dashboardu:</strong> dokler ne prekinete povezave. Po prekinitvi nov vpogled ni mogoč; že prejeti podatki so v evidenci delodajalca (razdelek »Izbris računa in kaj po izbrisu ostane«).</li>
+          <li><strong>Račun delodajalca in podatki, ki jih je vnesel:</strong> do izbrisa računa ali do samodejnega izbrisa zaradi neaktivnosti (razdelek »Samodejni izbris neaktivnih računov«).</li>
+          <li><strong>Google koledar, osvežitveni žeton:</strong> do prekinitve povezave, preklica dostopa ali izbrisa računa.</li>
+          <li><strong>Skupna poraba:</strong> dokler obstaja skupina. Po izbrisu računa po razdelku »Izbris računa in kaj po izbrisu ostane«.</li>
+          <li><strong>Dogodki uporabe (razdelek »Samodejno zbrani podatki«):</strong> največ 24 mesecev.</li>
+          <li><strong>Tehnični dnevniki (IP, napake):</strong> največ 90 dni.</li>
+          <li><strong>Povratne informacije:</strong> do 24 mesecev od oddaje ali do izbrisa računa, kar nastopi prej.</li>
+          <li><strong>Dnevnik dostopov skrbnikov:</strong> do 3 leta.</li>
+          <li><strong>Evidenca zahtevkov po GDPR in privolitev:</strong> do 3 leta po zaključku zahtevka oziroma do zastaranja morebitnih zahtevkov.</li>
+          <li><strong>E-naslov za obvestila (Brevo):</strong> do odjave, največ 3 leta od zadnje interakcije.</li>
+          <li><strong>Podatki o plačilih (ko bodo uvedeni):</strong> 10 let (ZGD-1).</li>
+          <li><strong>Piškotki Google Analytics:</strong> _ga 2 leti, _gid 24 ur, _gat 1 minuta (le s privolitvijo).</li>
+        </ul>
+        <h3 className="legal-h3">Samodejni izbris neaktivnih računov</h3>
+        <p className="legal-p">Račun uporabnika aplikacije in račun delodajalca, ki 24 mesecev ni bil aktiven, samodejno trajno izbrišemo skupaj s pripadajočimi podatki. Račun štejemo za aktiven, če v tem času obstaja vsaj ena prijava ali osvežitev seje, vnos ali sprememba podatkov, dogodek uporabe aplikacije ali nadzorne plošče ali dejanje v povezavi z delodajalcem oziroma zaposlenim.</p>
+        <p className="legal-p">Pred izbrisom vas na e-poštni naslov računa obvestimo trikrat: 30 dni, 14 dni in 3 dni pred izbrisom. Obvestilo vsebuje datum izbrisa. Če se v tem času prijavite ali kako drugače uporabite račun, se postopek prekine in 24-mesečni rok začne teči znova. Če nobenega od obvestil ni mogoče poslati, računa ne izbrišemo. Delodajalcev z odobreno povezavo z zaposlenim, ki je še aktiven, ne izbrišemo.</p>
+        <p className="legal-p">Po izbrisu hranimo le zapis o izbrisu brez osebnih podatkov (psevdonimni identifikator, datumi obvestil in izbrisa) za dokazovanje skladnosti, 3 leta. Za podatke, ki po izbrisu ostanejo po razdelku »Izbris računa in kaj po izbrisu ostane«, velja ta razdelek enako kot pri izbrisu na vašo zahtevo.</p>
+        <h2 className="legal-h2">PIŠKOTKI IN LOKALNO SHRANJEVANJE</h2>
+        <p className="legal-p"><strong>Spletna stran <a href="https://finance4p.com" target="_blank" rel="noopener noreferrer" className="legal-link">finance4p.com</a>:</strong> ob prvem obisku prikažemo pasico za privolitev (Cookiebot). Nujni piškotki delujejo brez privolitve. Analitični piškotki Google Analytics (_ga, _gid, _gat) se nastavijo samo, če privolite. Privolitev lahko kadar koli umaknete v nastavitvah piškotkov na spletni strani. IP naslov se v Google Analytics anonimizira.</p>
+        <p className="legal-p"><strong>Dashboard in aplikacija:</strong> za prijavo in delovanje uporabljamo lokalni pomnilnik brskalnika oziroma naprave (seja, nastavitve, predpomnilnik). To je nujno za delovanje storitve.</p>
+        <h2 className="legal-h2">VARNOST</h2>
+        <ul className="legal-list">
+          <li>šifrirane povezave (HTTPS/TLS) med napravo, spletom in strežniki,</li>
+          <li>dostop do baze je omejen z varnostnimi pravili na ravni vrstic (Row Level Security): uporabnik dostopa do svojih podatkov, delodajalec pa samo do podatkov povezanih zaposlenih,</li>
+          <li>gesla so shranjena zgoščeno, strežniške skrivnosti niso v aplikaciji,</li>
+          <li>infrastruktura Supabase (SOC 2 Type II).</li>
+        </ul>
+        <p className="legal-p">Nobena metoda prenosa ali hrambe ni povsem varna. Če sumite na nepooblaščen dostop, nam takoj pišite. Ob kršitvi varnosti, ki ogroža vaše pravice, obvestimo Informacijskega pooblaščenca v 72 urah od odkritja, prizadete uporabnike pa brez nepotrebnega odlašanja, kot zahteva čl. 34 GDPR (e-pošta ali obvestilo v aplikaciji).</p>
+        <h2 className="legal-h2">VAŠE PRAVICE</h2>
+        <ul className="legal-list">
+          <li><strong>dostop</strong> (čl. 15), <strong>popravek</strong> (čl. 16), <strong>izbris</strong> (čl. 17), <strong>omejitev obdelave</strong> (čl. 18),</li>
+          <li><strong>prenosljivost</strong> (čl. 20): podatke v strojno berljivi obliki,</li>
+          <li><strong>ugovor</strong> (čl. 21): zoper obdelavo na podlagi zakonitega interesa (npr. statistika uporabe) in zoper neposredno trženje,</li>
+          <li><strong>umik privolitve</strong> kadar koli, brez vpliva na prejšnjo obdelavo.</li>
+        </ul>
+        <p className="legal-p">Večino podatkov urejate ali brišete neposredno v aplikaciji. Za drugo pišite na <strong><a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a></strong>. Identiteto preverimo le, če imamo utemeljen dvom, da zahtevek vlaga oseba, na katero se podatki nanašajo (npr. z odgovorom s prijavljenega e-naslova). Zahtevke obravnavamo brezplačno, razen kadar so očitno neutemeljeni ali pretirani. Če gre za podatke, ki jih ima delodajalec ali član skupine, vam povemo, na koga se obrnite.</p>
+        <p className="legal-p">Odločitev o vas ne sprejemamo izključno s samodejno obdelavo in vaših podatkov ne uporabljamo za samodejno odločanje, ki bi imelo za vas pravne ali podobno pomembne posledice. Pooblaščene osebe za varstvo podatkov nimamo imenovane, ker nismo zavezani. Za vsa vprašanja o varstvu podatkov smo vam na voljo na <strong><a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a></strong>.</p>
+        <h2 className="legal-h2">VAŠE ODGOVORNOSTI IN OMEJITVE</h2>
+        <ul className="legal-list">
+          <li>Odgovarjate za točnost in zakonitost podatkov, ki jih vnesete, in za pravico do deljenja podatkov drugih oseb.</li>
+          <li>Za varovanje računa, naprave, dostopnih kod in izvozov ste odgovorni sami. Kodo delite samo z delodajalcem, ki mu zaupate.</li>
+          <li>Informacije in izračuni v aplikaciji so informativni in niso finančno, davčno ali pravno svetovanje.</li>
+          <li>Ponudnik ne odgovarja za ravnanje delodajalcev, članov skupin in tretjih ponudnikov (Apple, Google) s podatki zunaj naše kontrole. Odgovornost Ponudnika ureja Splošni pogoji poslovanja in velja do obsega, ki ga dopušča zakon. Zakonskih pravic potrošnika ta politika ne omejuje.</li>
+        </ul>
+        <h2 className="legal-h2">PRITOŽBA NADZORNEMU ORGANU</h2>
+        <p className="legal-p">Če menite, da obdelava krši predpise o varstvu osebnih podatkov, lahko vložite pritožbo pri: <strong>Informacijski pooblaščenec Republike Slovenije</strong>, Dunajska cesta 22, 1000 Ljubljana, <a href="mailto:gp.ip@ip-rs.si" className="legal-link">gp.ip@ip-rs.si</a>, <a href="https://www.ip-rs.si" target="_blank" rel="noopener noreferrer" className="legal-link">www.ip-rs.si</a>. Pred tem vas vabimo, da nas kontaktirate, ker večino vprašanj rešimo hitro.</p>
+        <h2 className="legal-h2">SPREMEMBE POLITIKE</h2>
+        <p className="legal-p">Politiko lahko posodobimo, zlasti ob novih funkcijah ali ponudnikih. O pomembnih spremembah vas obvestimo v aplikaciji oziroma dashboardu ob prvem odprtju po posodobitvi in po e-pošti <strong>vsaj 30 dni pred uveljavitvijo</strong>. Prejšnje različice so na zahtevo na voljo na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>. Če se s spremembami ne strinjate, lahko račun pred uveljavitvijo izbrišete.</p>
         <h2 className="legal-h2">KONTAKT</h2>
-        <p className="legal-p">Imate vprašanja ali pomisleke glede te politike zasebnosti? Pišite nam:</p>
-        <ul className="legal-list">
-          <li>E-naslov: <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a></li>
-          <li>Telefon: <a href="tel:+38670736947" className="legal-link">+386 70 736 947</a></li>
-          <li>Dosežgljivost: ponedeljek – petek, 10:00–20:00</li>
-          <li>Upravljavec: Filip Kolle, Ljubljana, Slovenija</li>
-        </ul>
-        <h2 className="legal-h2">PRITUŽBA NADZORNEMU ORGANU</h2>
-        <p className="legal-p">Menite, da obdelava vaših podatkov krši predpise o varstvu osebnih podatkov? Vložite pritužbo pri:</p>
-        <ul className="legal-list">
-          <li>Informacijski pooblaščenec Republike Slovenije</li>
-          <li>Naslov: Dunajska cesta 22, 1000 Ljubljana</li>
-          <li>E-pošta: <a href="mailto:gp.ip@ip-rs.si" className="legal-link">gp.ip@ip-rs.si</a></li>
-          <li>Splet: <a href="https://www.ip-rs.si" target="_blank" rel="noopener noreferrer" className="legal-link">www.ip-rs.si</a></li>
-        </ul>
-        <p className="legal-p">Pred vložitvijo pritužbe vas vabimo, da nas kontaktirate na <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a> — večino vprašanj rešimo hitro in neposredno.</p>
-        <h2 className="legal-h2">SPREMEMBE TE POLITIKE ZASEBNOSTI</h2>
-        <p className="legal-p">To politiko zasebnosti lahko občasno posodobimo. Ob vsaki pomembni spremembi vas bomo obvestili prek obvestila v aplikaciji oz. dashboardu ob prvem odprtju po posodobitvi ter prek e-pošte vsaj 30 dni pred uveljavitvijo (za registrirane uporabnike in prijavljene na obvestila). Vse prejšnje verzije so dostopne na zahtevo prek <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a>.</p>
-        <p className="legal-p">Nadaljnja uporaba aplikacije po uveljavitvi sprememb pomeni strinjanje z novo politiko zasebnosti.</p>
-        <p className="legal-p"><em>Ta Politika zasebnosti je bila pripravljena v skladu z veljavno slovensko in evropsko zakonodajo (ZVOP-2, GDPR). Finance 4P ni certificirana računovodska programska oprema in ne nadomesti strokovnega finančnega ali pravnega svetovanja.</em></p>
+        <p className="legal-p">Filip Kolle, Ljubljana, Slovenija • <a href="mailto:info@finance4p.com" className="legal-link">info@finance4p.com</a> • +386 70 736 947 • ponedeljek–petek, 10:00–20:00.</p>
+        <p className="legal-p">Ta politika je pripravljena v skladu z GDPR in ZVOP-2. Finance 4P ni certificirana računovodska programska oprema in ne nadomešča strokovnega finančnega ali pravnega svetovanja.</p>
         </article>
       </main>
 
