@@ -25,10 +25,10 @@ const Footer = () => {
           </div>
           
             <div className="footer-links">
-              <div className="link-group">
+              {/* <div className="link-group">
                 <h4>Projekt</h4>
                 <Link to="/o-nas" className="footer-link-btn">O nas</Link>
-              </div>
+              </div> */}
               <div className="link-group">
                 <h4>Pravno</h4>
                 <Link to="/pogojiposlovanja" className="footer-link-btn">Pogoji poslovanja</Link>

@@ -15,7 +15,7 @@ const Navbar = () => {
         <div className="navbar-actions">
           <div className="navbar-menu">
             <Link to="/" className="nav-link">Domov</Link>
-            <Link to="/o-nas" className="nav-link">O nas</Link>
+            {/* <Link to="/o-nas" className="nav-link">O nas</Link> */}
           </div>
         </div>
       </div>

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
 // Stanje interaktivnih delov strani Domov (drsniki, demo telefona, vprašanja).
-const INITIAL = { h1: 96, h2: 28, n: 610, w: 370, as: 'work', tw: 'cas', tp: 'domov', hrs: [8, 8, 8, 8, 0, 0, 8, 8, 8, 8, 8, 0, 0, 8, 8].concat(Array(16).fill(0)), pm: false, fq: 0, src: 'k', hp: [0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 4].concat(Array(14).fill(0)), ex: [], sheet: false, rep: false, sent: false, uv: '5', us: 18, uw: 16, pl: { 18: true, 21: true, 22: true }, os: {}, ab: {} };
+const INITIAL = { h1: 96, h2: 28, n: 610, w: 370, as: 'work', tw: 'cas', tp: 'domov', hrs: [8, 8, 8, 8, 0, 0, 8, 8, 8, 8, 8, 0, 0, 8, 8].concat(Array(16).fill(0)), pm: false, fq: 0, src: 'k', hp: [0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 4].concat(Array(14).fill(0)), ex: [], sheet: false, rep: false, sent: false, uv: '5', us: 18, uw: 16, pl: { 18: true, 21: true, 22: true }, os: {}, ab: {}, tried: {} };
 
 function demo(S, set) {
-    
+    const mark = (key, patch = {}) => set((prev) => ({ ...patch, tried: { ...prev.tried, [key]: true } }));
+    const tried = S.tried || {};
     const fmt = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     
     const DAYS = ['Pon', 'Tor', 'Sre', 'Čet', 'Pet', 'Sob', 'Ned'];
@@ -19,22 +20,36 @@ function demo(S, set) {
     const col = (t) => t === 'n' ? '#F3A257' : '#E5584A';
     const hrsWith = (i, v) => { const h = MD.slice(); h[i] = v; return h; };
     const isP = S.src === 'p', CAL = isP ? MP : MD, nx = (h) => (h === 0 ? 4 : h === 4 ? 8 : 0);
-    const zWeek = Array.from({ length: 32 }, (_, k) => { if (k === 0) return { n: '', hl: '', bg: 'transparent', fg: '#13213A', ol: 'none', vis: 'hidden', label: '', dot: 'transparent', dd: 'none', tap: () => {} }; const di = k - 1, h = CAL[di], oh = isP ? MD[di] : MP[di]; return { n: k, hl: h ? h + ' h' : '', bg: h === 8 ? (isP ? '#E0AE12' : '#4E86B5') : h === 4 ? (isP ? '#F7DE8A' : '#B5D0EA') : '#EEF3F9', fg: h === 8 && !isP ? '#fff' : '#13213A', ol: k === 18 ? 'inset 0 0 0 2px #13213A' : 'none', vis: 'visible', dot: isP ? '#4E86B5' : '#F2C230', dd: oh > 0 ? 'block' : 'none', label: k + '. december, ' + (isP ? 'Projekt' : 'Kavarna') + ', ' + h + ' ur. Tapni za spremembo.', tap: () => set(isP ? { hp: CAL.map((v, j) => (j === di ? nx(h) : v)) } : { hrs: hrsWith(di, nx(h)) }) }; });
-    const zSrcChips = [{ l: 'Kavarna', on: !isP, c: '#4E86B5', tap: () => set({ src: 'k' }) }, { l: 'Projekt', on: isP, c: '#F2C230', tap: () => set({ src: 'p' }) }].map((c) => ({ l: c.l, c: c.c, bg: c.on ? '#13213A' : '#fff', fg: c.on ? '#fff' : '#13213A', bd: c.on ? '#13213A' : '#D5E0EC', pr: c.on ? 'true' : 'false', tap: c.tap }));
+    const zWeek = Array.from({ length: 32 }, (_, k) => { if (k === 0) return { n: '', hl: '', bg: 'transparent', fg: '#13213A', ol: 'none', vis: 'hidden', label: '', dot: 'transparent', dd: 'none', hint: false, tap: () => {} }; const di = k - 1, h = CAL[di], oh = isP ? MD[di] : MP[di]; return { n: k, hl: h ? h + ' h' : '', bg: h === 8 ? (isP ? '#E0AE12' : '#4E86B5') : h === 4 ? (isP ? '#F7DE8A' : '#B5D0EA') : '#EEF3F9', fg: h === 8 && !isP ? '#fff' : '#13213A', ol: k === 18 ? 'inset 0 0 0 2px #13213A' : 'none', vis: 'visible', dot: isP ? '#4E86B5' : '#F2C230', dd: oh > 0 ? 'block' : 'none', hint: k === 16 && !tried.day, label: k + '. december, ' + (isP ? 'Projekt' : 'Kavarna') + ', ' + h + ' ur. Tapni za spremembo.', tap: () => mark('day', isP ? { hp: CAL.map((v, j) => (j === di ? nx(h) : v)) } : { hrs: hrsWith(di, nx(h)) }) }; });
+    const zSrcChips = [{ l: 'Kavarna', on: !isP, c: '#4E86B5', tap: () => mark('src', { src: 'k' }) }, { l: 'Projekt', on: isP, c: '#F2C230', tap: () => mark('src', { src: 'p' }) }].map((c) => ({ l: c.l, c: c.c, bg: c.on ? '#13213A' : '#fff', fg: c.on ? '#fff' : '#13213A', bd: c.on ? '#13213A' : '#D5E0EC', pr: c.on ? 'true' : 'false', tap: c.tap }));
     const zCalH = CAL.reduce((a, b) => a + b, 0), zLg1 = isP ? '#F7DE8A' : '#B5D0EA', zLg2 = isP ? '#E0AE12' : '#4E86B5', zLgDot = isP ? '#4E86B5' : '#F2C230', zLgOther = isP ? 'Kavarna' : 'Projekt';
-    const zShifts = [2, 3, 4].map((i) => ({ d: DAYS[i], time: '8:00 – 16:00', done: hrs[i] > 0, todo: hrs[i] === 0, tap: () => set({ hrs: hrsWith(13 + i, 8) }) }));
+    const zShifts = [2, 3, 4].map((i) => ({ d: DAYS[i], time: '8:00 – 16:00', done: hrs[i] > 0, todo: hrs[i] === 0, tap: () => mark('urn', { hrs: hrsWith(13 + i, 8) }) }));
     const zWeeks = [{ l: 'T1', h: 24 }, { l: 'T2', h: 20 }, { l: 'T3', h: 28 }, { l: 'T4', h: weekH }].map((k, j) => ({ l: k.l, hl: k.h + ' h', bh: Math.max(6, k.h / 56 * 110), bg: j === 3 ? '#8FBBE6' : '#4E86B5' }));
     const work = [];
     hrs.forEach((h, i) => { if (h > 0) work.unshift({ l: 'Delovni čas · ' + DAYS[i], sub: 'Kavarna · ' + h + ' h', a: '+' + fmt(h * RATE) + ' €', ac: '#1E5E37', dot: '#2F8F55' }); });
     const exL = allEx.map((x) => ({ l: x.n, sub: x.t === 'n' ? 'Nujno' : 'Želje', a: '−' + x.a + ' €', ac: '#8E2F26', dot: col(x.t) }));
     const lst = (t) => allEx.filter((x) => x.t === t).map((x) => ({ l: x.n, a: x.a + ' €' }));
     const zSheetOpts = [
-      { l: 'Delovni čas', sub: 'Beleži ure', v: '+8 h', dot: '#4E86B5', tap: () => { const k = hrs.indexOf(0); set({ hrs: k >= 0 ? hrsWith(13 + k, 8) : MD, sheet: false }); } },
-      { l: 'Hrana', sub: 'Odhodek · nujno', v: '−14 €', dot: col('n'), tap: () => set({ ex: S.ex.concat([{ n: 'Hrana', a: 14, t: 'n' }]), sheet: false }) },
-      { l: 'Kava zunaj', sub: 'Odhodek · želje', v: '−4 €', dot: col('w'), tap: () => set({ ex: S.ex.concat([{ n: 'Kava zunaj', a: 4, t: 'w' }]), sheet: false }) },
-      { l: 'Nakup', sub: 'Odhodek · želje', v: '−39 €', dot: col('w'), tap: () => set({ ex: S.ex.concat([{ n: 'Nakup', a: 39, t: 'w' }]), sheet: false }) }
+      { l: 'Delovni čas', sub: 'Beleži ure', v: '+8 h', dot: '#4E86B5', tap: () => { const k = hrs.indexOf(0); mark('add', { hrs: k >= 0 ? hrsWith(13 + k, 8) : MD, sheet: false }); } },
+      { l: 'Hrana', sub: 'Odhodek · nujno', v: '−14 €', dot: col('n'), tap: () => mark('add', { ex: S.ex.concat([{ n: 'Hrana', a: 14, t: 'n' }]), sheet: false }) },
+      { l: 'Kava zunaj', sub: 'Odhodek · želje', v: '−4 €', dot: col('w'), tap: () => mark('add', { ex: S.ex.concat([{ n: 'Kava zunaj', a: 4, t: 'w' }]), sheet: false }) },
+      { l: 'Nakup', sub: 'Odhodek · želje', v: '−39 €', dot: col('w'), tap: () => mark('add', { ex: S.ex.concat([{ n: 'Nakup', a: 39, t: 'w' }]), sheet: false }) }
     ];
-    const mk = (list, cur, key) => list.map(([k, l]) => ({ l, bg: cur === k ? '#13213A' : 'transparent', fg: cur === k ? '#fff' : '#56708A', go: () => set({ [key]: k }) }));
+    const mk = (list, cur, key) => list.map(([k, l]) => ({
+      l,
+      bg: cur === k ? '#13213A' : 'transparent',
+      fg: cur === k ? '#fff' : '#56708A',
+      go: () => {
+        const track = key === 'tw' && k === 'urnik' ? 'urn'
+          : key === 'tw' && k === 'ana' ? 'ana'
+          : key === 'tp' && k === 'kat' ? 'kat'
+          : key === 'tp' && k === 'zgod' ? 'zgo'
+          : key === 'tp' && k === 'cas' ? 'p4cas'
+          : null;
+        if (track) mark(track, { [key]: k, sheet: false, rep: false });
+        else set({ [key]: k, sheet: false, rep: false });
+      }
+    }));
     const zTabs = isW ? mk([['cas', 'Delovni čas'], ['urnik', 'Urnik'], ['ana', 'Analitika']], S.tw, 'tw') : mk([['domov', 'Domov'], ['cas', 'Delovni čas'], ['kat', 'Kategorije'], ['zgod', 'Zgodovina']], S.tp, 'tp');
     const tipsW = { cas: monthH > 88 ? 'Ta mesec že ' + fmt(earnM) + ' € zaslužka. Poglej še Urnik.' : 'Tapni dan v mesecu: ure in zaslužek se takoj preračunajo.', urnik: 'Izberi dan in tapni Zabeleži ure: izmena postane delovni čas.', ana: 'Ure in zaslužek po mesecih, ločeno za Kavarno in Projekt.' };
     const tipsP = { domov: 'Tapni + spodaj desno in dodaj odhodek: takoj vidiš, koliko ti ostane.', cas: 'Isti vnos ur kot pri delovnem asistentu. Zaslužek gre samodejno med prihodke.', kat: 'Vsak odhodek je nujen ali želja. Tako vidiš, kam gre denar.', zgod: 'Ure in odhodki v enem seznamu, kot en pregled nad vsem.' };
@@ -78,16 +93,90 @@ function demo(S, set) {
       zBullets: [{ t: 'Vse, kar zna delovni asistent' }, { t: 'Odhodki, nujni stroški in želje na enem mestu' }, { t: 'Vidiš, koliko ti ostane ta mesec' }],
       zHint: 'Klikljiv koncept: tapni dneve, zavihke in gumb +. Številke so primer za ponazoritev.'
     };
+    const zSteps = isW ? [
+      {
+        id: 'day',
+        title: 'Tapni dan v koledarju',
+        sub: 'Ure in zaslužek se takoj preračunajo',
+        done: !!tried.day,
+        active: S.tw === 'cas' && !S.rep,
+        tap: () => mark('day', { tw: 'cas', rep: false, sheet: false, hrs: hrsWith(15, nx(MD[15])) }),
+      },
+      {
+        id: 'src',
+        title: 'Primerjaj Kavarna / Projekt',
+        sub: 'Ločen izračun za vsak vir dohodka',
+        done: !!tried.src,
+        active: S.tw === 'cas' && !S.rep && isP,
+        tap: () => mark('src', { tw: 'cas', rep: false, sheet: false, src: isP ? 'k' : 'p' }),
+      },
+      {
+        id: 'urn',
+        title: 'Odpri Urnik in zabeleži izmeno',
+        sub: 'En klik spremeni plan v oddelane ure',
+        done: !!tried.urn,
+        active: S.tw === 'urnik',
+        tap: () => mark('urn', { tw: 'urnik', rep: false, sheet: false }),
+      },
+      {
+        id: 'rep',
+        title: 'Odpri PDF poročilo ur',
+        sub: 'Pripravljeno za pošiljanje delodajalcu',
+        done: !!tried.rep,
+        active: S.rep,
+        tap: () => mark('rep', { tw: 'cas', rep: true, sent: false, sheet: false }),
+      },
+    ] : [
+      {
+        id: 'add',
+        title: 'Tapni + in dodaj vnos',
+        sub: 'Dodaj odhodek ali ure v 2 sekundah',
+        done: !!tried.add,
+        active: S.sheet,
+        tap: () => mark('add', { tp: 'domov', sheet: true, rep: false }),
+      },
+      {
+        id: 'kat',
+        title: 'Preveri Kategorije',
+        sub: 'Nujni stroški in želje na enem mestu',
+        done: !!tried.kat,
+        active: S.tp === 'kat',
+        tap: () => mark('kat', { tp: 'kat', sheet: false, rep: false }),
+      },
+      {
+        id: 'zgo',
+        title: 'Preglej Zgodovino',
+        sub: 'Vsi vnosi ur in odhodkov skupaj',
+        done: !!tried.zgo,
+        active: S.tp === 'zgod',
+        tap: () => mark('zgo', { tp: 'zgod', sheet: false, rep: false }),
+      },
+      {
+        id: 'p4cas',
+        title: 'Beleži ure v 4P asistentu',
+        sub: 'Zaslužek gre samodejno med prihodke',
+        done: !!tried.p4cas,
+        active: S.tp === 'cas',
+        tap: () => mark('p4cas', { tp: 'cas', sheet: false, rep: false }),
+      },
+    ];
+    const zTriedCount = zSteps.filter((st) => st.done).length;
+    const zTriedTotal = zSteps.length;
+    const zTriedPct = Math.round((zTriedCount / Math.max(1, zTriedTotal)) * 100);
+    const zInteracted = Object.keys(tried).length > 0;
+    const zHintRep = isW && S.tw === 'cas' && !S.rep && !tried.rep;
+    const zHintFab = !isW && !S.sheet && !tried.add;
     return {
       ...copy, zBadge, zTip, zWeek, zShifts, zWeeks, zTabs, zSheetOpts,
+      zSteps, zTriedCount, zTriedTotal, zTriedPct, zInteracted, zHintRep, zHintFab,
       zAsDesc: isW ? 'Beleži delovne ure in spremljaj zaslužek.' : 'Popoln pregled nad delom in osebnimi financami.',
       zWOn: isW ? 'true' : 'false', zPOn: isW ? 'false' : 'true',
       zWBg: isW ? '#fff' : 'transparent', zWFg: isW ? '#0A1424' : 'rgba(255,255,255,.9)',
       zPBg: isW ? 'transparent' : '#fff', zPFg: isW ? 'rgba(255,255,255,.9)' : '#0A1424',
       zSetW: () => set({ as: 'work', sheet: false, rep: false }), zSetP: () => set({ as: 'p4', sheet: false, rep: false }),
       zRep: S.rep, zSendTodo: !S.sent, zSendDone: S.sent, zDoc, ...urn, ...ana,
-      zOpenRep: () => set({ rep: true, sent: false }), zCloseRep: () => set({ rep: false }), zSend: () => set({ sent: true }),
-      zOpen: () => set({ sheet: true }), zClose: () => set({ sheet: false }),
+      zOpenRep: () => mark('rep', { rep: true, sent: false }), zCloseRep: () => set({ rep: false }), zSend: () => mark('rep', { sent: true }),
+      zOpen: () => mark('add', { sheet: true }), zClose: () => set({ sheet: false }),
       zCas: isW ? S.tw === 'cas' : S.tp === 'cas', zUrn: isW && S.tw === 'urnik', zAna: isW && S.tw === 'ana',
       zDom: !isW && S.tp === 'domov', zKat: !isW && S.tp === 'kat', zZgo: !isW && S.tp === 'zgod',
       zFab: !isW && !S.sheet, zSheet: !isW && S.sheet,
@@ -134,6 +223,6 @@ function build(S, set) {
 
 export function useHomeVals() {
   const [S, setS] = useState(INITIAL);
-  const set = (o) => setS((prev) => ({ ...prev, ...o }));
+  const set = (o) => setS((prev) => ({ ...prev, ...(typeof o === 'function' ? o(prev) : o) }));
   return build(S, set);
 }

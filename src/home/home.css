@@ -208,7 +208,7 @@
 .nh .nh-plk{font-size:10px}
 .nh .nh-plb{overflow-x:clip}
 .nh .nh-pls{width:178%;max-width:none;margin-left:-39%;margin-top:22px}
-.nh .nh-pulse{padding:18px 20px 36px!important}
+.nh .nh-pulse{padding:18px 20px 104px!important}
 .nh .nh-hfd{height:90px!important}
 }
 @media(prefers-reduced-motion:reduce){.nh .nh-plv,.nh .nh-plm,.nh .nh-plw,.nh .nh-plhd,.nh .nh-pld,.nh .nh-pllb{animation:none!important}
@@ -490,12 +490,102 @@
   .nh.nh-ready [data-rv="signature"]{transform:rotate(-3deg)!important}
 }
 
+/* ============================================================
+   Interactive Assistant Section (Centered header + guide + live phone)
+   ============================================================ */
+.nh .nh-as-head{text-align:center;max-width:680px;margin:0 auto}
+.nh .nh-as-stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:center;max-width:880px;margin:46px auto 0}
+.nh .nh-as-guide{display:flex;flex-direction:column;gap:16px;max-width:440px;width:100%}
+
+/* Live demo badge */
+.nh .nh-as-live{display:inline-flex;align-items:center;gap:8px;width:fit-content;padding:6px 13px;border-radius:999px;background:rgba(127,224,154,.10);border:1px solid rgba(127,224,154,.28);color:#9BF0B2;font-size:12.5px;font-weight:700;letter-spacing:.01em}
+.nh .nh-as-ldot{width:8px;height:8px;border-radius:50%;background:#7FE09A;box-shadow:0 0 0 0 rgba(127,224,154,.7);animation:nh-livedot 2s ease-in-out infinite}
+.nh .nh-as-lsep{opacity:.45}
+.nh .nh-as-lsub{color:rgba(255,255,255,.78);font-weight:600}
+@keyframes nh-livedot{0%,100%{box-shadow:0 0 0 0 rgba(127,224,154,.65)}50%{box-shadow:0 0 0 7px rgba(127,224,154,0)}}
+
+/* External live tip card (moved out of the phone mockup) */
+.nh .nh-as-tipcard{border-radius:20px;padding:18px 20px;background:linear-gradient(155deg,rgba(78,134,181,.18),rgba(8,20,38,.72))!important;border:1px solid rgba(214,234,255,.22)!important;box-shadow:0 16px 38px rgba(3,9,20,.42),inset 1px 1px 0 rgba(255,255,255,.12)}
+.nh .nh-as-tiptop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nh .nh-as-badge{font-size:12px;font-weight:700;color:#8FBBE6;letter-spacing:.01em}
+.nh .nh-as-prog{font-size:11.5px;font-weight:800;color:#9BF0B2;background:rgba(127,224,154,.12);border:1px solid rgba(127,224,154,.24);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.nh .nh-as-tiptxt{margin-top:8px;font-size:15.5px;line-height:1.48;font-weight:600;color:rgba(255,255,255,.92)}
+.nh .nh-as-pbar{margin-top:13px;height:4px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+.nh .nh-as-pbar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4E86B5,#7FE09A);transition:width .45s var(--nh-ease)}
+
+/* Clickable quick-try action checklist */
+.nh .nh-as-steps{display:flex;flex-direction:column;gap:9px}
+.nh .nh-as-step{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(214,234,255,.12);color:#fff;text-align:left;cursor:pointer;transition:background .22s var(--nh-ease),border-color .22s var(--nh-ease),transform .2s var(--nh-ease),box-shadow .22s var(--nh-ease)}
+.nh .nh-as-step:hover{background:rgba(255,255,255,.085);border-color:rgba(214,234,255,.32);transform:translateX(3px)}
+.nh .nh-as-step:active{transform:translateX(1px) scale(.985)}
+.nh .nh-as-step:focus-visible{outline:2px solid #8FBBE6;outline-offset:2px}
+.nh .nh-as-step.is-active{background:rgba(78,134,181,.16);border-color:rgba(143,187,230,.42);box-shadow:0 10px 26px rgba(3,9,20,.3)}
+.nh .nh-as-step.is-done{border-color:rgba(127,224,154,.28)}
+.nh .nh-as-snum{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;background:rgba(214,234,255,.10);border:1px solid rgba(214,234,255,.22);color:#D6EAFF;transition:background .25s ease,color .25s ease,border-color .25s ease}
+.nh .nh-as-step.is-done .nh-as-snum{background:rgba(127,224,154,.18);border-color:rgba(127,224,154,.45);color:#7FE09A}
+.nh .nh-as-stxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nh .nh-as-stit{font-size:14px;font-weight:700;color:#fff;line-height:1.25}
+.nh .nh-as-ssub{font-size:12px;font-weight:500;color:rgba(255,255,255,.64);line-height:1.3}
+.nh .nh-as-sarr{flex:none;color:rgba(214,234,255,.5);display:flex;transition:transform .22s var(--nh-ease),color .22s var(--nh-ease)}
+.nh .nh-as-step:hover .nh-as-sarr{color:#D6EAFF;transform:translate(2px,-2px)}
+
+/* Pointer cue pointing directly at the phone screen */
+.nh .nh-as-cue{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:2px;font-size:13px;font-weight:600;color:rgba(214,234,255,.76);transition:opacity .45s ease}
+.nh .nh-as-cue svg{color:#8FBBE6;animation:nh-cuenudge 1.8s ease-in-out infinite}
+.nh .nh-as-cue.is-quiet{opacity:.38}
+.nh .nh-as-cue.is-quiet svg{animation:none}
+@keyframes nh-cuenudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+
+/* Phone interior spacing now that .nh-coach is removed */
+.nh .nh-as-sec .nh-ct{padding-top:6px}
+
+/* Tactile clickability cues ON the phone mockup */
+.nh .nh-ph2-live{transition:box-shadow .35s var(--nh-ease)}
+.nh .nh-ph2-live:hover{box-shadow:0 60px 100px rgba(2,6,14,.74),0 0 46px rgba(143,187,230,.32),inset 0 0 0 2px #CFE2F5}
+.nh .nh-ph2 .nh-cl,.nh .nh-ph2 .nh-chp,.nh .nh-ph2 .nh-rpb,.nh .nh-ph2 .nh-tab,.nh .nh-ph2 .nh-fab,.nh .nh-ph2 .nh-sg,.nh .nh-ph2 .nh-dc,.nh .nh-ph2 .nh-b1,.nh .nh-ph2 .nh-b2,.nh .nh-ph2 .nh-so,.nh .nh-ph2 .nh-snd{transition:transform .16s ease,box-shadow .2s ease,filter .18s ease}
+.nh .nh-ph2 .nh-cl:hover,.nh .nh-ph2 .nh-chp:hover,.nh .nh-ph2 .nh-rpb:hover,.nh .nh-ph2 .nh-tab:hover,.nh .nh-ph2 .nh-sg:hover,.nh .nh-ph2 .nh-dc:hover,.nh .nh-ph2 .nh-b1:hover,.nh .nh-ph2 .nh-b2:hover,.nh .nh-ph2 .nh-so:hover{filter:brightness(.96)}
+.nh .nh-ph2 .nh-cl:active,.nh .nh-ph2 .nh-chp:active,.nh .nh-ph2 .nh-rpb:active,.nh .nh-ph2 .nh-tab:active,.nh .nh-ph2 .nh-fab:active,.nh .nh-ph2 .nh-dc:active,.nh .nh-ph2 .nh-b1:active,.nh .nh-ph2 .nh-b2:active,.nh .nh-ph2 .nh-so:active{transform:scale(.95)}
+
+/* Pulsing tap-hint rings on key clickable targets inside the phone until tapped */
+.nh .nh-cl.is-hint{position:relative;animation:nh-taphint-blue 1.9s ease-in-out infinite}
+.nh .nh-rpb.is-hint{animation:nh-taphint-card 2.2s ease-in-out infinite}
+.nh .nh-fab.is-hint{animation:nh-taphint-fab 1.9s ease-in-out infinite}
+@keyframes nh-taphint-blue{0%,100%{box-shadow:0 0 0 0 rgba(78,134,181,.65)}50%{box-shadow:0 0 0 5px rgba(78,134,181,0)}}
+@keyframes nh-taphint-card{0%,100%{box-shadow:0 3px 12px rgba(30,60,100,.07),0 0 0 0 rgba(78,134,181,.52)}50%{box-shadow:0 3px 12px rgba(30,60,100,.07),0 0 0 5px rgba(78,134,181,0)}}
+@keyframes nh-taphint-fab{0%,100%{box-shadow:0 10px 24px rgba(19,33,58,.35),0 0 0 0 rgba(78,134,181,.7)}50%{box-shadow:0 10px 24px rgba(19,33,58,.35),0 0 0 11px rgba(78,134,181,0)}}
+
+@media(max-width:900px){
+  .nh .nh-as-stage{grid-template-columns:1fr;gap:28px;margin-top:32px;justify-items:center}
+  .nh .nh-as-guide{max-width:440px;align-items:stretch}
+  .nh .nh-as-live{margin:0 auto}
+  .nh .nh-as-cue{justify-content:center}
+  .nh .nh-as-cue svg{transform:rotate(90deg);animation:nh-cuenudge-y 1.8s ease-in-out infinite}
+  @keyframes nh-cuenudge-y{0%,100%{transform:rotate(90deg) translateX(0)}50%{transform:rotate(90deg) translateX(5px)}}
+}
+@media(max-width:700px){
+  .nh .nh-as-stage{gap:22px;margin-top:26px}
+  .nh .nh-as-tipcard{padding:14px 16px;border-radius:18px}
+  .nh .nh-as-tiptxt{font-size:14px}
+  .nh .nh-as-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .nh .nh-as-step{flex-direction:column;align-items:flex-start;gap:7px;padding:11px 12px;border-radius:14px}
+  .nh .nh-as-ssub{display:none}
+  .nh .nh-as-sarr{display:none}
+  .nh .nh-as-stit{font-size:12.5px;line-height:1.25}
+  .nh .nh-as-snum{width:24px;height:24px;font-size:11.5px}
+  .nh .nh-as-cue{font-size:12px}
+  .nh .nh-as-tgl{width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .nh .nh-as-ldot,.nh .nh-as-cue svg,.nh .nh-cl.is-hint,.nh .nh-rpb.is-hint,.nh .nh-fab.is-hint{animation:none!important}
+}
+
 /* ===== Lebdeči mehurčki v hero sekciji ===== */
 .nh .nh-bbl{position:absolute;inset:0;z-index:50;overflow:hidden;pointer-events:none;opacity:.92}
-.nh .nh-bb{position:absolute;left:0;top:0;width:var(--bw);padding:16px 20px;box-sizing:border-box;border-radius:24px;color:#fff;background:rgba(10,24,44,.66);border:1px solid rgba(214,234,255,.32);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 20px 44px rgba(3,9,20,.5),inset 1px 1px 0 rgba(255,255,255,.4);animation:nhbbx var(--btx) linear infinite alternate,nhbby var(--bty) linear infinite alternate;animation-delay:var(--bdx),var(--bdy)}
-.nh .nh-bb1{--bw:250px;--bh:96px;--btx:23s;--bty:17s;--bdx:-6s;--bdy:-3s;rotate:-6deg}
-.nh .nh-bb2{--bw:210px;--bh:116px;--btx:29s;--bty:21s;--bdx:-18s;--bdy:-9s;rotate:7deg}
-.nh .nh-bb3{--bw:230px;--bh:92px;--btx:19s;--bty:25s;--bdx:-11s;--bdy:-17s;rotate:-3deg}
+.nh .nh-bb{position:absolute;left:0;top:0;width:var(--bw);padding:16px 20px;box-sizing:border-box;border-radius:24px;color:#fff;background:rgba(10,24,44,.66);border:1px solid rgba(214,234,255,.32);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 20px 44px rgba(3,9,20,.5),inset 1px 1px 0 rgba(255,255,255,.4);transition:box-shadow .28s ease,border-color .28s ease}
+.nh .nh-bb.is-live{border-color:rgba(214,234,255,.45);box-shadow:0 24px 52px rgba(3,9,20,.58),0 0 28px rgba(127,190,245,.18),inset 1px 1px 0 rgba(255,255,255,.45)}
+.nh .nh-bb1{--bw:250px;--bh:96px;--btx:23s;--bty:17s;--bdx:-6s;--bdy:-3s;rotate:-6deg;left:calc(50% - 373px);top:calc(100% - 134px)}
+.nh .nh-bb2{--bw:210px;--bh:116px;--btx:29s;--bty:21s;--bdx:-18s;--bdy:-9s;rotate:7deg;left:calc(50% - 95px);top:calc(100% - 144px)}
+.nh .nh-bb3{--bw:230px;--bh:92px;--btx:19s;--bty:25s;--bdx:-11s;--bdy:-17s;rotate:-3deg;left:calc(50% + 143px);top:calc(100% - 132px)}
 .nh .nh-bk{font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}
 .nh .nh-bv1{display:flex;align-items:baseline;gap:8px;margin-top:4px}.nh .nh-bn{font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.02em}.nh .nh-bu{font-size:16px;font-weight:700}
 .nh .nh-bv2{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-top:4px;color:#9BF0B2}
@@ -509,4 +599,4 @@
 .nh .nh-bb1{--bw:140px;--bh:66px;--btx:17s;--bty:21s}.nh .nh-bb2{--bw:124px;--bh:78px;--btx:21s;--bty:27s}.nh .nh-bb3{--bw:132px;--bh:62px;--btx:15s;--bty:19s}
 .nh .nh-bk{font-size:10px}.nh .nh-bn{font-size:26px}.nh .nh-bu{font-size:12px}.nh .nh-bv2{font-size:21px}.nh .nh-bv3{font-size:22px}.nh .nh-bs{font-size:9px}
 }
-@media(prefers-reduced-motion:reduce){.nh .nh-bb{animation:none!important}.nh .nh-bb1{left:6%;top:30%}.nh .nh-bb2{left:70%;top:12%}.nh .nh-bb3{left:78%;top:46%}}
+@media(prefers-reduced-motion:reduce){.nh .nh-bb{animation:none!important}.nh .nh-bb1{left:calc(50% - 373px);top:calc(100% - 134px)}.nh .nh-bb2{left:calc(50% - 95px);top:calc(100% - 144px)}.nh .nh-bb3{left:calc(50% + 143px);top:calc(100% - 132px)}}

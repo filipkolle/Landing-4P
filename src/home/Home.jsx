@@ -19,7 +19,7 @@ export default function Home() {
 <div style={{ position: "absolute", inset: "0", backgroundImage: "linear-gradient(rgba(214,234,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(214,234,255,.06) 1px,transparent 1px)", backgroundSize: "64px 64px", WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)", maskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)" }} />
 <header className="nh-hdr" style={{ position: "relative", maxWidth: "1120px", margin: "0 auto", padding: "16px 24px 0" }}><div className="nh-glass" style={{ background: "rgba(8,20,38,.45)", borderRadius: "999px", padding: "8px 8px 8px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}><Link to="/" style={{ display: "flex" }}><img src={logoImg} alt="Finance 4P" style={{ height: "32px" }} />
 </Link>
-<nav className="nh-navl" style={{ display: "flex", gap: "32px", fontSize: "15px", fontWeight: "600", color: "rgba(255,255,255,.9)" }}><Link to="/">Domov</Link><Link to="/o-nas">O nas</Link></nav>
+<nav className="nh-navl" style={{ display: "flex", gap: "32px", fontSize: "15px", fontWeight: "600", color: "rgba(255,255,255,.9)" }}><Link to="/">Domov</Link>{/* <Link to="/o-nas">O nas</Link> */}</nav>
 <a href={v.downloadHref} className="nh-dl" style={{ minHeight: "40px", fontSize: "14px" }}>Prenesi<span className="nh-ar" style={{ width: "28px", height: "28px", borderRadius: "14px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></a>
@@ -40,7 +40,7 @@ export default function Home() {
 </React.Fragment>))}
 </div>
 </div>
-<div className="nh-pulse" style={{ position: "relative", padding: "56px 24px 110px" }}><div className="nh-pl"><div className="nh-plb"><svg className="nh-pls" viewBox="0 0 1000 300" role="img" aria-label="Animacija: vsaka delovna ura je en utrip, ki zaslužku doda 10 evrov. Števca časa in zaslužka rasteta brez konca." preserveAspectRatio="xMidYMid meet"><path className="nh-plt nh-plg" d="M20 150 L385 150 L433 150 L445.8 139 L458.6 150 L477.8 150 L487.4 164 L500.2 34 L513 200 L525.8 150 L551.4 131 L567.4 150 L577 150 L980 150" />
+<div className="nh-pulse" style={{ position: "relative", padding: "56px 24px 168px" }}><div className="nh-pl"><div className="nh-plb"><svg className="nh-pls" viewBox="0 0 1000 300" role="img" aria-label="Animacija: vsaka delovna ura je en utrip, ki zaslužku doda 10 evrov. Števca časa in zaslužka rasteta brez konca." preserveAspectRatio="xMidYMid meet"><path className="nh-plt nh-plg" d="M20 150 L385 150 L433 150 L445.8 139 L458.6 150 L477.8 150 L487.4 164 L500.2 34 L513 200 L525.8 150 L551.4 131 L567.4 150 L577 150 L980 150" />
 <path className="nh-plt nh-plw" pathLength="1" d="M20 150 L385 150 L433 150 L445.8 139 L458.6 150 L477.8 150 L487.4 164 L500.2 34 L513 200 L525.8 150 L551.4 131 L567.4 150 L577 150 L980 150" />
 <path className="nh-plt nh-plm" pathLength="1" d="M20 150 L385 150 L433 150 L445.8 139 L458.6 150 L477.8 150 L487.4 164 L500.2 34 L513 200 L525.8 150 L551.4 131 L567.4 150 L577 150 L980 150" />
 <circle className="nh-pld" cx="500.2" cy="34" r="7" />
@@ -207,18 +207,27 @@ export default function Home() {
 </div>
 </div>
 </section>
-<section style={{ position: "relative", marginTop: "-30px" }}><div aria-hidden="true" style={{ position: "absolute", inset: "0", pointerEvents: "none", background: "radial-gradient(820px 560px at 76% 52%,rgba(95,160,220,.16),rgba(5,10,20,0) 70%),radial-gradient(700px 460px at 10% 18%,rgba(78,134,181,.10),rgba(5,10,20,0) 70%)", WebkitMaskImage: "linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)", maskImage: "linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)" }} /><div style={{ position: "relative", maxWidth: "1020px", margin: "0 auto", padding: "88px 28px 96px" }} className="nh-s4"><div className="nh-g5"><div><h2 data-rv="mask-up" style={{ margin: "0", textAlign: "left", fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.04", fontSize: "clamp(30px,3.8vw,52px)" }}>Uporabljaj samo to,<br /><span style={{ fontFamily: "Instrument Serif,Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.1em", color: "#D6EAFF" }}>kar potrebuješ.</span></h2>
-<div data-rv="pill-pop" className="nh-glass" role="group" aria-label="Izbira asistenta" style={{ "--d": "120ms", margin: "28px 0 0", width: "fit-content", maxWidth: "100%", borderRadius: "999px", padding: "5px", display: "flex", gap: "4px" }}><button className="nh-tg" onClick={v.zSetW} aria-pressed={v.zWOn} style={{ background: v.zWBg, color: v.zWFg }}>Delovni asistent</button>
+<section className="nh-as-sec" style={{ position: "relative", marginTop: "-30px" }}><div aria-hidden="true" style={{ position: "absolute", inset: "0", pointerEvents: "none", background: "radial-gradient(820px 560px at 76% 52%,rgba(95,160,220,.16),rgba(5,10,20,0) 70%),radial-gradient(700px 460px at 10% 18%,rgba(78,134,181,.10),rgba(5,10,20,0) 70%)", WebkitMaskImage: "linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)", maskImage: "linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)" }} /><div style={{ position: "relative", maxWidth: "1020px", margin: "0 auto", padding: "88px 28px 96px" }} className="nh-s4"><div className="nh-as-head"><h2 data-rv="mask-up" style={{ margin: "0", textAlign: "center", fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.04", fontSize: "clamp(30px,3.8vw,52px)" }}>Uporabljaj samo to,<br /><span style={{ fontFamily: "Instrument Serif,Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.1em", color: "#D6EAFF" }}>kar potrebuješ.</span></h2>
+<div data-rv="pill-pop" className="nh-glass nh-as-tgl" role="group" aria-label="Izbira asistenta" style={{ "--d": "110ms", margin: "26px auto 0", width: "fit-content", maxWidth: "100%", borderRadius: "999px", padding: "5px", display: "flex", gap: "4px" }}><button className="nh-tg" onClick={v.zSetW} aria-pressed={v.zWOn} style={{ background: v.zWBg, color: v.zWFg }}>Delovni asistent</button>
 <button className="nh-tg" onClick={v.zSetP} aria-pressed={v.zPOn} style={{ background: v.zPBg, color: v.zPFg }}>4P asistent</button>
 </div>
-<p data-rv="rise" aria-live="polite" style={{ "--d": "200ms", margin: "20px 0 0", maxWidth: "430px", minHeight: "54px", fontSize: "clamp(16px,1.5vw,19px)", lineHeight: "1.4", fontWeight: "600", letterSpacing: "-.01em", color: "rgba(255,255,255,.88)" }}>{v.zAsDesc}</p>
+<p data-rv="rise" aria-live="polite" className="nh-as-desc" style={{ "--d": "180ms", margin: "16px auto 0", maxWidth: "480px", fontSize: "clamp(16px,1.5vw,18.5px)", lineHeight: "1.45", fontWeight: "500", color: "rgba(255,255,255,.78)", textAlign: "center" }}>{v.zAsDesc}</p>
 </div>
-<div data-rv="phone-3d" className="nh-ph2w" style={{ "--d": "120ms", justifySelf: "center", position: "relative" }}><div className="nh-glow-breath" style={{ position: "absolute", inset: "-80px", background: "radial-gradient(closest-side,rgba(143,187,230,.26),rgba(5,10,20,0))", pointerEvents: "none" }} />
-<div className="nh-ph2"><div className="nh-scr2"><div className="nh-ct"><div className="nh-coach"><span className="nh-pd" aria-hidden="true" />
-<div><div className="nh-cb">{v.zBadge}</div>
-<div className="nh-cx" aria-live="polite">{v.zTip}</div>
+<div className="nh-as-stage"><div data-rv="slide-l" className="nh-as-guide" style={{ "--d": "120ms" }}><div className="nh-as-live"><span className="nh-as-ldot" aria-hidden="true" /><span>Interaktivni demo</span><span className="nh-as-lsep">·</span><span className="nh-as-lsub">Preizkusi v živo</span></div>
+<div className="nh-as-tipcard nh-glass"><div className="nh-as-tiptop"><span className="nh-as-badge">{v.zBadge}</span><span className="nh-as-prog">{v.zTriedCount} / {v.zTriedTotal}</span></div>
+<div className="nh-as-tiptxt" aria-live="polite">{v.zTip}</div>
+<div className="nh-as-pbar"><span style={{ width: `${v.zTriedPct}%` }} /></div>
 </div>
+<div className="nh-as-steps" role="list">{v.zSteps.map((st, _i0) => (<React.Fragment key={st.id}><button type="button" role="listitem" className={`nh-as-step${st.done ? ' is-done' : ''}${st.active ? ' is-active' : ''}`} onClick={st.tap}><span className="nh-as-snum" aria-hidden="true">{st.done ? (<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>) : (_i0 + 1)}</span>
+<span className="nh-as-stxt"><span className="nh-as-stit">{st.title}</span><span className="nh-as-ssub">{st.sub}</span></span>
+<span className="nh-as-sarr" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M9 7h8v8" /></svg></span>
+</button>
+</React.Fragment>))}
 </div>
+<div className={`nh-as-cue${v.zInteracted ? ' is-quiet' : ''}`} aria-hidden="true"><span>Lahko klikaš neposredno po zaslonu</span><svg width="34" height="16" viewBox="0 0 34 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 8h30M25 2l6 6-6 6" /></svg></div>
+</div>
+<div data-rv="phone-3d" className="nh-ph2w" style={{ "--d": "160ms", justifySelf: "center", position: "relative" }}><div className="nh-glow-breath" style={{ position: "absolute", inset: "-80px", background: "radial-gradient(closest-side,rgba(143,187,230,.26),rgba(5,10,20,0))", pointerEvents: "none" }} />
+<div className="nh-ph2 nh-ph2-live"><div className="nh-scr2"><div className="nh-ct">
 {!!(v.zCas) && (<><div><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div style={{ fontSize: "24px", fontWeight: "800", letterSpacing: "-.02em" }}>Delovni čas</div>
 <div className="nh-mu">December</div>
 </div>
@@ -241,7 +250,7 @@ export default function Home() {
 <span className="nh-wd">Pe</span>
 <span className="nh-wd">So</span>
 <span className="nh-wd">Ne</span>
-{v.zWeek.map((d, _i0) => (<React.Fragment key={_i0}><button className="nh-cl" onClick={d.tap} aria-label={d.label} style={{ background: d.bg, color: d.fg, boxShadow: d.ol, visibility: d.vis }}><u style={{ background: d.dot, display: d.dd }} />
+{v.zWeek.map((d, _i0) => (<React.Fragment key={_i0}><button className={`nh-cl${d.hint ? ' is-hint' : ''}`} onClick={d.tap} aria-label={d.label} style={{ background: d.bg, color: d.fg, boxShadow: d.ol, visibility: d.vis }}><u style={{ background: d.dot, display: d.dd }} />
 <span>{d.n}</span>
 <b>{d.hl}</b>
 </button>
@@ -259,7 +268,7 @@ export default function Home() {
 <span style={{ color: "#1E5E37" }}>{v.zProjH} h · +{v.zProjE} €</span>
 </div>
 </div>
-<button className="nh-cd nh-rpb" onClick={v.zOpenRep}><span><span style={{ display: "block", fontSize: "13px", fontWeight: "800" }} className="nh-s0">Poročilo ur in zaslužka</span>
+<button className={`nh-cd nh-rpb${v.zHintRep ? ' is-hint' : ''}`} onClick={v.zOpenRep}><span><span style={{ display: "block", fontSize: "13px", fontWeight: "800" }} className="nh-s0">Poročilo ur in zaslužka</span>
 <span className="nh-mu" style={{ display: "block" }}>Odpri in pošlji delodajalcu</span>
 </span>
 <span style={{ padding: "7px 12px", borderRadius: "999px", background: "#E4EEF8", color: "#35618A", fontSize: "11px", fontWeight: "800" }}>PDF</span>
@@ -450,7 +459,7 @@ export default function Home() {
 </div>
 </>)}
 </div>
-{!!(v.zFab) && (<><button className="nh-fab" onClick={v.zOpen} aria-label="Dodaj vnos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" />
+{!!(v.zFab) && (<><button className={`nh-fab${v.zHintFab ? ' is-hint' : ''}`} onClick={v.zOpen} aria-label="Dodaj vnos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" />
 </svg>
 </button>
 </>)}
@@ -601,10 +610,10 @@ export default function Home() {
 </a>
 <p style={{ margin: "14px 0 0", fontSize: "14.5px", lineHeight: "1.6", fontWeight: "500", color: "rgba(255,255,255,.66)" }}>Delovni čas in osebne finance na enem mestu.</p>
 </div>
-<div data-rv="rise" style={{ "--d": "70ms", flex: "1 1 150px" }}><h4>Projekt</h4>
+{/* <div data-rv="rise" style={{ "--d": "70ms", flex: "1 1 150px" }}><h4>Projekt</h4>
 <div className="nh-lg"><Link to="/o-nas">O nas</Link>
 </div>
-</div>
+</div> */}
 <div data-rv="rise" style={{ "--d": "130ms", flex: "1 1 190px" }}><h4>Pravno</h4>
 <div className="nh-lg"><Link to="/pogojiposlovanja">Pogoji poslovanja</Link>
 <Link to="/politikazasebnosti">Politika zasebnosti</Link>
