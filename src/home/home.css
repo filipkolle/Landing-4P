@@ -451,6 +451,10 @@
 .nh.nh-ready .nh-clarity .nh-cl-chip{opacity:0;transform:translate3d(0,20px,0) scale(.86);filter:blur(4px);transition:opacity .38s var(--nh-ease),transform .45s var(--nh-ease),filter .38s var(--nh-ease)}
 .nh.nh-ready .nh-clarity.cp-3 .nh-cl-chip{opacity:1;transform:none;filter:blur(0);transition:opacity .6s var(--nh-ease) var(--cd,0ms),transform .72s var(--nh-spring) var(--cd,0ms),filter .55s var(--nh-ease) var(--cd,0ms)}
 
+/* Stage 4: Quote beneath chips stays hidden until after the 3 chips appear */
+.nh.nh-ready .nh-clarity .nh-cl-quote{opacity:0;filter:blur(10px);transform:translate3d(0,20px,0);transition:opacity .35s var(--nh-ease),transform .42s var(--nh-ease),filter .35s var(--nh-ease)}
+.nh.nh-ready .nh-clarity.cp-3 .nh-cl-quote{opacity:1;filter:blur(0);transform:none;transition:opacity .85s var(--nh-ease) 360ms,transform .95s var(--nh-ease) 360ms,filter .85s var(--nh-ease) 360ms}
+
 @media(max-width:700px){
   .nh.nh-ready .nh-clarity .nh-cl-left{transform:translate3d(-16px,12px,0)}
   .nh.nh-ready .nh-clarity .nh-cl-right{transform:translate3d(16px,12px,0)}
@@ -459,7 +463,7 @@
 /* Accessibility: honor reduced motion preference */
 @media(prefers-reduced-motion:reduce){
   .nh .nh-sprog,.nh .nh-radar-dash,.nh .nh-glow-breath,.nh .nh-shield-core{animation:none!important}
-  .nh.nh-ready [data-rv],.nh.nh-ready .nh-hdr .nh-glass,.nh.nh-ready .nh-h1k .nh-hw1,.nh.nh-ready .nh-h1k .nh-hw2,.nh.nh-ready .nh-hsub,.nh.nh-ready .nh-hcta .nh-dl,.nh.nh-ready .nh-clarity .nh-cl-left,.nh.nh-ready .nh-clarity .nh-cl-right,.nh.nh-ready .nh-clarity .nh-cl-bar1,.nh.nh-ready .nh-clarity .nh-cl-bar2,.nh.nh-ready .nh-clarity .nh-cl-donut,.nh.nh-ready .nh-clarity .nh-cl-chip,.nh.nh-ready .nh-clarity .nh-thn{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;transition:none!important}
+  .nh.nh-ready [data-rv],.nh.nh-ready .nh-hdr .nh-glass,.nh.nh-ready .nh-h1k .nh-hw1,.nh.nh-ready .nh-h1k .nh-hw2,.nh.nh-ready .nh-hsub,.nh.nh-ready .nh-hcta .nh-dl,.nh.nh-ready .nh-clarity .nh-cl-left,.nh.nh-ready .nh-clarity .nh-cl-right,.nh.nh-ready .nh-clarity .nh-cl-bar1,.nh.nh-ready .nh-clarity .nh-cl-bar2,.nh.nh-ready .nh-clarity .nh-cl-donut,.nh.nh-ready .nh-clarity .nh-cl-chip,.nh.nh-ready .nh-clarity .nh-cl-quote,.nh.nh-ready .nh-clarity .nh-thn{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;transition:none!important}
   .nh.nh-ready .nh-clarity .nh-thr-fill{transform:scaleY(1)!important}
   .nh.nh-ready .nh-clarity .nh-thr-tip{display:none!important}
   .nh.nh-ready [data-rv="orb-pill"]{transform:translate(-50%,-50%)!important}

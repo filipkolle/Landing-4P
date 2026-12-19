@@ -108,13 +108,30 @@ export function useHomeMotion(rootRef) {
           f1 = Math.max(0.08, Math.min(0.45, (n1.offsetTop + n1.offsetHeight / 2 - thr.offsetTop) / thr.offsetHeight));
           f2 = Math.max(f1 + 0.14, Math.min(0.75, (n2.offsetTop + n2.offsetHeight / 2 - thr.offsetTop) / thr.offsetHeight));
         }
-        const startY = vhNow * 0.78;
-        const totalScroll = Math.max(240, vhNow * 0.56 + gr.height * (isMobile ? 0.5 : 0.36));
-        const cp = Math.max(0, Math.min(1, (startY - gr.top) / totalScroll));
+        const startY = vhNow * (isMobile ? 0.80 : 0.78);
+        const totalScroll = Math.max(260, vhNow * (isMobile ? 0.56 : 0.68) + gr.height * (isMobile ? 0.52 : 0.42));
+        const raw = Math.max(0, Math.min(1, (startY - gr.top) / totalScroll));
+
+        // Piecewise curve: longer deliberate scroll from dot 1 -> dot 2,
+        // keeping the glowing line tip locked to each dot when it opens.
+        const r1 = isMobile ? 0.16 : 0.20;
+        const r2 = isMobile ? 0.56 : 0.62;
+        const r3 = isMobile ? 0.86 : 0.94;
+        let cp = 0;
+        if (raw <= r1) {
+          cp = (raw / r1) * f1;
+        } else if (raw <= r2) {
+          cp = f1 + ((raw - r1) / (r2 - r1)) * (f2 - f1);
+        } else if (raw <= r3) {
+          cp = f2 + ((raw - r2) / (r3 - r2)) * (1 - f2);
+        } else {
+          cp = 1;
+        }
+
         clarity.style.setProperty('--cp', cp.toFixed(4));
-        clarity.classList.toggle('cp-1', cp >= f1);
-        clarity.classList.toggle('cp-2', cp >= f2);
-        clarity.classList.toggle('cp-3', cp >= (isMobile ? 0.80 : 0.96));
+        clarity.classList.toggle('cp-1', raw >= r1);
+        clarity.classList.toggle('cp-2', raw >= r2);
+        clarity.classList.toggle('cp-3', raw >= r3);
       }
     };
     const onScroll = () => {

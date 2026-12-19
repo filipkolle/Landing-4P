@@ -186,7 +186,7 @@ export default function Home() {
 <span style={{ "--cd": "90ms" }} className="nh-chip nh-cl-chip">Čist pregled nad porabo</span>
 <span style={{ "--cd": "180ms" }} className="nh-chip nh-cl-chip">Lažje življenjske odločitve</span>
 </div>
-<p data-rv="blur-quote" className="nh-q1" style={{ "--d": "120ms", margin: "40px auto 0", maxWidth: "660px", fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontSize: "clamp(24px,3vw,38px)", lineHeight: "1.18", color: "#D6EAFF" }}>Vsak posameznik naj razume, kako porablja svoj čas in denar.</p>
+<p className="nh-q1 nh-cl-quote" style={{ margin: "40px auto 0", maxWidth: "660px", fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontSize: "clamp(24px,3vw,38px)", lineHeight: "1.18", color: "#D6EAFF" }}>Vsak posameznik naj razume, kako porablja svoj čas in denar.</p>
 </div>
 </div>
 </section>
