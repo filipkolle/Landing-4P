@@ -1,5 +1,6 @@
 /* Domov (novi dizajn) – vsi selektorji so omejeni na .nh */
 .nh{margin:0;background:#050A14;font-family:'Inter',system-ui,sans-serif;color:#fff;font-feature-settings:"tnum" 1;line-height:normal;text-align:left;font-size:16px}
+@media(min-width:701px){.nh{zoom:.8;width:auto!important}}
 .nh h1,.nh h2,.nh h3,.nh h4,.nh p{color:inherit;margin:0}
 .nh button{font-family:inherit}
 .nh{margin:0;background:#050A14;font-family:'Inter',system-ui,sans-serif;color:#fff;font-feature-settings:"tnum" 1}
