@@ -100,7 +100,6 @@ export function useHomeMotion(rootRef) {
         bar.style.transform = `scaleX(${p.toFixed(4)})`;
       }
       if (clarity && g3) {
-        const gr = g3.getBoundingClientRect();
         const isMobile = window.innerWidth <= 900;
         let f1 = 0.16;
         let f2 = 0.44;
@@ -108,15 +107,28 @@ export function useHomeMotion(rootRef) {
           f1 = Math.max(0.08, Math.min(0.45, (n1.offsetTop + n1.offsetHeight / 2 - thr.offsetTop) / thr.offsetHeight));
           f2 = Math.max(f1 + 0.14, Math.min(0.75, (n2.offsetTop + n2.offsetHeight / 2 - thr.offsetTop) / thr.offsetHeight));
         }
-        const startY = vhNow * (isMobile ? 0.80 : 0.78);
-        const totalScroll = Math.max(260, vhNow * (isMobile ? 0.56 : 0.68) + gr.height * (isMobile ? 0.52 : 0.42));
-        const raw = Math.max(0, Math.min(1, (startY - gr.top) / totalScroll));
 
-        // Piecewise curve: longer deliberate scroll from dot 1 -> dot 2,
-        // keeping the glowing line tip locked to each dot when it opens.
-        const r1 = isMobile ? 0.16 : 0.20;
-        const r2 = isMobile ? 0.56 : 0.62;
-        const r3 = isMobile ? 0.86 : 0.94;
+        let raw = 0;
+        let r1 = 0.16;
+        let r2 = 0.56;
+        let r3 = 0.86;
+        if (!isMobile) {
+          // Desktop pinned sticky runway: progress runs 0 -> 1 strictly while pinned
+          const cr = clarity.getBoundingClientRect();
+          const scrollable = Math.max(1, clarity.offsetHeight - vhNow);
+          raw = Math.max(0, Math.min(1, -cr.top / scrollable));
+          r1 = 0.18;
+          r2 = 0.50;
+          r3 = 0.74;
+        } else {
+          // Mobile unpinned natural flow
+          const gr = g3.getBoundingClientRect();
+          const startY = vhNow * 0.80;
+          const totalScroll = Math.max(260, vhNow * 0.56 + gr.height * 0.52);
+          raw = Math.max(0, Math.min(1, (startY - gr.top) / totalScroll));
+        }
+
+        // Piecewise curve: line tip stays locked to Dot 1, Dot 2, and end of thread
         let cp = 0;
         if (raw <= r1) {
           cp = (raw / r1) * f1;
