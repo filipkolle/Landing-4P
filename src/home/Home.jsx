@@ -35,7 +35,7 @@ export default function Home() {
 </React.Fragment>))}
 </div>
 </div>
-<div className="nh-wrapst" style={{ position: "relative", marginTop: "32px" }}><div className="nh-stage"><div className="nh-ph" style={{ left: "170px", top: "50px", transform: "rotate(-8deg) scale(1.22)", transformOrigin: "top center" }}><div className="nh-scr"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div style={{ fontSize: "24px", fontWeight: "800", letterSpacing: "-.02em" }}>Finance</div>
+<div className="nh-wrapst" style={{ position: "relative", marginTop: "48px" }}><div className="nh-stage"><div className="nh-ph" style={{ left: "170px", top: "50px", transform: "rotate(-8deg) scale(1.22)", transformOrigin: "top center" }}><div className="nh-scr"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div style={{ fontSize: "24px", fontWeight: "800", letterSpacing: "-.02em" }}>Finance</div>
 <div style={{ width: "32px", height: "32px", borderRadius: "16px", background: "#C9D9E8" }} />
 </div>
 <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}><span style={{ padding: "7px 14px", borderRadius: "999px", background: "#13213A", color: "#fff", fontSize: "12px", fontWeight: "700" }} className="nh-s1">Pregled</span>
@@ -182,13 +182,13 @@ export default function Home() {
 </div>
 </div>
 </section>
-<section style={{ position: "relative", marginTop: "-40px", background: "radial-gradient(800px 520px at 80% 36%,rgba(78,134,181,.16),rgba(5,10,20,0) 70%),radial-gradient(700px 460px at 12% 70%,rgba(95,160,220,.10),rgba(5,10,20,0) 70%)" }}><div style={{ maxWidth: "1020px", margin: "0 auto", padding: "96px 28px 96px" }} className="nh-s4"><div style={{ display: "flex", flexWrap: "wrap", gap: "20px 48px", alignItems: "flex-end", justifyContent: "space-between" }}><h2 style={{ margin: "0", fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.04", fontSize: "clamp(30px,3.8vw,52px)", maxWidth: "540px" }}>Ko vidiš jasno,<br /><span style={{ fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.1em", color: "#D6EAFF" }}>odločaš mirneje.</span></h2>
-<p style={{ maxWidth: "380px", fontSize: "17px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)" }} className="nh-s16">Finance 4P ti pomaga razumeti, kam gre tvoj čas in kam tvoj denar. Iz številk, ki jih že beležiš.</p>
+<section style={{ position: "relative", marginTop: "-40px", background: "radial-gradient(800px 520px at 80% 36%,rgba(78,134,181,.16),rgba(5,10,20,0) 70%),radial-gradient(700px 460px at 12% 70%,rgba(95,160,220,.10),rgba(5,10,20,0) 70%)" }}><div style={{ maxWidth: "1020px", margin: "0 auto", padding: "96px 28px 96px" }} className="nh-s4"><div className="nh-g3h"><h2 style={{ margin: "0", fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.04", fontSize: "clamp(30px,3.8vw,52px)" }}>Ko jasno vidiš,<br /><span style={{ fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.1em", color: "#D6EAFF" }}>se bolj mirno odločaš.</span></h2>
+<p style={{ maxWidth: "420px", fontSize: "17px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)", paddingBottom: "4px" }} className="nh-s16">Finance 4P ti pomaga razumeti, kam gre tvoj čas in kam tvoj denar. Iz številk, ki jih že beležiš.</p>
 </div>
-<div className="nh-g3 nh-s13" style={{ marginTop: "56px" }}><div className="nh-thr" />
+<div className="nh-g3 nh-s13" style={{ marginTop: "40px" }}><div className="nh-thr" />
 <div className="nh-thn" style={{ top: "70px" }} />
 <div className="nh-thn" style={{ top: "180px" }} />
-<div className="nh-glass nh-s7" style={{ borderRadius: "24px", padding: "26px" }}><div style={{ fontSize: "22px", fontWeight: "800", letterSpacing: "-.02em", lineHeight: "1.15" }} className="nh-s8">Kje se tvoje ure najbolj splača</div>
+<div className="nh-glass nh-s7" style={{ borderRadius: "24px", padding: "26px" }}><div style={{ fontSize: "22px", fontWeight: "800", letterSpacing: "-.02em", lineHeight: "1.15" }} className="nh-s8">Kje se tvoje ure najbolj splačajo</div>
 <p style={{ marginTop: "12px", fontSize: "16px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)" }}>Vidiš ure po delovnih mestih in projektih. Primerjaš, katero delo ti na uro prinese več, in mu začneš posvečati več pozornosti.</p>
 <div style={{ marginTop: "22px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: "15.5px", fontWeight: "700" }}><span>Kavarna <span style={{ fontWeight: "500", color: "rgba(255,255,255,.7)" }}>· 96 h</span></span>
 <span style={{ fontSize: "19px", fontWeight: "800" }}>10 €/h</span>
