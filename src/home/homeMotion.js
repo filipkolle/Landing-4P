@@ -16,24 +16,44 @@ export function useHomeMotion(rootRef) {
 
     const els = Array.from(root.querySelectorAll('[data-rv]'));
     const bar = root.querySelector('.nh-sprog');
+    const clarity = root.querySelector('.nh-clarity');
+    const g3 = clarity ? clarity.querySelector('.nh-g3') : null;
+    const thr = clarity ? clarity.querySelector('.nh-thr') : null;
+    const n1 = clarity ? clarity.querySelector('.nh-thn-1') : null;
+    const n2 = clarity ? clarity.querySelector('.nh-thn-2') : null;
 
     // Reduced motion: reveal everything immediately with zero transitions.
     if (reduced) {
       els.forEach((el) => el.classList.add('is-in'));
+      if (clarity) {
+        clarity.style.setProperty('--cp', '1');
+        clarity.classList.add('cp-1', 'cp-2', 'cp-3');
+      }
       root.classList.add('nh-h-in', 'nh-ready');
       return undefined;
     }
 
+    // Map each reveal element to an untransformed anchor element so transforms/clip-paths
+    // can never collapse IntersectionObserver bounds to 0px.
+    const ZERO_BOX_TYPES = new Set(['bar-x', 'draw-y', 'node', 'signature']);
+    const anchorToEls = new Map();
+    els.forEach((el) => {
+      const anchor = ZERO_BOX_TYPES.has(el.dataset.rv) && el.parentElement ? el.parentElement : el;
+      const list = anchorToEls.get(anchor);
+      if (list) list.push(el);
+      else anchorToEls.set(anchor, [el]);
+    });
+
     // Set initial edge state based on position before activating hidden states.
     const vh = window.innerHeight || 800;
-    els.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.top < vh * 0.94 && r.bottom > 0) {
-        el.dataset.edge = 'bottom';
-        el.classList.add('is-in');
-      } else {
-        el.dataset.edge = r.top < 0 ? 'top' : 'bottom';
-      }
+    anchorToEls.forEach((group, anchor) => {
+      const r = anchor.getBoundingClientRect();
+      const inView = r.top < vh * 0.96 && r.bottom > 0;
+      const edge = inView ? 'bottom' : r.top < 0 ? 'top' : 'bottom';
+      group.forEach((el) => {
+        el.dataset.edge = edge;
+        if (inView) el.classList.add('is-in');
+      });
     });
 
     // Enable transition states after first frame to prevent flash of invisible content.
@@ -47,40 +67,63 @@ export function useHomeMotion(rootRef) {
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const el = entry.target;
+          const group = anchorToEls.get(entry.target);
+          if (!group) return;
           if (entry.isIntersecting) {
-            el.classList.add('is-in');
+            group.forEach((el) => el.classList.add('is-in'));
           } else {
-            el.dataset.edge = entry.boundingClientRect.top < 0 ? 'top' : 'bottom';
-            el.classList.remove('is-in');
+            const edge = entry.boundingClientRect.top < 0 ? 'top' : 'bottom';
+            group.forEach((el) => {
+              el.dataset.edge = edge;
+              el.classList.remove('is-in');
+            });
           }
         });
       },
       {
-        threshold: 0.05,
-        rootMargin: '0px 0px -3% 0px',
+        threshold: 0.04,
+        rootMargin: '0px 0px -2% 0px',
       }
     );
 
-    els.forEach((el) => io.observe(el));
+    anchorToEls.forEach((_, anchor) => io.observe(anchor));
 
-    // Hairline scroll progress bar (rAF-throttled, GPU scaleX only).
+    // Hairline scroll progress bar + Clarity section scroll-linked timeline (rAF-throttled, GPU only).
     let ticking = false;
-    const updateProgress = () => {
+    const updateScroll = () => {
       ticking = false;
-      if (!bar) return;
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const p = Math.max(0, Math.min(1, window.scrollY / max));
-      bar.style.transform = `scaleX(${p.toFixed(4)})`;
+      const vhNow = window.innerHeight || 800;
+      if (bar) {
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - vhNow);
+        const p = Math.max(0, Math.min(1, window.scrollY / max));
+        bar.style.transform = `scaleX(${p.toFixed(4)})`;
+      }
+      if (clarity && g3) {
+        const gr = g3.getBoundingClientRect();
+        const isMobile = window.innerWidth <= 900;
+        let f1 = 0.16;
+        let f2 = 0.44;
+        if (!isMobile && thr && thr.offsetHeight > 0 && n1 && n2) {
+          f1 = Math.max(0.08, Math.min(0.45, (n1.offsetTop + n1.offsetHeight / 2 - thr.offsetTop) / thr.offsetHeight));
+          f2 = Math.max(f1 + 0.14, Math.min(0.75, (n2.offsetTop + n2.offsetHeight / 2 - thr.offsetTop) / thr.offsetHeight));
+        }
+        const startY = vhNow * 0.78;
+        const totalScroll = Math.max(240, vhNow * 0.56 + gr.height * (isMobile ? 0.5 : 0.36));
+        const cp = Math.max(0, Math.min(1, (startY - gr.top) / totalScroll));
+        clarity.style.setProperty('--cp', cp.toFixed(4));
+        clarity.classList.toggle('cp-1', cp >= f1);
+        clarity.classList.toggle('cp-2', cp >= f2);
+        clarity.classList.toggle('cp-3', cp >= (isMobile ? 0.80 : 0.96));
+      }
     };
     const onScroll = () => {
       if (!ticking) {
         ticking = true;
-        window.requestAnimationFrame(updateProgress);
+        window.requestAnimationFrame(updateScroll);
       }
     };
-    updateProgress();
+    updateScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 

@@ -304,10 +304,10 @@
 .nh.nh-ready [data-rv]{will-change:transform,opacity;transition-property:opacity,transform,clip-path,filter,border-color,box-shadow;transition-duration:.5s;transition-timing-function:var(--nh-ease);transition-delay:0ms}
 .nh.nh-ready [data-rv].is-in{opacity:1!important;filter:blur(0)!important;transition-duration:.82s;transition-delay:var(--d,0ms)}
 
-/* 1. Editorial horizon unmask (headings) */
-.nh.nh-ready [data-rv="mask-up"]{opacity:0;clip-path:inset(100% 0 -18% 0);transform:translate3d(0,26px,0)}
-.nh.nh-ready [data-rv="mask-up"][data-edge="top"]{clip-path:inset(-18% 0 100% 0);transform:translate3d(0,-26px,0)}
-.nh.nh-ready [data-rv="mask-up"].is-in{clip-path:inset(-18% 0 -18% 0);transform:none}
+/* 1. Editorial kinetic reveal (headings — no clip-path collapse so IO & italic glyphs stay intact) */
+.nh.nh-ready [data-rv="mask-up"]{opacity:0;filter:blur(7px);transform:translate3d(0,28px,0) scale(.985)}
+.nh.nh-ready [data-rv="mask-up"][data-edge="top"]{transform:translate3d(0,-28px,0) scale(.985)}
+.nh.nh-ready [data-rv="mask-up"].is-in{opacity:1;filter:blur(0);transform:none}
 
 /* 2. Refined directional drift (subtitles, paragraphs, footer columns) */
 .nh.nh-ready [data-rv="rise"]{opacity:0;transform:translate3d(0,22px,0)}
@@ -361,9 +361,9 @@
 .nh.nh-ready [data-rv="curtain"][data-edge="top"]{clip-path:inset(10% 0 10% 0 round 28px);transform:scale(1.06)}
 .nh.nh-ready [data-rv="curtain"].is-in{clip-path:inset(0% 0 0% 0 round 28px);transform:scale(1);transition-duration:1.05s}
 
-/* 12. Handwritten signature ink-wipe */
-.nh.nh-ready [data-rv="signature"]{opacity:.1;clip-path:inset(-22% 100% -22% -6%);transform:rotate(-3deg)}
-.nh.nh-ready [data-rv="signature"].is-in{clip-path:inset(-22% -6% -22% -6%);transform:rotate(-3deg);transition-duration:1.1s}
+/* 12. Handwritten signature ink-wipe (observed via parent anchor) */
+.nh.nh-ready [data-rv="signature"]{opacity:0;filter:blur(4px);transform:translate3d(-14px,6px,0) rotate(-4deg) scale(.96)}
+.nh.nh-ready [data-rv="signature"].is-in{opacity:1;filter:blur(0);transform:rotate(-3deg);transition-duration:.95s}
 
 /* 13. Interactive 3D phone mockup wrapper (never alters .nh-ph2 scale) */
 .nh.nh-ready [data-rv="phone-3d"]{opacity:0;transform:perspective(1100px) translate3d(0,44px,0) scale(.94) rotateX(7deg)}
@@ -417,10 +417,72 @@
   .nh.nh-ready [data-rv="faq-row"][data-edge="top"]{transform:translate3d(12px,-8px,0)}
 }
 
+/* ============================================================
+   Clarity Section — Scroll-linked vertical thread & staged reveals
+   ============================================================ */
+.nh-clarity{--cp:0}
+.nh.nh-ready .nh-clarity .nh-thr{background:rgba(143,187,230,.10);overflow:visible}
+.nh .nh-clarity .nh-thr-fill{position:absolute;inset:0;display:block;transform-origin:top center;transform:scaleY(1);background:linear-gradient(180deg,rgba(143,187,230,0),rgba(143,187,230,.78) 14%,rgba(214,234,255,.88) 55%,rgba(143,187,230,.72) 86%,rgba(143,187,230,0));box-shadow:0 0 12px rgba(143,187,230,.32)}
+.nh.nh-ready .nh-clarity .nh-thr-fill{transform:scaleY(var(--cp,0));will-change:transform}
+.nh .nh-clarity .nh-thr-tip{display:none}
+.nh.nh-ready .nh-clarity .nh-thr-tip{display:block;position:absolute;left:50%;top:calc(var(--cp,0) * 100%);width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#EAF4FF;box-shadow:0 0 0 4px rgba(143,187,230,.24),0 0 16px 3px rgba(143,187,230,.75);opacity:clamp(0,calc(var(--cp,0) * 8),1);pointer-events:none;transition:opacity .25s var(--nh-ease)}
+.nh.nh-ready .nh-clarity.cp-3 .nh-thr-tip{opacity:0}
+
+/* Nodes ignite when thread reaches them */
+.nh.nh-ready .nh-clarity .nh-thn{opacity:.18;transform:scale(.38);box-shadow:0 0 0 0 rgba(143,187,230,0),0 0 0 rgba(143,187,230,0);transition:transform .55s var(--nh-spring),opacity .4s var(--nh-ease),box-shadow .55s var(--nh-ease)}
+.nh.nh-ready .nh-clarity.cp-1 .nh-thn-1,
+.nh.nh-ready .nh-clarity.cp-2 .nh-thn-2{opacity:1;transform:scale(1);box-shadow:0 0 0 6px rgba(143,187,230,.20),0 0 24px rgba(143,187,230,.82)}
+
+/* Stage 1: Left card + comparison bars */
+.nh.nh-ready .nh-clarity .nh-cl-left{opacity:0;transform:perspective(1000px) translate3d(-34px,12px,0) rotateY(4deg);transition:opacity .55s var(--nh-ease),transform .68s var(--nh-ease),border-color .3s var(--nh-ease),box-shadow .3s var(--nh-ease)}
+.nh.nh-ready .nh-clarity.cp-1 .nh-cl-left{opacity:1;transform:perspective(1000px) translate3d(0,0,0) rotateY(0deg)}
+.nh.nh-ready .nh-clarity .nh-cl-bar1,
+.nh.nh-ready .nh-clarity .nh-cl-bar2{transform-origin:left center;transform:scaleX(0);transition:transform .4s var(--nh-ease)}
+.nh.nh-ready .nh-clarity.cp-1 .nh-cl-bar1{transform:scaleX(1);transition:transform .95s var(--nh-ease) 140ms}
+.nh.nh-ready .nh-clarity.cp-1 .nh-cl-bar2{transform:scaleX(1);transition:transform 1.05s var(--nh-ease) 260ms}
+
+/* Stage 2: Right card + donut gauge */
+.nh.nh-ready .nh-clarity .nh-cl-right{opacity:0;transform:perspective(1000px) translate3d(34px,12px,0) rotateY(-4deg);transition:opacity .55s var(--nh-ease),transform .68s var(--nh-ease),border-color .3s var(--nh-ease),box-shadow .3s var(--nh-ease)}
+.nh.nh-ready .nh-clarity.cp-2 .nh-cl-right{opacity:1;transform:perspective(1000px) translate3d(0,0,0) rotateY(0deg)}
+.nh.nh-ready .nh-clarity .nh-cl-donut{opacity:0;transform:scale(.82) rotate(-65deg);transition:opacity .45s var(--nh-ease),transform .55s var(--nh-ease)}
+.nh.nh-ready .nh-clarity.cp-2 .nh-cl-donut{opacity:1;transform:scale(1) rotate(0deg);transition:opacity .7s var(--nh-ease) 160ms,transform 1.05s var(--nh-ease) 160ms}
+
+/* Stage 3: Bottom 3 chips pop in once line reaches the end */
+.nh.nh-ready .nh-clarity .nh-cl-chip{opacity:0;transform:translate3d(0,20px,0) scale(.86);filter:blur(4px);transition:opacity .38s var(--nh-ease),transform .45s var(--nh-ease),filter .38s var(--nh-ease)}
+.nh.nh-ready .nh-clarity.cp-3 .nh-cl-chip{opacity:1;transform:none;filter:blur(0);transition:opacity .6s var(--nh-ease) var(--cd,0ms),transform .72s var(--nh-spring) var(--cd,0ms),filter .55s var(--nh-ease) var(--cd,0ms)}
+
+@media(max-width:700px){
+  .nh.nh-ready .nh-clarity .nh-cl-left{transform:translate3d(-16px,12px,0)}
+  .nh.nh-ready .nh-clarity .nh-cl-right{transform:translate3d(16px,12px,0)}
+}
+
 /* Accessibility: honor reduced motion preference */
 @media(prefers-reduced-motion:reduce){
   .nh .nh-sprog,.nh .nh-radar-dash,.nh .nh-glow-breath,.nh .nh-shield-core{animation:none!important}
-  .nh.nh-ready [data-rv],.nh.nh-ready .nh-hdr .nh-glass,.nh.nh-ready .nh-h1k .nh-hw1,.nh.nh-ready .nh-h1k .nh-hw2,.nh.nh-ready .nh-hsub,.nh.nh-ready .nh-hcta .nh-dl{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;transition:none!important}
+  .nh.nh-ready [data-rv],.nh.nh-ready .nh-hdr .nh-glass,.nh.nh-ready .nh-h1k .nh-hw1,.nh.nh-ready .nh-h1k .nh-hw2,.nh.nh-ready .nh-hsub,.nh.nh-ready .nh-hcta .nh-dl,.nh.nh-ready .nh-clarity .nh-cl-left,.nh.nh-ready .nh-clarity .nh-cl-right,.nh.nh-ready .nh-clarity .nh-cl-bar1,.nh.nh-ready .nh-clarity .nh-cl-bar2,.nh.nh-ready .nh-clarity .nh-cl-donut,.nh.nh-ready .nh-clarity .nh-cl-chip,.nh.nh-ready .nh-clarity .nh-thn{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;transition:none!important}
+  .nh.nh-ready .nh-clarity .nh-thr-fill{transform:scaleY(1)!important}
+  .nh.nh-ready .nh-clarity .nh-thr-tip{display:none!important}
   .nh.nh-ready [data-rv="orb-pill"]{transform:translate(-50%,-50%)!important}
   .nh.nh-ready [data-rv="signature"]{transform:rotate(-3deg)!important}
 }
+
+/* ===== Lebdeči mehurčki v hero sekciji ===== */
+.nh .nh-bbl{position:absolute;inset:0;z-index:50;overflow:hidden;pointer-events:none;opacity:.92}
+.nh .nh-bb{position:absolute;left:0;top:0;width:var(--bw);padding:16px 20px;box-sizing:border-box;border-radius:24px;color:#fff;background:rgba(10,24,44,.66);border:1px solid rgba(214,234,255,.32);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 20px 44px rgba(3,9,20,.5),inset 1px 1px 0 rgba(255,255,255,.4);animation:nhbbx var(--btx) linear infinite alternate,nhbby var(--bty) linear infinite alternate;animation-delay:var(--bdx),var(--bdy)}
+.nh .nh-bb1{--bw:250px;--bh:96px;--btx:23s;--bty:17s;--bdx:-6s;--bdy:-3s;rotate:-6deg}
+.nh .nh-bb2{--bw:210px;--bh:116px;--btx:29s;--bty:21s;--bdx:-18s;--bdy:-9s;rotate:7deg}
+.nh .nh-bb3{--bw:230px;--bh:92px;--btx:19s;--bty:25s;--bdx:-11s;--bdy:-17s;rotate:-3deg}
+.nh .nh-bk{font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}
+.nh .nh-bv1{display:flex;align-items:baseline;gap:8px;margin-top:4px}.nh .nh-bn{font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.02em}.nh .nh-bu{font-size:16px;font-weight:700}
+.nh .nh-bv2{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-top:4px;color:#9BF0B2}
+.nh .nh-bv3{font-size:36px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin-top:4px;color:#FF7B6B}
+.nh .nh-bs{font-size:12px;font-weight:600;margin-top:4px;color:rgba(255,255,255,.75)}
+@keyframes nhbbx{from{left:0}to{left:calc(100% - var(--bw))}}
+@keyframes nhbby{from{top:0}to{top:calc(100% - var(--bh))}}
+@media(max-width:700px){
+.nh .nh-bbl{opacity:.8}
+.nh .nh-bb{padding:10px 12px}
+.nh .nh-bb1{--bw:140px;--bh:66px;--btx:17s;--bty:21s}.nh .nh-bb2{--bw:124px;--bh:78px;--btx:21s;--bty:27s}.nh .nh-bb3{--bw:132px;--bh:62px;--btx:15s;--bty:19s}
+.nh .nh-bk{font-size:10px}.nh .nh-bn{font-size:26px}.nh .nh-bu{font-size:12px}.nh .nh-bv2{font-size:21px}.nh .nh-bv3{font-size:22px}.nh .nh-bs{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.nh .nh-bb{animation:none!important}.nh .nh-bb1{left:6%;top:30%}.nh .nh-bb2{left:70%;top:12%}.nh .nh-bb3{left:78%;top:46%}}
