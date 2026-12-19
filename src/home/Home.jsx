@@ -20,7 +20,7 @@ export default function Home() {
 </span></a>
 </div>
 </header>
-<div style={{ position: "relative", maxWidth: "1040px", margin: "0 auto", padding: "48px 24px 0", textAlign: "center" }} className="nh-s3"><h1 style={{ fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.05", whiteSpace: "nowrap", fontSize: "clamp(32px,5.2vw,76px)" }}>Tvoj čas. <span style={{ fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.12em", color: "#D6EAFF" }}>Tvoj denar.</span></h1>
+<div style={{ position: "relative", maxWidth: "1040px", margin: "0 auto", padding: "76px 24px 0", textAlign: "center" }} className="nh-s3"><h1 style={{ fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.05", whiteSpace: "nowrap", fontSize: "clamp(32px,5.2vw,76px)" }}>Tvoj čas. <span style={{ fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.12em", color: "#D6EAFF" }}>Tvoj denar.</span></h1>
 <p style={{ margin: "16px auto 0", fontSize: "clamp(16px,1.5vw,20px)", lineHeight: "1.45", fontWeight: "500", color: "rgba(255,255,255,.82)", maxWidth: "560px" }}>Delovni čas in osebne finance na enem mestu.</p>
 <div id="prenos" style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "24px" }}>{v.stores.map((s, _i0) => (<React.Fragment key={_i0}><a href={s.href} className="nh-dl">{!!(s.apple) && (<><svg viewBox="0 0 384 512" width="20" height="20" fill="#0A1424" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.700-84.7-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.6 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.7 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z" />
 </svg>
@@ -35,7 +35,7 @@ export default function Home() {
 </React.Fragment>))}
 </div>
 </div>
-<div className="nh-wrapst" style={{ position: "relative", marginTop: "20px" }}><div className="nh-stage"><div className="nh-ph" style={{ left: "170px", top: "50px", transform: "rotate(-8deg) scale(1.22)", transformOrigin: "top center" }}><div className="nh-scr"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div style={{ fontSize: "24px", fontWeight: "800", letterSpacing: "-.02em" }}>Finance</div>
+<div className="nh-wrapst" style={{ position: "relative", marginTop: "32px" }}><div className="nh-stage"><div className="nh-ph" style={{ left: "170px", top: "50px", transform: "rotate(-8deg) scale(1.22)", transformOrigin: "top center" }}><div className="nh-scr"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div style={{ fontSize: "24px", fontWeight: "800", letterSpacing: "-.02em" }}>Finance</div>
 <div style={{ width: "32px", height: "32px", borderRadius: "16px", background: "#C9D9E8" }} />
 </div>
 <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}><span style={{ padding: "7px 14px", borderRadius: "999px", background: "#13213A", color: "#fff", fontSize: "12px", fontWeight: "700" }} className="nh-s1">Pregled</span>
@@ -118,7 +118,7 @@ export default function Home() {
 </div>
 </div>
 </div>
-<div style={{ position: "absolute", left: "0", right: "0", bottom: "-2px", height: "190px", background: "linear-gradient(180deg,rgba(5,10,20,0),rgba(5,10,20,.7) 55%,#050A14 100%)", pointerEvents: "none" }} className="nh-s2" />
+<div style={{ position: "absolute", left: "0", right: "0", bottom: "-2px", height: "200px", background: "linear-gradient(180deg,rgba(5,10,20,0),rgba(5,10,20,.72) 60%,#050A14 100%)", pointerEvents: "none" }} className="nh-s2" />
 </section>
 <section style={{ position: "relative", marginTop: "0", background: "radial-gradient(900px 560px at 22% 42%,rgba(95,160,220,.15),rgba(5,10,20,0) 70%),radial-gradient(800px 500px at 85% 78%,rgba(78,134,181,.11),rgba(5,10,20,0) 70%)" }}><div style={{ maxWidth: "1020px", margin: "0 auto", padding: "88px 28px 80px" }} className="nh-s4"><h2 style={{ margin: "0", textAlign: "center", fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.04", fontSize: "clamp(32px,4.2vw,56px)" }}>Veš, kako porabljaš<br /><span style={{ fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.1em", color: "#D6EAFF" }}>svoj čas in denar?</span></h2>
 <p style={{ margin: "16px auto 0", textAlign: "center", maxWidth: "520px", fontSize: "17px", lineHeight: "1.5", fontWeight: "500", color: "rgba(255,255,255,.8)" }} className="nh-s16">Premakni drsnike in poglej, kaj se zgodi s tvojim mesecem. Številke so primer za ponazoritev.</p>
