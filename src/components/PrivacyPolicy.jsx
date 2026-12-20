@@ -1,15 +1,40 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, Calendar, Globe, ChevronRight } from 'lucide-react';
-import Navbar from './Navbar';
-import Footer from './Footer';
+import logoImg from '../assets/logo_full_v2.png';
 
 const PrivacyPolicy = () => {
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const prevHtmlBg = document.documentElement.style.backgroundColor;
+    const prevBodyBg = document.body.style.backgroundColor;
+    document.documentElement.style.backgroundColor = '#050A14';
+    document.body.style.backgroundColor = '#050A14';
+    return () => {
+      document.documentElement.style.backgroundColor = prevHtmlBg;
+      document.body.style.backgroundColor = prevBodyBg;
+    };
+  }, []);
+
   return (
-    <div className="legal-page-wrapper">
-      <Navbar />
+    <div id="vrh" className="legal-page-wrapper">
+      <div className="legal-bg-glow" aria-hidden="true" />
+      <div className="legal-bg-grid" aria-hidden="true" />
+
+      <header className="legal-site-hdr">
+        <div className="legal-site-hdr-pill">
+          <Link to="/" aria-label="Domov" style={{ display: 'flex' }}>
+            <img src={logoImg} alt="Finance 4P" style={{ height: '32px' }} />
+          </Link>
+          <button onClick={() => navigate('/')} className="legal-hdr-btn">
+            Nazaj domov
+            <span className="legal-hdr-ar">
+              <ArrowLeft size={14} strokeWidth={2.5} />
+            </span>
+          </button>
+        </div>
+      </header>
 
       <main className="legal-main-container">
         <div className="legal-top-nav">
@@ -267,7 +292,44 @@ const PrivacyPolicy = () => {
         </article>
       </main>
 
-      <Footer />
+      <footer className="legal-ft">
+        <div className="legal-ft-glow" aria-hidden="true" />
+        <div className="legal-ft-inner">
+          <div className="legal-ft-grid">
+            <div className="legal-ft-brand">
+              <a href="#vrh" style={{ display: 'inline-flex' }}>
+                <img src={logoImg} alt="Finance 4P" style={{ height: '32px' }} />
+              </a>
+              <p>Delovni čas in osebne finance na enem mestu.</p>
+            </div>
+            <div>
+              <h4>Pravno</h4>
+              <div className="legal-ft-links">
+                <Link to="/pogojiposlovanja">Pogoji poslovanja</Link>
+                <Link to="/politikazasebnosti">Politika zasebnosti</Link>
+              </div>
+            </div>
+            <div>
+              <h4>Kontakt</h4>
+              <div className="legal-ft-links">
+                <a href="mailto:info@finance4p.com">info@finance4p.com</a>
+                <a href="tel:070736947">070 736 947</a>
+              </div>
+            </div>
+            <div>
+              <h4>Prenesi</h4>
+              <div className="legal-ft-links">
+                <a href="https://apps.apple.com/si/app/finance-4p/id6762084663">App Store</a>
+                <a href="https://play.google.com/store/apps/details?id=com.finance4p.app&hl=en">Google Play</a>
+              </div>
+            </div>
+          </div>
+          <div className="legal-ft-bot">
+            <span>© {new Date().getFullYear()} Finance 4P. Vse pravice pridržane.</span>
+            <span className="legal-ft-tag">Tvoj čas. Tvoj denar.</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
