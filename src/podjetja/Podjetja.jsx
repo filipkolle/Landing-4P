@@ -15,21 +15,21 @@ export default function Podjetja() {
     return () => { document.title = prev; };
   }, []);
   return (
-<div id="vrh" className="pj" style={{ width: "100%", overflowX: "clip", background: "#050A14" }}>
+<div id="vrh" className="pj" style={{ width: "100%", overflow: "clip", background: "#050A14" }}>
 <section style={{ position: "relative" }}>
 <div style={{ position: "absolute", inset: "0", pointerEvents: "none", background: "linear-gradient(90deg,rgba(4,9,18,0) 52%,rgba(4,9,18,.85) 100%),linear-gradient(180deg,rgba(6,12,24,0) 38%,#050A14 96%),radial-gradient(1500px 900px at 30% 4%,rgba(120,172,222,.50),rgba(10,20,36,0) 68%),radial-gradient(1000px 650px at 58% 34%,rgba(78,134,181,.30),rgba(10,20,36,0) 72%),#0D1B30" }}></div>
 <div style={{ position: "absolute", inset: "0", pointerEvents: "none", backgroundImage: "linear-gradient(rgba(214,234,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(214,234,255,.06) 1px,transparent 1px)", backgroundSize: "64px 64px", WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)", maskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)" }}></div>
-<header style={{ position: "relative", maxWidth: "1280px", margin: "0 auto", padding: "24px 24px 0" }}>
-<div className="glass" style={{ background: "rgba(8,20,38,.45)", borderRadius: "999px", padding: "12px 12px 12px 26px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
-<Link to="/" style={{ display: "flex" }} aria-label="Domov"><img src={logoImg} alt="Finance 4P" style={{ height: "40px" }} /></Link>
-<nav className="navl" style={{ display: "flex", gap: "40px", fontSize: "16px", fontWeight: "600", color: "rgba(255,255,255,.9)" }}><Link to="/">Domov</Link><a href="#vrh">Za podjetja</a><a href="/o-nas">O nas</a></nav>
-<a href="#odpri" className="dl">Odpri dashboard<span className="ar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a>
+<header style={{ position: "relative", maxWidth: "1120px", margin: "0 auto", padding: "16px 24px 0" }}>
+<div className="glass" style={{ background: "rgba(8,20,38,.45)", borderRadius: "999px", padding: "8px 8px 8px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
+<Link to="/" style={{ display: "flex" }} aria-label="Domov"><img src={logoImg} alt="Finance 4P" style={{ height: "32px" }} /></Link>
+<nav className="navl" style={{ display: "flex", gap: "28px", fontSize: "14.5px", fontWeight: "600", color: "rgba(255,255,255,.9)" }}><Link to="/">Domov</Link><a href="#vrh">Za podjetja</a><a href="/o-nas">O nas</a></nav>
+<a href="#odpri" className="dl">Odpri dashboard<span className="ar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </header>
-<div className="tx" style={{ position: "relative", maxWidth: "1240px", margin: "0 auto", padding: "100px 24px 0", textAlign: "center" }}>
+<div className="tx" style={{ position: "relative", maxWidth: "1040px", margin: "0 auto", padding: "76px 24px 0", textAlign: "center" }}>
 <h1 className="hh"><span className="a">Tvoje podjetje.&nbsp;</span><span className="b"><em>Pod nadzorom.</em></span></h1>
-<p className="sub" style={{ margin: "26px auto 0", fontSize: "clamp(18px,2vw,24px)", lineHeight: "1.45", fontWeight: "500", color: "rgba(255,255,255,.82)", maxWidth: "640px" }}>Urnik, delovne ure in stroški ekipe na enem mestu.</p>
-<div id="odpri" style={{ display: "flex", justifyContent: "center", marginTop: "28px" }}><a href="/dashboard" className="dl">Odpri dashboard<span className="ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a></div>
+<p className="sub" style={{ margin: "16px auto 0", fontSize: "clamp(16px,1.5vw,20px)", lineHeight: "1.45", fontWeight: "500", color: "rgba(255,255,255,.82)", maxWidth: "560px" }}>Urnik, delovne ure in stroški ekipe na enem mestu.</p>
+<div id="odpri" style={{ display: "flex", justifyContent: "center", marginTop: "24px" }}><a href="/dashboard" className="dl">Odpri dashboard<span className="ar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a></div>
 </div>
 <div className="pn"><div className="cmpS" id="cmpS">
 <div className="kd"><div className="ks"><div><div className="kk">Ekipa</div><div className="kvv">5</div></div><div><div className="kk">Ure meseca</div><div className="kvv g">760 h</div></div><div><div className="kk">Strošek dela</div><div className="kvv r">9.120 €</div></div></div>
@@ -58,14 +58,14 @@ export default function Podjetja() {
 <div className="pgh"><span></span><span>Pon<em>14</em></span><span>Tor<em>15</em></span><span>Sre<em>16</em></span><span>Čet<em>17</em></span><span>Pet<em>18</em></span><span>Sob<em>19</em></span></div>
 <div className="pgr"><div><u>A</u><b>Ana</b></div><i className="sa">8–16</i><i className="sa">8–16</i><i></i><i className="sa">8–16</i><i className="sa">8–16</i><i></i></div><div className="pgr"><div><u>L</u><b>Luka</b></div><i className="sb">12–20</i><i className="sb">12–20</i><i className="sb">12–20</i><i></i><i className="sb">12–20</i><i className="sc">10–18</i></div><div className="pgr"><div><u>M</u><b>Maja</b></div><i></i><i className="sa">8–16</i><i className="sa">8–16</i><i className="sa">8–16</i><i></i><i className="sc">10–18</i></div><div className="pgr"><div><u>T</u><b>Tim</b></div><i className="sa">8–16</i><i></i><i className="sb">12–20</i><i className="sb">12–20</i><i className="sb">12–20</i><i></i></div><div className="pgr"><div><u>N</u><b>Nika</b></div><i className="sb">12–20</i><i className="sb">12–20</i><i></i><i className="sa">8–16</i><i></i><i></i></div></div>
 </div>
-<div className="pzf" style={{ position: "relative", zIndex: "1", marginTop: "100px" }}>
+<div className="pzf" style={{ position: "relative", zIndex: "1", marginTop: "72px" }}>
 <div><h3>Delovni čas</h3><p>Ure vsakega zaposlenega so pregledno na enem mestu.</p></div>
 <div><h3>Zaslužek</h3><p>Zaslužek ekipe vidiš ob delovnem času, brez ročnega seštevanja.</p></div>
 <div><h3>Organizacija dela</h3><p>Urnik je skupen, zato ni treba spraševati, kdo dela kdaj.</p></div>
 </div></div></section>
 <section className="pq" id="poslovanje"><div className="pzl pqg1"></div><div className="pzl pqg2"></div>
 <div className="pqw">
-<div className="pqt"><h2><span style={{ fontSize: "clamp(28px, 3.5vw, 50px)", letterSpacing: "-0.035em" }}>Enostavno<br /></span><em>poslovanje</em><br /></h2>
+<div className="pqt"><h2><span style={{ fontSize: "clamp(28px, 3.4vw, 46px)", letterSpacing: "-0.035em" }}>Enostavno<br /></span><em>poslovanje</em><br /></h2>
 <p>Vsak trenutek veš, koliko te stane delovna sila, <b>avtomatsko</b>, s tem ko vaši zaposleni beležijo delovne ure. Zato lahko delo bolje prilagajaš različnim obdobjem poslovanja.</p>
 <p className="pqh">Namesto da se ukvarjaš z nepotrebno birokracijo, se lahko posvetiš bolj pomembnim odločitvam za uspešno poslovanje.</p>
 <a href="mailto:info@finance4p.com" className="dl pqcta">Koliko vas stanejo zaposleni?<span className="ar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a></div>
