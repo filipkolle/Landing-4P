@@ -316,6 +316,11 @@ async function testConnection() {
 // Auth System
 // --------------------------------------------------------------------------
 async function checkInitialSession() {
+  const demoSession = window.getDemoSession?.();
+  if (demoSession) {
+    handleAuthState(demoSession);
+    return;
+  }
   if (!supabaseClient) return;
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
@@ -345,6 +350,7 @@ async function trackDashboardOpen(user) {
 }
 
 async function syncEmployerProfile(user, companyNameOverride = null) {
+  if (window.isDemoUser?.(user)) return;
   if (!supabaseClient || !user) return;
   try {
     const companyName =
@@ -567,6 +573,13 @@ $("#loginForm")?.addEventListener("submit", async (e) => {
   const password = $("#loginPassword").value;
   const submitBtn = $("#loginSubmitBtn");
 
+  // Lokalni demo račun podjetja (brez poseganja v produkcijsko bazo Supabase)
+  if (window.isDemoCredentials?.(email, password)) {
+    const demoSession = window.activateDemoSession();
+    await handleAuthState(demoSession, demoSession.user.user_metadata.company_name);
+    return;
+  }
+
   submitBtn.disabled = true;
   submitBtn.textContent = "Prijavljam...";
 
@@ -671,6 +684,13 @@ $("#signupForm")?.addEventListener("submit", async (e) => {
 
 // Logout
 async function performLogout() {
+  if (window.isDemoUser?.()) {
+    window.clearDemoSession?.();
+    clearUserState();
+    handleAuthState(null);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
   if (!supabaseClient) return;
   await supabaseClient.auth.signOut();
   clearUserState();
@@ -749,6 +769,10 @@ $("#settingsDeleteAccountBtn")?.addEventListener("click", performDeleteDashboard
 // --------------------------------------------------------------------------
 async function loadAllData() {
   if (!state.currentUser) return;
+  if (window.isDemoUser?.()) {
+    window.loadDemoDataIntoState?.();
+    return;
+  }
   await fetchWorkplaces();
   await syncEmployerConnectCode();
   await fetchUserProfiles();
@@ -1432,6 +1456,7 @@ function debouncedLoadAllData() {
 
 // 2. Real-time Listener for workplace_requests, work_logs, schedule_shifts, open_shifts, employee_absences
 function setupRealtimeListeners() {
+  if (window.isDemoUser?.()) return;
   if (!supabaseClient || !state.currentUser) return;
 
   if (realtimeChannel) {
@@ -3772,15 +3797,15 @@ function sectorStats(sectorId) {
     );
     let isPaid = false;
     let empSectorUnpaid = 0;
-    if (sec.paid?.[monthKey] === true) {
+    if (secLogs.length > 0 && !sec.isFixed) {
+      empSectorUnpaid = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + (Number(l.earnings) || 0), 0);
+      isPaid = empSectorUnpaid === 0;
+    } else if (sec.paid?.[monthKey] === true) {
       isPaid = true;
       empSectorUnpaid = 0;
     } else if (sec.paid?.[monthKey] === false) {
       isPaid = false;
       empSectorUnpaid = earnings;
-    } else if (secLogs.length > 0 && !sec.isFixed) {
-      empSectorUnpaid = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + l.earnings, 0);
-      isPaid = empSectorUnpaid === 0;
     } else {
       isPaid = sec.paid?.[monthKey] ?? ((hours === 0 && travel === 0 && (!sec.isFixed || !isJoined)) ? true : false);
       empSectorUnpaid = isPaid ? 0 : earnings;
@@ -5031,18 +5056,21 @@ function renderEmployeeDetail(employeeId) {
           : secLogEarnings);
 
       let isSecPaid = false;
-      if (sec.paid?.[monthKey] !== undefined) {
+      let secUnpaidAmount = 0;
+      if (secLogs.length > 0 && !sec.isFixed) {
+        secUnpaidAmount = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + (Number(l.earnings) || 0), 0);
+        isSecPaid = secUnpaidAmount === 0;
+      } else if (sec.paid?.[monthKey] !== undefined) {
         isSecPaid = Boolean(sec.paid[monthKey]);
-      } else if (secLogs.length > 0 && !sec.isFixed) {
-        const secUnpaid = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + l.earnings, 0);
-        isSecPaid = secUnpaid === 0;
+        secUnpaidAmount = isSecPaid ? 0 : effectiveSecEarnings;
       } else {
-        isSecPaid = sec.paid?.[monthKey] ?? ((secLogs.length === 0 && (!sec.isFixed || !isJoined)) ? true : false);
+        isSecPaid = (secLogs.length === 0 && (!sec.isFixed || !isJoined)) ? true : false;
+        secUnpaidAmount = isSecPaid ? 0 : effectiveSecEarnings;
       }
 
       totalEarnings += effectiveSecEarnings;
-      if (!isSecPaid && effectiveSecEarnings > 0) {
-        unpaidAmount += effectiveSecEarnings;
+      if (!isSecPaid && secUnpaidAmount > 0) {
+        unpaidAmount += secUnpaidAmount;
       }
     });
   } else {
@@ -10425,6 +10453,8 @@ document.addEventListener("change", async (event) => {
     const targetLog = state.rawLogs.find((l) => l.id === logId);
     if (targetLog) {
       targetLog.isPaid = isPaid;
+      const sourceLog = (state.workLogs || []).find((l) => l.id === logId);
+      if (sourceLog) sourceLog.is_paid = isPaid;
       const monthKey = targetLog.date.slice(0, 7);
       const emp = state.employees.find((e) => e.id === targetLog.userId);
 
@@ -10444,8 +10474,11 @@ document.addEventListener("change", async (event) => {
     }
 
     renderAll();
+    if (state.selectedEmployeeId && typeof renderEmployeeDetail === "function") {
+      renderEmployeeDetail(state.selectedEmployeeId);
+    }
 
-    if (supabaseClient) {
+    if (supabaseClient && !window.isDemoUser?.()) {
       try {
         const { error } = await supabaseClient
           .from("work_logs")
