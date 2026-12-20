@@ -258,7 +258,7 @@
 .nh .nh-cfgb .nh-rg::-moz-range-thumb{width:20px;height:20px;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 .nh .nh-g3h p,.nh .nh-secl>p,.nh .nh-faqs,.nh .nh-g5 p[aria-live]{text-align:center!important;margin-left:auto!important;margin-right:auto!important}
 .nh .nh-q1{margin-top:76px!important}
-.nh .nh-sig{font-size:34px!important;transform-origin:center center!important}
+.nh .nh-sig{font-size:34px!important;transform-origin:center center!important;padding:4px 18px 6px 10px!important}
 .nh .nh-secg{display:flex!important;flex-direction:column!important;gap:24px!important}
 .nh .nh-secl{display:contents!important}
 .nh .nh-secl h2{order:0}
@@ -361,9 +361,10 @@
 .nh.nh-ready [data-rv="curtain"][data-edge="top"]{clip-path:inset(10% 0 10% 0 round 28px);transform:scale(1.06)}
 .nh.nh-ready [data-rv="curtain"].is-in{clip-path:inset(0% 0 0% 0 round 28px);transform:scale(1);transition-duration:1.05s}
 
-/* 12. Handwritten signature ink-wipe (observed via parent anchor) */
+/* 12. Handwritten signature ink-wipe (observed via parent anchor; padded so Caveat overhang never clips) */
+.nh .nh-sig{padding:4px 16px 6px 8px;overflow:visible}
 .nh.nh-ready [data-rv="signature"]{opacity:0;filter:blur(4px);transform:translate3d(-14px,6px,0) rotate(-4deg) scale(.96)}
-.nh.nh-ready [data-rv="signature"].is-in{opacity:1;filter:blur(0);transform:rotate(-3deg);transition-duration:.95s}
+.nh.nh-ready [data-rv="signature"].is-in{opacity:1;filter:none!important;transform:rotate(-3deg);transition-duration:.95s}
 
 /* 13. Interactive 3D phone mockup wrapper (never alters .nh-ph2 scale) */
 .nh.nh-ready [data-rv="phone-3d"]{opacity:0;transform:perspective(1100px) translate3d(0,44px,0) scale(.94) rotateX(7deg)}

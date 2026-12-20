@@ -6100,6 +6100,23 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
   padding-right: 4px;
 }
 
+.exports-preview-content.is-doc {
+  overflow: hidden;
+  padding-right: 0;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  display: flex;
+}
+
+.exports-preview-frame {
+  width: 100%;
+  height: min(68vh, 720px);
+  border: 0;
+  background: #e2e8f0;
+  display: block;
+}
+
 .exports-preview-summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

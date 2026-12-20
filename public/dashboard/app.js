@@ -12699,82 +12699,23 @@ window.openExportPreviewModal = function (employeeId) {
   const modal = $("#exportPreviewModal");
   if (!modal) return;
 
-  if ($("#exportPreviewTitle")) $("#exportPreviewTitle").textContent = `Predogled: ${row.name}`;
+  if ($("#exportPreviewTitle")) $("#exportPreviewTitle").textContent = `Predogled dokumenta: ${row.name}`;
   if ($("#exportPreviewSubtitle")) {
-    $("#exportPreviewSubtitle").textContent = `${report.companyName} · ${report.periodLabel} · ${row.workTypeLabel} · ${row.sectorsText}`;
+    $("#exportPreviewSubtitle").textContent = `Točno tak dokument bo prejelo računovodstvo · ${report.companyName} · ${report.periodLabel}`;
   }
-
-  const dailyRowsHtml = row.dailyRows.length === 0
-    ? `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">Ni vnosov delovnih ur ali odsotnosti v izbranem obdobju.</td></tr>`
-    : row.dailyRows.map((d) => {
-      const tags = [];
-      if (d.holidayName) tags.push(`<span class="exports-tag holiday">${escapeHtml(d.holidayName)}</span>`);
-      if (d.rowType === "work" && d.sundayHours > 0) tags.push(`<span class="exports-tag sunday">Nedelja</span>`);
-      if (d.rowType === "work" && d.nightHours > 0) tags.push(`<span class="exports-tag night">Nočno</span>`);
-      if (d.rowType === "work" && d.overtimeHours > 0) tags.push(`<span class="exports-tag overtime">Nadura</span>`);
-      if (d.absenceType) tags.push(`<span class="exports-tag absence">${escapeHtml(d.absenceType)}${d.payRatePercent ? ` (${d.payRatePercent}%)` : ""}</span>`);
-      return `
-          <tr>
-            <td style="white-space:nowrap;"><strong>${expFormatSloDate(d.date)}</strong><br><span style="font-size:10.5px;color:var(--muted);">${escapeHtml(d.weekday)}</span></td>
-            <td>${escapeHtml(d.sectorName)}</td>
-            <td style="white-space:nowrap;">${d.startTime && d.endTime ? `${escapeHtml(d.startTime)}–${escapeHtml(d.endTime)}` : (d.rowType === "work" ? "—" : "")}</td>
-            <td class="num">${d.totalHours > 0 ? expFmtNum(d.totalHours) : "—"}</td>
-            <td class="num">${d.regularHours > 0 ? expFmtNum(d.regularHours) : "—"}</td>
-            <td class="num">${d.overtimeHours > 0 ? expFmtNum(d.overtimeHours) : "—"}</td>
-            <td class="num">${d.nightHours === null ? "⚠" : (d.nightHours > 0 ? expFmtNum(d.nightHours) : "—")}</td>
-            <td class="num">${d.sundayHours > 0 ? expFmtNum(d.sundayHours) : "—"}</td>
-            <td class="num">${d.holidayHours > 0 ? expFmtNum(d.holidayHours) : "—"}</td>
-            <td class="num">${d.absenceHours > 0 ? expFmtNum(d.absenceHours) : "—"}</td>
-            <td class="num">${d.travelExpenses > 0 ? `${expFmtNum(d.travelExpenses)} €` : "—"}</td>
-            <td>${tags.join("")}${d.note ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(d.note)}</div>` : ""}</td>
-          </tr>
-        `;
-    }).join("");
 
   const content = $("#exportPreviewContent");
   if (content) {
-    content.innerHTML = `
-      <div class="exports-preview-summary-grid">
-        <div class="exports-preview-stat">
-          <div class="exports-preview-stat-label">Skupaj / Norma</div>
-          <div class="exports-preview-stat-val">${expFmtNum(row.totalHours)} / ${expFmtNum(row.normHours)} h</div>
-          <div class="exports-preview-stat-sub">Redne: ${expFmtNum(row.regularHours)} h · Obračunano z odsot.: ${expFmtNum(row.accountedHours)} h</div>
-        </div>
-        <div class="exports-preview-stat">
-          <div class="exports-preview-stat-label">Nadure &amp; Nočno</div>
-          <div class="exports-preview-stat-val">${expFmtNum(row.overtimeHours)} h / ${expFmtNum(row.nightHours)} h</div>
-          <div class="exports-preview-stat-sub">Nadure (ZDR-1 144) · Nočno 23–06 (ZDR-1 150)</div>
-        </div>
-        <div class="exports-preview-stat">
-          <div class="exports-preview-stat-label">Nedelje &amp; Prazniki</div>
-          <div class="exports-preview-stat-val">${expFmtNum(row.sundayHours)} h / ${expFmtNum(row.holidayHours)} h</div>
-          <div class="exports-preview-stat-sub">${formatSundayCount(row.sundayDays)} · ${formatHolidayCount(row.holidayDays)}${row.holidayNotWorkedDays > 0 ? ` · Nadom. praznik: ${row.holidayNotWorkedDays}d (${expFmtNum(row.holidayNotWorkedHours)}h)` : ""}</div>
-        </div>
-        <div class="exports-preview-stat">
-          <div class="exports-preview-stat-label">Odsotnosti &amp; Povračila</div>
-      ${row.missingTimesCount > 0 ? `<div class="exports-legal-note" style="border-left-color:#d97706;background:#fffbeb;color:#92400e;"><strong>Opozorilo:</strong> Pri ${row.missingTimesCount} vnosih manjka čas prihoda ali odhoda, zato nočnih ur (23:00–06:00) za te vnose ni bilo mogoče samodejno izračunati.</div>` : ""}
-      <div style="overflow-x:auto;border:1px solid var(--line);border-radius:10px;">
-        <table class="exports-preview-table">
-          <thead>
-            <tr>
-              <th>Datum</th>
-              <th>Sektor</th>
-              <th>Prihod–Odhod</th>
-              <th class="num">Skupaj</th>
-              <th class="num">Redne</th>
-              <th class="num">Nadure</th>
-              <th class="num">Nočne</th>
-              <th class="num">Ned.</th>
-              <th class="num">Praz.</th>
-              <th class="num">Odsot.</th>
-              <th class="num">Potni</th>
-              <th>Oznake / Opomba</th>
-            </tr>
-          </thead>
-          <tbody>${dailyRowsHtml}</tbody>
-        </table>
-      </div>
-    `;
+    content.classList.add("is-doc");
+    content.innerHTML = `<iframe id="exportPreviewFrame" class="exports-preview-frame" title="Predogled računovodskega dokumenta za ${escapeHtml(row.name)}"></iframe>`;
+    const frame = $("#exportPreviewFrame");
+    if (frame) {
+      frame.srcdoc = expBuildAccountingDocHtml(report, {
+        autoPrint: false,
+        showToolbar: false,
+        previewMode: true,
+      });
+    }
   }
 
   const csvBtn = $("#exportPreviewCsvBtn");
@@ -13243,20 +13184,9 @@ window.exportHoursExcel = function (employeeId = null) {
   showToast(`Excel delovni zvezek izvožen (${filename}).`, "success");
 };
 
-// 4. PDF / Tiskanje — uradni računovodski dokument (A4 ležeče, ločena stran na zaposlenega)
-window.exportHoursPdf = function (employeeId = null) {
-  const report = buildExportReport(employeeId);
-  if (report.rows.length === 0) {
-    showToast("Ni podatkov za izvoz v izbranem obdobju.", "error");
-    return;
-  }
-
-  const printWin = window.open("", "_blank", "width=1200,height=850");
-  if (!printWin) {
-    showToast("Brskalnik je blokiral pojavno okno za tiskanje/PDF. Dovolite pojavna okna in poskusite znova.", "error");
-    return;
-  }
-
+// 4. Skupni graditelj uradnega računovodskega dokumenta (A4 ležeče) — uporabljen tako v predogledu kot v PDF/tiskanju
+function expBuildAccountingDocHtml(report, options = {}) {
+  const { autoPrint = false, showToolbar = true, previewMode = false } = options;
   const genDate = `${expFormatSloDate(expFormatIsoLocal(report.generatedAt))} ob ${String(report.generatedAt.getHours()).padStart(2, "0")}:${String(report.generatedAt.getMinutes()).padStart(2, "0")}`;
 
   const overviewPageHtml = report.rows.length > 1 ? `
@@ -13445,7 +13375,7 @@ window.exportHoursPdf = function (employeeId = null) {
     </section>
   `).join("");
 
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="sl">
 <head>
   <meta charset="UTF-8" />
@@ -13453,10 +13383,10 @@ window.exportHoursPdf = function (employeeId = null) {
   <style>
     @page { size: A4 landscape; margin: 11mm; }
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; color: #0f172a; margin: 0; font-size: 10.5px; line-height: 1.35; background: #fff; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; color: #0f172a; margin: 0; font-size: 10.5px; line-height: 1.35; background: ${previewMode ? "#e2e8f0" : "#fff"}; ${previewMode ? "padding: 18px 16px;" : ""} }
     .toolbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 18px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; position: sticky; top: 0; }
     .toolbar button { padding: 8px 16px; border-radius: 8px; border: 1px solid #56829d; background: #56829d; color: #fff; font-weight: 700; cursor: pointer; font-size: 12px; }
-    .page { padding: 18px 20px; max-width: 1120px; margin: 0 auto; }
+    .page { padding: 20px 24px; max-width: 1120px; margin: ${previewMode ? "0 auto 18px" : "0 auto"}; background: #fff; ${previewMode ? "border-radius: 6px; box-shadow: 0 8px 28px rgba(15,23,42,.12), 0 1px 3px rgba(15,23,42,.08); border: 1px solid #cbd5e1;" : ""} }
     .page-break { page-break-before: always; break-before: page; }
     .doc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #56829d; padding-bottom: 10px; margin-bottom: 12px; }
     .brand-kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #56829d; margin-bottom: 2px; }
@@ -13480,21 +13410,43 @@ window.exportHoursPdf = function (employeeId = null) {
     .legal-footer { font-size: 9px; color: #475569; background: #f8fafc; border-left: 3px solid #56829d; padding: 6px 10px; margin-top: 8px; }
     .signature-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 22px; font-size: 9.5px; color: #334155; }
     @media print {
+      body { background: #fff; padding: 0; }
       .toolbar { display: none !important; }
-      .page { padding: 0; max-width: none; }
+      .page { padding: 0; max-width: none; border: none; box-shadow: none; border-radius: 0; margin: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="toolbar">
+  ${showToolbar ? `<div class="toolbar">
     <span><strong>${escapeHtml(report.companyName)}</strong> — ${escapeHtml(report.periodLabel)} (${report.rows.length} ${report.rows.length === 1 ? "zaposleni" : "zaposlenih"})</span>
     <button onclick="window.print()">Natisni / Shrani kot PDF</button>
-  </div>
+  </div>` : ""}
   ${overviewPageHtml}
   ${employeePagesHtml}
-  <script>window.addEventListener('load', () => { setTimeout(() => { window.print(); }, 250); });</script>
+  ${autoPrint ? `<script>window.addEventListener('load', () => { setTimeout(() => { window.print(); }, 250); });</script>` : ""}
 </body>
 </html>`;
+}
+
+// 4. PDF / Tiskanje — uradni računovodski dokument (A4 ležeče, ločena stran na zaposlenega)
+window.exportHoursPdf = function (employeeId = null) {
+  const report = buildExportReport(employeeId);
+  if (report.rows.length === 0) {
+    showToast("Ni podatkov za izvoz v izbranem obdobju.", "error");
+    return;
+  }
+
+  const printWin = window.open("", "_blank", "width=1200,height=850");
+  if (!printWin) {
+    showToast("Brskalnik je blokiral pojavno okno za tiskanje/PDF. Dovolite pojavna okna in poskusite znova.", "error");
+    return;
+  }
+
+  const html = expBuildAccountingDocHtml(report, {
+    autoPrint: true,
+    showToolbar: true,
+    previewMode: false,
+  });
 
   printWin.document.open();
   printWin.document.write(html);
