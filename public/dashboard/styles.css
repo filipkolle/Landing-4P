@@ -5646,6 +5646,103 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
   color: #f87171;
 }
 
+.exports-year-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+}
+
+.exports-year-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.exports-year-nav-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary-dark);
+  background: var(--primary-light);
+}
+
+.exports-year-select {
+  min-height: 34px !important;
+  height: 34px;
+  padding: 0 28px 0 12px !important;
+  border: 1px solid transparent !important;
+  background-color: transparent !important;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.exports-months-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.exports-month-btn {
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 140ms ease;
+}
+
+.exports-month-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary-dark);
+  background: #f8fafc;
+}
+
+.exports-month-btn.active {
+  background: var(--primary-gradient);
+  border-color: var(--primary-hover);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(86, 130, 157, 0.25);
+}
+
+.exports-filters-grid.is-two-cols {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1024px) {
+  .exports-months-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .exports-months-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .exports-filters-grid.is-two-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
 .pay-tooltip-desc {
   display: block;
   color: #e2e8f0;

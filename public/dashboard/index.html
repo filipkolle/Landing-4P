@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=91" />
+  <link rel="stylesheet" href="styles.css?v=92" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0/dist/umd/supabase.min.js"
     integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB"
     crossorigin="anonymous"></script>
@@ -879,33 +879,20 @@
 
       <!-- Sekcija: IZVOZ DELOVNIH UR (RAČUNOVODSTVO — ZDR-1 / ZEPDSV) -->
       <section class="view" id="exportsView">
-        <!-- 1. Filtri obdobja, obsega in akcijski gumbi za skupni izvoz -->
+        <!-- 1. Izbira leta, meseca, filtrov in akcijski gumbi za skupni izvoz -->
         <div class="panel exports-control-panel">
           <div class="exports-presets-row">
-            <div class="exports-preset-pills" role="group" aria-label="Hitro obdobje">
-              <button type="button" class="exports-preset-btn active" data-export-preset="current_month"
-                onclick="setExportPreset('current_month')">Tekoči mesec</button>
-              <button type="button" class="exports-preset-btn" data-export-preset="prev_month"
-                onclick="setExportPreset('prev_month')">Prejšnji mesec</button>
-              <button type="button" class="exports-preset-btn" data-export-preset="quarter"
-                onclick="setExportPreset('quarter')">Tekoče četrtletje</button>
-              <button type="button" class="exports-preset-btn" data-export-preset="year"
-                onclick="setExportPreset('year')">Tekoče leto</button>
-              <button type="button" class="exports-preset-btn" data-export-preset="custom"
-                onclick="setExportPreset('custom')">Poljubno obdobje</button>
+            <div class="exports-year-switcher" role="group" aria-label="Izbira leta">
+              <button type="button" class="exports-year-nav-btn" onclick="changeExportYear(-1)" aria-label="Prejšnje leto">‹</button>
+              <select id="exportYearSelect" class="exports-year-select" aria-label="Leto"></select>
+              <button type="button" class="exports-year-nav-btn" onclick="changeExportYear(1)" aria-label="Naslednje leto">›</button>
             </div>
             <span class="exports-period-badge" id="exportPeriodBadge">-</span>
           </div>
 
-          <div class="exports-filters-grid">
-            <div class="exports-field">
-              <label for="exportStartDate">Od datuma</label>
-              <input type="date" id="exportStartDate" />
-            </div>
-            <div class="exports-field">
-              <label for="exportEndDate">Do datuma</label>
-              <input type="date" id="exportEndDate" />
-            </div>
+          <div class="exports-months-grid" id="exportMonthsGrid" role="group" aria-label="Izbira meseca"></div>
+
+          <div class="exports-filters-grid is-two-cols">
             <div class="exports-field">
               <label for="exportSectorFilter">Sektor</label>
               <select id="exportSectorFilter">
@@ -2653,7 +2640,7 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=113"></script>
+  <script src="app.js?v=114"></script>
 </body>
 
 </html>

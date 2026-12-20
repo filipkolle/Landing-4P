@@ -85,7 +85,8 @@ const state = {
 
 const SLO_WEEKDAYS_FULL = ["Nedelja", "Ponedeljek", "Torek", "Sreda", "Četrtek", "Petek", "Sobota"];
 const exportState = {
-  preset: "current_month",
+  year: new Date().getFullYear(),
+  month: new Date().getMonth(),
   startDate: "",
   endDate: "",
   sectorId: "all",
@@ -136,7 +137,7 @@ function clearUserState() {
   if ($("#sidebarCompanyCode")) $("#sidebarCompanyCode").textContent = "-----";
 
   if (realtimeChannel && supabaseClient) {
-    try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
+    try { supabaseClient.removeChannel(realtimeChannel); } catch (e) { }
     realtimeChannel = null;
   }
   if (pollingInterval) {
@@ -230,7 +231,7 @@ window.showConfirmDialog = function ({
       if (settled) return;
       settled = true;
       cleanup();
-      try { modal.close(); } catch (err) {}
+      try { modal.close(); } catch (err) { }
       resolve(false);
     };
 
@@ -239,7 +240,7 @@ window.showConfirmDialog = function ({
       if (settled) return;
       settled = true;
       cleanup();
-      try { modal.close(); } catch (err) {}
+      try { modal.close(); } catch (err) { }
       resolve(true);
     };
 
@@ -340,7 +341,7 @@ async function trackDashboardOpen(user) {
   dashboardOpenTracked = true;
   try {
     await supabaseClient.from("analytics_events").insert({ user_id: user.id, source: "dashboard", event: "dashboard_open", platform: "web" });
-  } catch (e) {}
+  } catch (e) { }
 }
 
 async function syncEmployerProfile(user, companyNameOverride = null) {
@@ -395,7 +396,7 @@ async function handleAuthState(session, companyNameOverride = null) {
         if (ep && ep.company_name) {
           companyName = ep.company_name;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (!companyName) {
@@ -421,7 +422,7 @@ async function handleAuthState(session, companyNameOverride = null) {
     );
     state.customStatuses = JSON.parse(
       localStorage.getItem(getUserStorageKey("custom_statuses")) ||
-        '["Zaposlen", "Študent", "Pogodbenik", "Poskusno delo"]'
+      '["Zaposlen", "Študent", "Pogodbenik", "Poskusno delo"]'
     );
     state.employeeCustomStatuses = JSON.parse(
       localStorage.getItem(getUserStorageKey("employee_statuses")) || "{}"
@@ -992,7 +993,7 @@ function getStoredManualEmployees() {
 function saveStoredManualEmployees(list) {
   try {
     localStorage.setItem(getUserStorageKey("manual_employees"), JSON.stringify(list));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function getStoredManualWorkLogs() {
@@ -1006,7 +1007,7 @@ function getStoredManualWorkLogs() {
 function saveStoredManualWorkLogs(list) {
   try {
     localStorage.setItem(getUserStorageKey("manual_work_logs"), JSON.stringify(list));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 async function fetchManualEmployees() {
@@ -1434,7 +1435,7 @@ function setupRealtimeListeners() {
   if (!supabaseClient || !state.currentUser) return;
 
   if (realtimeChannel) {
-    try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
+    try { supabaseClient.removeChannel(realtimeChannel); } catch (e) { }
     realtimeChannel = null;
   }
 
@@ -1682,7 +1683,7 @@ function loadSectorPayoutStatus() {
 function saveSectorPayoutStatus(statusObj) {
   try {
     localStorage.setItem(getUserStorageKey("sector_payout_status"), JSON.stringify(statusObj));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function getResignationAckKey(emp) {
@@ -1702,7 +1703,7 @@ function isResignationNoticeAcknowledged(emp) {
     if (localStorage.getItem(getResignationAckKey(emp)) === "true") return true;
     if (!emp.hasPartialResignation && localStorage.getItem(`ack_resignation_${employerId}_${emp.id}`) === "true") return true;
     if (!emp.hasPartialResignation && localStorage.getItem(`dismissed_resignation_notice_${emp.id}`) === "true") return true;
-  } catch (e) {}
+  } catch (e) { }
   return false;
 }
 
@@ -2026,7 +2027,7 @@ async function syncEmployerConnectCode() {
     try {
       const { data, error } = await supabaseClient.rpc("get_my_employer_code");
       if (!error && data) code = data;
-    } catch (eRPC) {}
+    } catch (eRPC) { }
 
     // 2. Če ne gre, poizvedi direktno v employer_profiles
     if (!code) {
@@ -2114,7 +2115,7 @@ window.onConnectEmployeeCodeInput = async function (val) {
       if (!error && Array.isArray(data) && data.length > 0 && data[0].user_name) {
         const item = data[0];
         const userName = item.user_name;
-        
+
         // Preveri: ali je ta zaposleni že AKTIVNO povezan z našim podjetjem ali že čaka na odobritev?
         const isAlreadyApproved = Boolean(
           item.is_already_connected ||
@@ -2341,7 +2342,7 @@ window.handleSaveEmployeeSectors = async function (event) {
       const targetIsActive = !wasDisconnected;
 
       const conn = (state.approvedRequests || []).find((r) => r.user_id === employeeId) ||
-                   (state.connectionsByUserId ? state.connectionsByUserId.get(employeeId) : null);
+        (state.connectionsByUserId ? state.connectionsByUserId.get(employeeId) : null);
       let connId = conn ? (conn.connection_id || conn.id) : null;
 
       if (wasDisconnected) {
@@ -2384,7 +2385,7 @@ window.handleSaveEmployeeSectors = async function (event) {
           try {
             localStorage.removeItem(`hide_emp_detail_banner_${employerId}_${employeeId}`);
             localStorage.removeItem(`ack_resignation_${employerId}_${employeeId}`);
-          } catch (e) {}
+          } catch (e) { }
         }
       }
 
@@ -2941,7 +2942,7 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
     const travel = Number(log.travel_expenses || 0);
     const isFixed = Boolean(secEntry.isFixed || matchedSectorInfo.isFixed);
     const fixedRate = isFixed ? 0 : (Number(secEntry.rate) || Number(matchedSectorInfo.hourlyRate) || 0);
-    
+
     // Base work earnings + travel expenses
     let totalLogEarnings = Number(log.earnings || 0);
     if (isFixed) {
@@ -3391,8 +3392,8 @@ function employeeMonth(employee, specificSectorId = null, specificMonthKey = nul
     const baseEarnings = sec.isFixed
       ? (isJoined ? ((Number(sec.netSalary) || 0) + travelExpenses) : (hours > 0 ? (hours * (sec.rate || 0) + travelExpenses) : travelExpenses))
       : (sec.isProject && Number(sec.netSalary) > 0 && !sec.hours?.[monthKey]
-          ? (isJoined ? (Number(sec.netSalary) + travelExpenses) : travelExpenses)
-          : (hours * (sec.rate || 0) + travelExpenses));
+        ? (isJoined ? (Number(sec.netSalary) + travelExpenses) : travelExpenses)
+        : (hours * (sec.rate || 0) + travelExpenses));
     const earnings = sec.earnings?.[monthKey] !== undefined ? sec.earnings[monthKey] : baseEarnings;
     const paid = sec.paid?.[monthKey] ?? ((hours === 0 && travelExpenses === 0 && (!sec.isFixed || !isJoined)) ? true : false);
     return {
@@ -3423,8 +3424,8 @@ function employeeMonth(employee, specificSectorId = null, specificMonthKey = nul
       const baseSecEarnings = sec.isFixed
         ? (isJoined ? ((Number(sec.netSalary) || 0) + sTravel) : (sHours > 0 ? (sHours * (sec.rate || 0) + sTravel) : sTravel))
         : (sec.isProject && Number(sec.netSalary) > 0 && sHours === 0
-            ? (isJoined ? (Number(sec.netSalary) + sTravel) : sTravel)
-            : (sHours * (sec.rate || 0) + sTravel));
+          ? (isJoined ? (Number(sec.netSalary) + sTravel) : sTravel)
+          : (sHours * (sec.rate || 0) + sTravel));
       const sEarnings = sec.earnings?.[monthKey] ?? baseSecEarnings;
       const sPaid = sec.paid?.[monthKey] ?? (((sHours === 0 && sTravel === 0 && (!sec.isFixed || !isJoined)) ? true : false));
       if (!sPaid && sEarnings > 0) allPaid = false;
@@ -3761,8 +3762,8 @@ function sectorStats(sectorId) {
     const baseEarnings = sec.isFixed
       ? (isJoined ? ((Number(sec.netSalary) || 0) + travel) : (hours > 0 ? (hours * (sec.rate || 0) + travel) : travel))
       : (sec.isProject && Number(sec.netSalary) > 0 && hours === 0
-          ? (isJoined ? (Number(sec.netSalary) + travel) : travel)
-          : (hours * (sec.rate || 0) + travel));
+        ? (isJoined ? (Number(sec.netSalary) + travel) : travel)
+        : (hours * (sec.rate || 0) + travel));
     const earnings = sec.earnings?.[monthKey] ?? baseEarnings;
 
     // Calculate whether this employee's work in this sector is paid
@@ -3833,8 +3834,8 @@ function annualSectorStats(sectorId, year) {
       const baseEarnings = sec.isFixed
         ? (isJoined ? ((Number(sec.netSalary) || 0) + travel) : (hours > 0 ? (hours * (sec.rate || 0) + travel) : travel))
         : (sec.isProject && Number(sec.netSalary) > 0 && hours === 0
-            ? (isJoined ? (Number(sec.netSalary) + travel) : travel)
-            : (hours * (sec.rate || 0) + travel));
+          ? (isJoined ? (Number(sec.netSalary) + travel) : travel)
+          : (hours * (sec.rate || 0) + travel));
       const earnings = sec.earnings?.[mKey] ?? baseEarnings;
 
       const secLogs = state.rawLogs.filter(
@@ -4293,7 +4294,7 @@ window.dismissResignationNotice = function (empId) {
     }
     localStorage.setItem(`dismissed_resignation_notice_${empId}`, "true");
     localStorage.setItem(`ack_resignation_${employerId}_${empId}`, "true");
-  } catch (e) {}
+  } catch (e) { }
   renderPendingRequestsNotification();
   renderResignationNotifications();
 };
@@ -4301,7 +4302,7 @@ window.dismissResignationNotice = function (empId) {
 window.dismissRejectedInviteNotice = function (ackKey) {
   try {
     localStorage.setItem(ackKey, "true");
-  } catch (e) {}
+  } catch (e) { }
   renderResignationNotifications();
   if (state.selectedEmployeeId) {
     renderEmployeeDetail(state.selectedEmployeeId);
@@ -4682,7 +4683,7 @@ function renderPendingInvitations() {
   pendingSection.hidden = false;
 }
 
-window.handleCancelInvitation = async function(userId) {
+window.handleCancelInvitation = async function (userId) {
   if (!confirm("Ali res želite preklicati to povabilo zaposlenemu?")) return;
   try {
     if (supabaseClient) {
@@ -4714,7 +4715,7 @@ window.openEmployeeDetail = function (employeeId, initialSectorFilter = null, sc
   state.empDailyLogsSectorFilter = initialSectorFilter || "all";
   try {
     sessionStorage.setItem("4p_selected_employee_id", employeeId);
-  } catch (e) {}
+  } catch (e) { }
   switchView("employees");
   const listContainer = $("#employeesListContainer");
   const detailContainer = $("#employeeDetailContainer");
@@ -4740,7 +4741,7 @@ window.closeEmployeeDetail = function () {
   state.selectedEmployeeId = null;
   try {
     sessionStorage.removeItem("4p_selected_employee_id");
-  } catch (e) {}
+  } catch (e) { }
   const listContainer = $("#employeesListContainer");
   const detailContainer = $("#employeeDetailContainer");
   if (listContainer) listContainer.hidden = false;
@@ -4849,22 +4850,22 @@ function renderEmployeeDetail(employeeId) {
           ? `<span class="chip" style="background: #fef2f2; color: ${redColor}; border: 1px solid #fca5a5; font-weight: 700; font-size: 12px; padding: 4px 10px;">● Prekinjena povezava</span>`
           : statusDropdownHTML)));
 
-window.hideEmployeeDetailBanner = function (employeeId) {
-  const employerId = state.currentUser?.id || "anon";
-  try {
-    localStorage.setItem(`hide_emp_detail_banner_${employerId}_${employeeId}`, "true");
-    localStorage.setItem(`ack_resignation_${employerId}_${employeeId}`, "true");
-  } catch (e) {}
-  renderEmployeeDetail(employeeId);
-  if (typeof renderResignationNotifications === "function") {
-    renderResignationNotifications();
-  }
-};
+  window.hideEmployeeDetailBanner = function (employeeId) {
+    const employerId = state.currentUser?.id || "anon";
+    try {
+      localStorage.setItem(`hide_emp_detail_banner_${employerId}_${employeeId}`, "true");
+      localStorage.setItem(`ack_resignation_${employerId}_${employeeId}`, "true");
+    } catch (e) { }
+    renderEmployeeDetail(employeeId);
+    if (typeof renderResignationNotifications === "function") {
+      renderResignationNotifications();
+    }
+  };
   const employerIdForBanner = state.currentUser?.id || "anon";
   let isBannerHidden = false;
   try {
     isBannerHidden = localStorage.getItem(`hide_emp_detail_banner_${employerIdForBanner}_${employee.id}`) === "true";
-  } catch (e) {}
+  } catch (e) { }
 
   let disconnectedBannerHTML = "";
   if (isResigned && !isBannerHidden) {
@@ -5025,8 +5026,8 @@ window.hideEmployeeDetailBanner = function (employeeId) {
       const effectiveSecEarnings = sec.isFixed
         ? (isJoined ? ((Number(sec.netSalary) || 0) + secTravel) : (secLogs.length > 0 ? (secLogEarnings + secTravel) : secTravel))
         : (sec.isProject && Number(sec.netSalary) > 0 && secLogs.length === 0
-            ? (isJoined ? (Number(sec.netSalary) + secTravel) : secTravel)
-            : secLogEarnings);
+          ? (isJoined ? (Number(sec.netSalary) + secTravel) : secTravel)
+          : secLogEarnings);
 
       let isSecPaid = false;
       if (sec.paid?.[monthKey] !== undefined) {
@@ -5152,12 +5153,12 @@ window.hideEmployeeDetailBanner = function (employeeId) {
       empAbsencesContainer.innerHTML = `
         <div style="display: flex; flex-direction: column; gap: 8px;">
           ${allEmpAbsences.map((ab) => {
-            const typeLabel = getAbsenceTypeLabel(ab.type);
-            const icon = ab.type === "vacation" ? "🌴" : (ab.type === "sick_leave" ? "🩺" : "📋");
-            const workDays = countWorkingDaysBetween(ab.startDate, ab.endDate);
-            const totalAbHours = workDays * ab.hoursPerDay;
-            const isInThisMonth = ab.startDate <= `${monthKey}-31` && ab.endDate >= `${monthKey}-01`;
-            return `
+        const typeLabel = getAbsenceTypeLabel(ab.type);
+        const icon = ab.type === "vacation" ? "🌴" : (ab.type === "sick_leave" ? "🩺" : "📋");
+        const workDays = countWorkingDaysBetween(ab.startDate, ab.endDate);
+        const totalAbHours = workDays * ab.hoursPerDay;
+        const isInThisMonth = ab.startDate <= `${monthKey}-31` && ab.endDate >= `${monthKey}-01`;
+        return `
               <div class="absence-existing-card" style="border-left: 3px solid #ef4444; ${isInThisMonth ? 'border-color: #fca5a5; background: #fef2f2;' : ''}">
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <span style="font-size: 20px;">${icon}</span>
@@ -5179,7 +5180,7 @@ window.hideEmployeeDetailBanner = function (employeeId) {
                 </div>
               </div>
             `;
-          }).join("")}
+      }).join("")}
         </div>
       `;
     }
@@ -5208,8 +5209,8 @@ window.hideEmployeeDetailBanner = function (employeeId) {
           const effectiveSecEarnings = sec.isFixed
             ? (isJoined ? ((Number(sec.netSalary) || 0) + secTravel) : (secLogs.length > 0 ? (secLogEarnings + secTravel) : secTravel))
             : (sec.isProject && Number(sec.netSalary) > 0 && secLogs.length === 0
-                ? (isJoined ? (Number(sec.netSalary) + secTravel) : secTravel)
-                : secLogEarnings);
+              ? (isJoined ? (Number(sec.netSalary) + secTravel) : secTravel)
+              : secLogEarnings);
 
           let isPaid = false;
           if (sec.paid?.[monthKey] !== undefined) {
@@ -5286,16 +5287,15 @@ window.hideEmployeeDetailBanner = function (employeeId) {
               </div>
 
               <div class="emp-sector-footer">
-                ${
-                  isZero
-                    ? `<span style="color: var(--muted); font-weight: 600;">Ni zabeleženih ur</span>`
-                    : `<span style="color: ${isFull ? '#10b981' : 'var(--ink)'}; font-weight: 700;">${paidPct}% izplačano <span style="color: var(--muted); font-weight: 600; font-size: 11px;">(${currency.format(secPaid)} / ${currency.format(effectiveSecEarnings)})</span></span>`
-                }
+                ${isZero
+              ? `<span style="color: var(--muted); font-weight: 600;">Ni zabeleženih ur</span>`
+              : `<span style="color: ${isFull ? '#10b981' : 'var(--ink)'}; font-weight: 700;">${paidPct}% izplačano <span style="color: var(--muted); font-weight: 600; font-size: 11px;">(${currency.format(secPaid)} / ${currency.format(effectiveSecEarnings)})</span></span>`
+            }
                 <div style="display: flex; gap: 8px; align-items: center;">
                   <span class="chip ${isPaid ? "" : "warning"}" style="cursor: pointer;" onclick="toggleSectorPayout('${employee.id}', '${sec.sectorId}')" title="Kliknite za spremembo statusa izplačila">${isPaid ? "Izplačano" : "Za izplačilo"}</span>
                   ${sec.isDisconnected
-                    ? `<span class="chip neutral" style="font-size: 11px;">${sec.isResigned ? "Odpoved" : "Odstranjen iz sektorja"}</span>`
-                    : `<button type="button" onclick="handleDismissEmployee('${employee.id}', '${sec.sectorId}')" class="ghost-button" style="color: #ef4444; font-size: 11px; padding: 4px 8px; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer;" title="Prekini povezavo in odstrani zaposlenega iz tega sektorja">Odstrani iz sektorja</button>`}
+              ? `<span class="chip neutral" style="font-size: 11px;">${sec.isResigned ? "Odpoved" : "Odstranjen iz sektorja"}</span>`
+              : `<button type="button" onclick="handleDismissEmployee('${employee.id}', '${sec.sectorId}')" class="ghost-button" style="color: #ef4444; font-size: 11px; padding: 4px 8px; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer;" title="Prekini povezavo in odstrani zaposlenega iz tega sektorja">Odstrani iz sektorja</button>`}
                 </div>
               </div>
             </article>
@@ -5417,7 +5417,7 @@ window.openSettingsCategory = function (categoryKey) {
   state.selectedSettingsCategory = categoryKey;
   try {
     sessionStorage.setItem("4p_selected_settings_category", categoryKey);
-  } catch (e) {}
+  } catch (e) { }
 
   const hubContainer = $("#settingsCategoriesHub");
   const detailContainer = $("#settingsCategoryDetail");
@@ -5497,7 +5497,7 @@ window.closeSettingsCategory = function () {
   state.selectedSettingsCategory = null;
   try {
     sessionStorage.removeItem("4p_selected_settings_category");
-  } catch (e) {}
+  } catch (e) { }
 
   const hubContainer = $("#settingsCategoriesHub");
   const detailContainer = $("#settingsCategoryDetail");
@@ -5549,9 +5549,9 @@ function renderSettings() {
     $("#jobCodeList").innerHTML = `
       <div class="settings-sectors-list">
         ${state.sectors
-          .map((sector) => {
-            const color = sector.color || "#56829d";
-            return `
+        .map((sector) => {
+          const color = sector.color || "#56829d";
+          return `
               <article class="job-code-row">
                 <div class="job-code-info">
                   <div class="sector-title-wrap">
@@ -5573,8 +5573,8 @@ function renderSettings() {
                 </div>
               </article>
             `;
-          })
-          .join("")}
+        })
+        .join("")}
       </div>
     `;
   }
@@ -5635,11 +5635,10 @@ function renderCustomStatuses() {
         <div class="custom-status-chip-item">
           <span class="custom-status-dot"></span>
           <span>${st}</span>
-          ${
-            !isDefault
-              ? `<button type="button" class="delete-status-btn" onclick="handleDeleteCustomStatus('${st.replace(/'/g, "\\'")}')" title="Odstrani status">✕</button>`
-              : ""
-          }
+          ${!isDefault
+          ? `<button type="button" class="delete-status-btn" onclick="handleDeleteCustomStatus('${st.replace(/'/g, "\\'")}')" title="Odstrani status">✕</button>`
+          : ""
+        }
         </div>
       `;
     })
@@ -6231,8 +6230,8 @@ function renderSectorEmployeeRow(employee, sectorId, monthKey) {
   const baseEarnings = sec.isFixed
     ? (isJoined ? ((Number(sec.netSalary) || 0) + travel) : (hours > 0 ? (hours * (sec.rate || 0) + travel) : travel))
     : (sec.isProject && Number(sec.netSalary) > 0 && hours === 0
-        ? (isJoined ? (Number(sec.netSalary) + travel) : travel)
-        : (hours * (sec.rate || 0) + travel));
+      ? (isJoined ? (Number(sec.netSalary) + travel) : travel)
+      : (hours * (sec.rate || 0) + travel));
   const earnings = sec.earnings?.[monthKey] !== undefined ? sec.earnings[monthKey] : baseEarnings;
 
   let isPaid = false;
@@ -6309,7 +6308,7 @@ window.openSectorDetail = function (sectorId) {
   state.selectedSectorId = sectorId;
   try {
     sessionStorage.setItem("4p_selected_sector_id", sectorId);
-  } catch (e) {}
+  } catch (e) { }
 
   const filterEl = $("#sectorDetailEmployeeFilter");
   if (filterEl) filterEl.value = "all";
@@ -6333,7 +6332,7 @@ window.closeSectorDetail = function () {
   state.selectedSectorId = null;
   try {
     sessionStorage.removeItem("4p_selected_sector_id");
-  } catch (e) {}
+  } catch (e) { }
 
   $("#pageTitle").textContent = "Sektorji";
 
@@ -6428,8 +6427,8 @@ function renderSectorDetail(sectorId) {
       const baseEarnings = sec.isFixed
         ? (isJoined ? ((Number(sec.netSalary) || 0) + dispTravel) : (dispHours > 0 ? (dispHours * (sec.rate || 0) + dispTravel) : dispTravel))
         : (sec.isProject && Number(sec.netSalary) > 0 && dispHours === 0
-            ? (isJoined ? (Number(sec.netSalary) + dispTravel) : dispTravel)
-            : (dispHours * (sec.rate || 0) + dispTravel));
+          ? (isJoined ? (Number(sec.netSalary) + dispTravel) : dispTravel)
+          : (dispHours * (sec.rate || 0) + dispTravel));
       dispEarnings = sec.earnings?.[monthKey] !== undefined ? sec.earnings[monthKey] : baseEarnings;
 
       let isPaid = false;
@@ -7291,8 +7290,8 @@ window.updateShiftRecurrenceCalculation = function () {
   const totalHours = count * hours;
 
   const empSelect = $("#modalShiftEmployee");
-  const empName = empSelect && empSelect.selectedIndex >= 0 && empSelect.value 
-    ? empSelect.options[empSelect.selectedIndex].text 
+  const empName = empSelect && empSelect.selectedIndex >= 0 && empSelect.value
+    ? empSelect.options[empSelect.selectedIndex].text
     : "zaposlenega";
 
   const summaryEl = $("#shiftRepeatSummaryText");
@@ -7337,7 +7336,7 @@ window.handleRemoveOpenShiftSignup = async function (openShiftId, signupId, empl
     isDanger: true,
   });
   if (!confirmed) return;
-  
+
   // Optimistic local state update
   state.openShifts = (state.openShifts || []).map((os) => {
     if (os.id === openShiftId) {
@@ -7350,7 +7349,7 @@ window.handleRemoveOpenShiftSignup = async function (openShiftId, signupId, empl
   });
   state.scheduleShifts = (state.scheduleShifts || []).filter(
     (s) => !(s.openShiftId === openShiftId && s.userId === employeeUserId) &&
-           !(s.note === "Odprta izmena" && s.userId === employeeUserId)
+      !(s.note === "Odprta izmena" && s.userId === employeeUserId)
   );
   localStorage.setItem(getUserStorageKey("open_shifts"), JSON.stringify(state.openShifts));
   localStorage.setItem(getUserStorageKey("schedule_shifts"), JSON.stringify(state.scheduleShifts));
@@ -7512,7 +7511,7 @@ window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSec
   const existingShift = shiftId ? (state.scheduleShifts || []).find((s) => s.id === shiftId) : null;
   const existingOpenShift = shiftId
     ? (typeof getEnrichedOpenShifts === "function" ? getEnrichedOpenShifts().find((s) => s.id === shiftId) : null) ||
-      (state.openShifts || []).find((s) => s.id === shiftId)
+    (state.openShifts || []).find((s) => s.id === shiftId)
     : null;
   const isEditingOpen = Boolean(isOpenShift || (existingOpenShift && !existingShift));
 
@@ -7988,10 +7987,10 @@ window.openDayDetailsModal = function (dateStr) {
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px;">
           ${dayOpenShifts.map((os) => {
-            const color = os.color || "#f59e0b";
-            const signupsCount = os.signups ? os.signups.length : 0;
-            const isFull = signupsCount >= os.requiredSpots;
-            return `
+      const color = os.color || "#f59e0b";
+      const signupsCount = os.signups ? os.signups.length : 0;
+      const isFull = signupsCount >= os.requiredSpots;
+      return `
               <div style="background: ${isFull ? '#ecfdf5' : '#ffffff'}; border: 1px ${isFull ? 'solid #10b981' : 'dashed ' + color}; border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: all 0.15s ease;" onclick="closeDayDetailsModal(); openOpenShiftDetailsModal('${os.id}');" title="Kliknite za podrobnosti odprte izmene">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                   <div style="display: flex; align-items: center; gap: 6px;">
@@ -8020,7 +8019,7 @@ window.openDayDetailsModal = function (dateStr) {
                 ` : ""}
               </div>
             `;
-          }).join("")}
+    }).join("")}
         </div>
       </div>
     `;
@@ -8080,8 +8079,8 @@ window.openDayDetailsModal = function (dateStr) {
     html += `
       <div style="display: flex; flex-direction: column; gap: 8px;">
         ${regularDayShifts.map((s) => {
-          const color = s.color || "#56829d";
-          return `
+      const color = s.color || "#56829d";
+      return `
             <div style="display: flex; flex-direction: column; gap: 8px; background: #ffffff; border: 1px solid ${color}; border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: all 0.15s ease;" onclick="closeDayDetailsModal(); openShiftModal('${s.id}');" title="Kliknite za urejanje izmene">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
                 <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
@@ -8110,7 +8109,7 @@ window.openDayDetailsModal = function (dateStr) {
               ` : ""}
             </div>
           `;
-        }).join("")}
+    }).join("")}
       </div>
     `;
   }
@@ -8626,10 +8625,10 @@ window.handleDeleteShiftModal = async function () {
       }
 
       state.tasks = (state.tasks || []).filter((t) => t.shift_id !== id);
-      try { localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks)); } catch (e) {}
+      try { localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks)); } catch (e) { }
       renderTasks();
       if (supabaseClient && state.currentUser) {
-        supabaseClient.from("employer_tasks").delete().eq("shift_id", id).then(() => {});
+        supabaseClient.from("employer_tasks").delete().eq("shift_id", id).then(() => { });
       }
       syncCalendarFeedToSupabase();
     } else {
@@ -8647,10 +8646,10 @@ window.handleDeleteShiftModal = async function () {
       }
 
       state.tasks = (state.tasks || []).filter((t) => t.shift_id !== id);
-      try { localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks)); } catch (e) {}
+      try { localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks)); } catch (e) { }
       renderTasks();
       if (supabaseClient && state.currentUser) {
-        supabaseClient.from("employer_tasks").delete().eq("shift_id", id).then(() => {});
+        supabaseClient.from("employer_tasks").delete().eq("shift_id", id).then(() => { });
       }
       syncCalendarFeedToSupabase();
     }
@@ -9028,11 +9027,11 @@ function updateExternalCalStatusUI(corsWarning = false) {
           </div>
           <div style="max-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;">
             ${slice
-              .map((ev) => {
-                const dayNum = ev.date ? ev.date.slice(8, 10) : "";
-                const mIdx = ev.date ? parseInt(ev.date.slice(5, 7), 10) - 1 : 0;
-                const mName = SLO_MONTH_NAMES[mIdx] ? SLO_MONTH_NAMES[mIdx].slice(0, 3) : "";
-                return `
+            .map((ev) => {
+              const dayNum = ev.date ? ev.date.slice(8, 10) : "";
+              const mIdx = ev.date ? parseInt(ev.date.slice(5, 7), 10) - 1 : 0;
+              const mName = SLO_MONTH_NAMES[mIdx] ? SLO_MONTH_NAMES[mIdx].slice(0, 3) : "";
+              return `
                   <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 6px; padding: 4px 8px; font-size: 11px;">
                     <div style="display: flex; align-items: center; gap: 5px; min-width: 0;">
                       <span style="color: #8b5cf6;">📅</span>
@@ -9043,8 +9042,8 @@ function updateExternalCalStatusUI(corsWarning = false) {
                     </div>
                   </div>
                 `;
-              })
-              .join("")}
+            })
+            .join("")}
             ${sorted.length > 5 ? `<div style="font-size: 10.5px; color: #7c3aed; text-align: center; padding-top: 2px;">+ še ${sorted.length - 5} dogodkov na urniku</div>` : ""}
           </div>
         `;
@@ -9172,7 +9171,7 @@ window.subscribeAppleCalendar = function () {
     hiddenIframe.src = webcalUrl;
     document.body.appendChild(hiddenIframe);
     setTimeout(() => hiddenIframe.remove(), 2000);
-  } catch (e) {}
+  } catch (e) { }
   showToast("Datoteka za Apple Koledar je pripravljena. Ob uvozu izberite 'Nov koledar' za ločen prikaz.", "success");
 };
 
@@ -9325,8 +9324,8 @@ function renderShiftNoteAndTasksHtml(note, accentColor = "#56829d", isCompact = 
   if (!textNote && tasks.length === 0) return "";
 
   const hasTasks = tasks.length > 0;
-  const headerTitle = hasTasks && textNote 
-    ? "Opomba in zadolžitve:" 
+  const headerTitle = hasTasks && textNote
+    ? "Opomba in zadolžitve:"
     : (hasTasks ? `Zadolžitve (${tasks.length}):` : "Opomba za zaposlene:");
 
   let html = `
@@ -9344,15 +9343,15 @@ function renderShiftNoteAndTasksHtml(note, accentColor = "#56829d", isCompact = 
     html += `
       <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: ${isCompact ? "4px" : "6px"};">
         ${tasks.map(t => {
-          const isDone = Boolean(t.completed);
-          return `
+      const isDone = Boolean(t.completed);
+      return `
             <li style="display: flex; align-items: flex-start; gap: 8px; font-size: ${isCompact ? "11.5px" : "12.5px"}; color: ${isDone ? "var(--muted)" : "var(--ink)"}; line-height: 1.35; background: #ffffff; padding: ${isCompact ? "5px 8px" : "7px 11px"}; border-radius: 6px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,0.02); ${isDone ? "opacity: 0.85;" : ""}">
               <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: ${isDone ? "#16a34a" : accentColor}; margin-top: 5px; flex-shrink: 0;"></span>
               <span style="flex: 1; ${isDone ? "text-decoration: line-through;" : "font-weight: 500;"}">${escapeHtml(t.title)}</span>
               ${isDone ? `<span style="font-size: 10px; font-weight: 700; color: #16a34a; background: #dcfce7; padding: 1.5px 6px; border-radius: 4px; flex-shrink: 0;">Opravljeno</span>` : ""}
             </li>
           `;
-        }).join("")}
+    }).join("")}
       </ul>
     `;
   }
@@ -9417,8 +9416,8 @@ window.renderShiftModalTasks = function () {
   const tasks = window.currentShiftTasks || [];
   if (counterEl) {
     const completedCount = tasks.filter(t => t.completed).length;
-    counterEl.textContent = tasks.length === 0 
-      ? "0 nalog" 
+    counterEl.textContent = tasks.length === 0
+      ? "0 nalog"
       : `${completedCount}/${tasks.length} opravljeno`;
   }
 
@@ -9442,7 +9441,7 @@ window.populateShiftRecurringTasksDropdown = function () {
 
   const recurringTasks = (state.tasks || []).filter(t => t.is_recurring);
   let optionsHtml = `<option value="">⚡ Izberi iz rednih nalog (${recurringTasks.length})...</option>`;
-  
+
   if (recurringTasks.length === 0) {
     optionsHtml = `<option value="">Ni še shranjenih rednih predlog</option>`;
   } else {
@@ -9506,7 +9505,7 @@ async function fetchEmployerTasks() {
     if (cached) {
       state.tasks = JSON.parse(cached);
     }
-  } catch (e) {}
+  } catch (e) { }
 
   if (!supabaseClient || !state.currentUser) return state.tasks || [];
 
@@ -9521,7 +9520,7 @@ async function fetchEmployerTasks() {
       state.tasks = data;
       try {
         localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(data));
-      } catch (e) {}
+      } catch (e) { }
     } else if (error) {
       console.warn("fetchEmployerTasks note:", error.message);
     }
@@ -9546,8 +9545,8 @@ async function syncShiftTasksToEmployerTasks(shiftId, shiftDate, shiftStartTime,
   if (Array.isArray(tasksList) && tasksList.length > 0) {
     for (const t of tasksList) {
       if (!t.title || !t.title.trim()) continue;
-      const taskId = (t.id && !String(t.id).startsWith("temp_")) 
-        ? t.id 
+      const taskId = (t.id && !String(t.id).startsWith("temp_"))
+        ? t.id
         : (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "task_" + Date.now() + "_" + Math.floor(Math.random() * 1000));
       const isDone = !!t.completed;
       const taskObj = {
@@ -9577,7 +9576,7 @@ async function syncShiftTasksToEmployerTasks(shiftId, shiftDate, shiftStartTime,
 
   try {
     localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks));
-  } catch (e) {}
+  } catch (e) { }
 
   renderTasks();
 
@@ -9687,7 +9686,7 @@ async function carryOverUncompletedShiftTasks() {
 
   try {
     localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks));
-  } catch (e) {}
+  } catch (e) { }
 
   renderTasks();
   renderSchedule();
@@ -9728,7 +9727,7 @@ async function saveEmployerTask(taskData) {
 
   try {
     localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks));
-  } catch (e) {}
+  } catch (e) { }
 
   renderTasks();
   if (state.activeView === "schedule") {
@@ -9764,7 +9763,7 @@ async function deleteEmployerTask(taskId) {
   state.tasks = (state.tasks || []).filter(t => t.id !== taskId);
   try {
     localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks));
-  } catch (e) {}
+  } catch (e) { }
   renderTasks();
   if (state.activeView === "schedule") {
     window.populateShiftRecurringTasksDropdown();
@@ -9792,7 +9791,7 @@ async function toggleEmployerTask(taskId) {
 
   try {
     localStorage.setItem(getUserStorageKey("employer_tasks"), JSON.stringify(state.tasks));
-  } catch (e) {}
+  } catch (e) { }
 
   renderTasks();
 
@@ -10207,13 +10206,13 @@ function switchView(view, updateHash = true) {
     if (updateHash && window.location.hash !== `#${view}`) {
       history.replaceState(null, "", `#${view}`);
     }
-  } catch (e) {}
+  } catch (e) { }
 
   document.querySelectorAll(".view").forEach((item) => item.classList.remove("active"));
   document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
   $(`#${view}View`)?.classList.add("active");
   $(`[data-view="${view}"]`)?.classList.add("active");
-  
+
   const viewTitles = {
     overview: "Overview",
     sectors: "Sektorji",
@@ -10764,7 +10763,7 @@ $$("[data-schedule-mode]").forEach((btn) => {
     try {
       localStorage.setItem("4p_schedule_mode", state.scheduleMode);
       sessionStorage.setItem("4p_schedule_mode", state.scheduleMode);
-    } catch (e) {}
+    } catch (e) { }
     renderSchedule();
   });
 });
@@ -10906,8 +10905,8 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
 
       const newOpenShifts = [];
       for (const d of dates) {
-        const openShiftId = typeof crypto !== "undefined" && crypto.randomUUID 
-          ? crypto.randomUUID() 
+        const openShiftId = typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
           : "os_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
         const rec = {
           id: openShiftId,
@@ -10976,8 +10975,8 @@ $("#shiftModalForm")?.addEventListener("submit", async (e) => {
 
       const newScheduleShifts = [];
       for (const d of dates) {
-        const shiftId = typeof crypto !== "undefined" && crypto.randomUUID 
-          ? crypto.randomUUID() 
+        const shiftId = typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
           : "shift_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
         const rec = {
           id: shiftId,
@@ -11487,8 +11486,8 @@ window.openManualWorkLogModal = function (preselectedEmployeeId = null, logId = 
   // Preveri, ali urejamo obstoječ vnos
   const existingLog = logId
     ? (state.rawLogs.find((l) => l.id === logId) ||
-       getStoredManualWorkLogs().find((l) => l.id === logId) ||
-       (state.workLogs || []).find((l) => l.id === logId))
+      getStoredManualWorkLogs().find((l) => l.id === logId) ||
+      (state.workLogs || []).find((l) => l.id === logId))
     : null;
 
   if (existingLog) {
@@ -12041,47 +12040,48 @@ function expGetAbsenceDatesInRange(absence, startStr, endStr, defaultDailyHours 
   return days;
 }
 
-function initExportDefaultsIfNeeded() {
-  if (exportState.initialized && exportState.startDate && exportState.endDate) return;
-  exportState.initialized = true;
-  applyExportPresetDates("current_month");
-}
-
-function applyExportPresetDates(preset) {
-  const now = currentDate || new Date();
-  let start;
-  let end;
-
-  if (preset === "current_month") {
-    start = new Date(now.getFullYear(), now.getMonth(), 1);
-    end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  } else if (preset === "prev_month") {
-    start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    end = new Date(now.getFullYear(), now.getMonth(), 0);
-  } else if (preset === "quarter") {
-    const qStartMonth = Math.floor(now.getMonth() / 3) * 3;
-    start = new Date(now.getFullYear(), qStartMonth, 1);
-    end = new Date(now.getFullYear(), qStartMonth + 3, 0);
-  } else if (preset === "year") {
-    start = new Date(now.getFullYear(), 0, 1);
-    end = new Date(now.getFullYear(), 11, 31);
-  } else {
-    exportState.preset = "custom";
-    return;
-  }
-
-  exportState.preset = preset;
+function syncExportMonthBounds() {
+  const y = Number(exportState.year) || new Date().getFullYear();
+  const m = Math.max(0, Math.min(11, Number(exportState.month) || 0));
+  exportState.year = y;
+  exportState.month = m;
+  const start = new Date(y, m, 1);
+  const end = new Date(y, m + 1, 0);
   exportState.startDate = expFormatIsoLocal(start);
   exportState.endDate = expFormatIsoLocal(end);
 }
 
-window.setExportPreset = function (preset) {
-  applyExportPresetDates(preset);
-  const startInput = $("#exportStartDate");
-  const endInput = $("#exportEndDate");
-  if (startInput) startInput.value = exportState.startDate;
-  if (endInput) endInput.value = exportState.endDate;
+function initExportDefaultsIfNeeded() {
+  if (exportState.initialized && exportState.startDate && exportState.endDate) return;
+  const now = currentDate || new Date();
+  exportState.year = now.getFullYear();
+  exportState.month = now.getMonth();
+  exportState.initialized = true;
+  syncExportMonthBounds();
+}
+
+window.setExportMonth = function (monthIndex) {
+  const m = Number(monthIndex);
+  if (isNaN(m) || m < 0 || m > 11) return;
+  initExportDefaultsIfNeeded();
+  exportState.month = m;
+  syncExportMonthBounds();
   renderExportsView();
+};
+
+window.setExportYear = function (year) {
+  const y = Number(year);
+  if (isNaN(y) || y < 2000 || y > 2100) return;
+  initExportDefaultsIfNeeded();
+  exportState.year = y;
+  syncExportMonthBounds();
+  renderExportsView();
+};
+
+window.changeExportYear = function (offset) {
+  initExportDefaultsIfNeeded();
+  const nextY = (Number(exportState.year) || new Date().getFullYear()) + Number(offset || 0);
+  window.setExportYear(Math.max(2000, Math.min(2100, nextY)));
 };
 
 function expGetEmployeeSectorNames(emp) {
@@ -12094,13 +12094,9 @@ function expGetEmployeeSectorNames(emp) {
 function buildExportReport(targetEmployeeId = null) {
   initExportDefaultsIfNeeded();
 
-  let startDate = exportState.startDate;
-  let endDate = exportState.endDate;
-  if (!startDate || !endDate || startDate > endDate) {
-    applyExportPresetDates("current_month");
-    startDate = exportState.startDate;
-    endDate = exportState.endDate;
-  }
+  syncExportMonthBounds();
+  const startDate = exportState.startDate;
+  const endDate = exportState.endDate;
 
   const sectorFilter = exportState.sectorId || "all";
   const scope = targetEmployeeId ? "all" : (exportState.employeeScope || "active");
@@ -12481,9 +12477,12 @@ function buildExportReport(targetEmployeeId = null) {
 
   return {
     companyName: state.companyName || "Moje podjetje",
+    year: exportState.year,
+    month: exportState.month,
+    monthKey: `${exportState.year}-${String(exportState.month + 1).padStart(2, "0")}`,
     startDate,
     endDate,
-    periodLabel: `${expFormatSloDate(startDate)} – ${expFormatSloDate(endDate)}`,
+    periodLabel: `${SLO_MONTH_NAMES[exportState.month]} ${exportState.year}`,
     sectorFilter,
     sectorLabel,
     workingDaysInPeriod: periodCalendar.workingDays,
@@ -12500,21 +12499,40 @@ function renderExportsView() {
   if (!view) return;
   initExportDefaultsIfNeeded();
 
-  const startInput = $("#exportStartDate");
-  const endInput = $("#exportEndDate");
+  const yearSelect = $("#exportYearSelect");
+  const monthsGrid = $("#exportMonthsGrid");
   const sectorSelect = $("#exportSectorFilter");
   const empSelect = $("#exportEmployeeFilter");
   const includeEmptyEl = $("#exportIncludeEmpty");
   const includeDailyEl = $("#exportIncludeDailyLog");
 
-  if (startInput && startInput.value !== exportState.startDate) startInput.value = exportState.startDate;
-  if (endInput && endInput.value !== exportState.endDate) endInput.value = exportState.endDate;
+  if (yearSelect) {
+    const yearsSet = new Set();
+    const thisYear = new Date().getFullYear();
+    for (let y = thisYear - 3; y <= thisYear + 1; y++) yearsSet.add(y);
+    yearsSet.add(Number(exportState.year));
+    (state.rawLogs || []).forEach((l) => {
+      const ly = parseInt(String(l.date || "").slice(0, 4), 10);
+      if (!isNaN(ly) && ly >= 2000 && ly <= 2100) yearsSet.add(ly);
+    });
+    const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+    yearSelect.innerHTML = sortedYears.map((y) => `<option value="${y}">${y}</option>`).join("");
+    yearSelect.value = String(exportState.year);
+  }
+
+  if (monthsGrid) {
+    monthsGrid.innerHTML = SLO_MONTH_NAMES.map((name, idx) => `
+      <button
+        type="button"
+        class="exports-month-btn ${idx === exportState.month ? "active" : ""}"
+        onclick="setExportMonth(${idx})"
+        title="${name} ${exportState.year}"
+      >${name.slice(0, 3)}</button>
+    `).join("");
+  }
+
   if (includeEmptyEl) includeEmptyEl.checked = Boolean(exportState.includeEmpty);
   if (includeDailyEl) includeDailyEl.checked = Boolean(exportState.includeDailyLog);
-
-  document.querySelectorAll(".exports-preset-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.exportPreset === exportState.preset);
-  });
 
   if (sectorSelect) {
     const prevSector = exportState.sectorId || "all";
@@ -12644,16 +12662,8 @@ function renderExportsView() {
 }
 
 // Event listeners for Export filters
-$("#exportStartDate")?.addEventListener("change", (e) => {
-  exportState.startDate = e.target.value;
-  exportState.preset = "custom";
-  renderExportsView();
-});
-
-$("#exportEndDate")?.addEventListener("change", (e) => {
-  exportState.endDate = e.target.value;
-  exportState.preset = "custom";
-  renderExportsView();
+$("#exportYearSelect")?.addEventListener("change", (e) => {
+  window.setExportYear(e.target.value);
 });
 
 $("#exportSectorFilter")?.addEventListener("change", (e) => {
@@ -12697,13 +12707,13 @@ window.openExportPreviewModal = function (employeeId) {
   const dailyRowsHtml = row.dailyRows.length === 0
     ? `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">Ni vnosov delovnih ur ali odsotnosti v izbranem obdobju.</td></tr>`
     : row.dailyRows.map((d) => {
-        const tags = [];
-        if (d.holidayName) tags.push(`<span class="exports-tag holiday">${escapeHtml(d.holidayName)}</span>`);
-        if (d.rowType === "work" && d.sundayHours > 0) tags.push(`<span class="exports-tag sunday">Nedelja</span>`);
-        if (d.rowType === "work" && d.nightHours > 0) tags.push(`<span class="exports-tag night">Nočno</span>`);
-        if (d.rowType === "work" && d.overtimeHours > 0) tags.push(`<span class="exports-tag overtime">Nadura</span>`);
-        if (d.absenceType) tags.push(`<span class="exports-tag absence">${escapeHtml(d.absenceType)}${d.payRatePercent ? ` (${d.payRatePercent}%)` : ""}</span>`);
-        return `
+      const tags = [];
+      if (d.holidayName) tags.push(`<span class="exports-tag holiday">${escapeHtml(d.holidayName)}</span>`);
+      if (d.rowType === "work" && d.sundayHours > 0) tags.push(`<span class="exports-tag sunday">Nedelja</span>`);
+      if (d.rowType === "work" && d.nightHours > 0) tags.push(`<span class="exports-tag night">Nočno</span>`);
+      if (d.rowType === "work" && d.overtimeHours > 0) tags.push(`<span class="exports-tag overtime">Nadura</span>`);
+      if (d.absenceType) tags.push(`<span class="exports-tag absence">${escapeHtml(d.absenceType)}${d.payRatePercent ? ` (${d.payRatePercent}%)` : ""}</span>`);
+      return `
           <tr>
             <td style="white-space:nowrap;"><strong>${expFormatSloDate(d.date)}</strong><br><span style="font-size:10.5px;color:var(--muted);">${escapeHtml(d.weekday)}</span></td>
             <td>${escapeHtml(d.sectorName)}</td>
@@ -12719,7 +12729,7 @@ window.openExportPreviewModal = function (employeeId) {
             <td>${tags.join("")}${d.note ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(d.note)}</div>` : ""}</td>
           </tr>
         `;
-      }).join("");
+    }).join("");
 
   const content = $("#exportPreviewContent");
   if (content) {
@@ -12742,10 +12752,6 @@ window.openExportPreviewModal = function (employeeId) {
         </div>
         <div class="exports-preview-stat">
           <div class="exports-preview-stat-label">Odsotnosti &amp; Povračila</div>
-          <div class="exports-preview-stat-val">D:${row.vacationDays} · B:${row.sickDays} d</div>
-          <div class="exports-preview-stat-sub">Malica (4+h): ${row.mealDays} dni · Prevoz: ${row.workedDays} dni · Potni: ${expFmtNum(row.travelExpenses)} €</div>
-        </div>
-      </div>
       ${row.missingTimesCount > 0 ? `<div class="exports-legal-note" style="border-left-color:#d97706;background:#fffbeb;color:#92400e;"><strong>Opozorilo:</strong> Pri ${row.missingTimesCount} vnosih manjka čas prihoda ali odhoda, zato nočnih ur (23:00–06:00) za te vnose ni bilo mogoče samodejno izračunati.</div>` : ""}
       <div style="overflow-x:auto;border:1px solid var(--line);border-radius:10px;">
         <table class="exports-preview-table">
@@ -12816,7 +12822,7 @@ function expCsvCell(val) {
 
 function expBuildFilePrefix(report, employeeId) {
   const comp = slugify(report.companyName || "podjetje") || "podjetje";
-  const period = `${report.startDate}_${report.endDate}`;
+  const period = report.monthKey || `${report.startDate}_${report.endDate}`;
   if (employeeId && report.rows[0]) {
     const empSlug = slugify(report.rows[0].name || "zaposleni") || "zaposleni";
     return `delovne-ure_${comp}_${empSlug}_${period}`;
