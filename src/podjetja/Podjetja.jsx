@@ -15,10 +15,10 @@ export default function Podjetja() {
     return () => { document.title = prev; };
   }, []);
   return (
-<div id="vrh" className="pj" style={{ width: "100%", overflow: "hidden", background: "#050A14" }}>
-<section style={{ position: "relative", background: "#0A1424" }}>
-<div style={{ position: "absolute", inset: "0", background: "linear-gradient(90deg,rgba(4,9,18,0) 52%,rgba(4,9,18,.85) 100%),linear-gradient(180deg,rgba(6,12,24,0) 38%,#050A14 96%),radial-gradient(1500px 900px at 30% 4%,rgba(120,172,222,.50),rgba(10,20,36,0) 68%),radial-gradient(1000px 650px at 58% 34%,rgba(78,134,181,.30),rgba(10,20,36,0) 72%),#0D1B30" }}></div>
-<div style={{ position: "absolute", inset: "0", backgroundImage: "linear-gradient(rgba(214,234,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(214,234,255,.06) 1px,transparent 1px)", backgroundSize: "64px 64px", WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)", maskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)" }}></div>
+<div id="vrh" className="pj" style={{ width: "100%", overflowX: "clip", background: "#050A14" }}>
+<section style={{ position: "relative" }}>
+<div style={{ position: "absolute", inset: "0", pointerEvents: "none", background: "linear-gradient(90deg,rgba(4,9,18,0) 52%,rgba(4,9,18,.85) 100%),linear-gradient(180deg,rgba(6,12,24,0) 38%,#050A14 96%),radial-gradient(1500px 900px at 30% 4%,rgba(120,172,222,.50),rgba(10,20,36,0) 68%),radial-gradient(1000px 650px at 58% 34%,rgba(78,134,181,.30),rgba(10,20,36,0) 72%),#0D1B30" }}></div>
+<div style={{ position: "absolute", inset: "0", pointerEvents: "none", backgroundImage: "linear-gradient(rgba(214,234,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(214,234,255,.06) 1px,transparent 1px)", backgroundSize: "64px 64px", WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)", maskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)" }}></div>
 <header style={{ position: "relative", maxWidth: "1280px", margin: "0 auto", padding: "24px 24px 0" }}>
 <div className="glass" style={{ background: "rgba(8,20,38,.45)", borderRadius: "999px", padding: "12px 12px 12px 26px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
 <Link to="/" style={{ display: "flex" }} aria-label="Domov"><img src={logoImg} alt="Finance 4P" style={{ height: "40px" }} /></Link>

@@ -19,7 +19,10 @@ export default function Home() {
 <div style={{ position: "absolute", inset: "0", backgroundImage: "linear-gradient(rgba(214,234,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(214,234,255,.06) 1px,transparent 1px)", backgroundSize: "64px 64px", WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)", maskImage: "radial-gradient(ellipse 75% 65% at 33% 28%,#000 15%,transparent 78%)" }} />
 <header className="nh-hdr" style={{ position: "relative", maxWidth: "1120px", margin: "0 auto", padding: "16px 24px 0" }}><div className="nh-glass" style={{ background: "rgba(8,20,38,.45)", borderRadius: "999px", padding: "8px 8px 8px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}><Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} style={{ display: "flex" }} aria-label="Domov"><img src={logoImg} alt="Finance 4P" style={{ height: "32px" }} />
 </Link>
-<a href={v.downloadHref} className="nh-dl" style={{ minHeight: "40px", fontSize: "14px" }}>Prenesi<span className="nh-ar" style={{ width: "28px", height: "28px", borderRadius: "14px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
+<Link to="/za-podjetja" className="nh-dl nh-hdr-biz" style={{ minHeight: "40px", fontSize: "14px" }}>Za podjetja<span className="nh-ar" style={{ width: "28px", height: "28px", borderRadius: "14px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
+</svg>
+</span></Link>
+<a href={v.downloadHref} className="nh-dl nh-hdr-dl" style={{ minHeight: "40px", fontSize: "14px" }}>Prenesi<span className="nh-ar" style={{ width: "28px", height: "28px", borderRadius: "14px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></a>
 </div>
@@ -57,17 +60,12 @@ export default function Home() {
 </div>
 </div>
 </div>
-<div id="prenos-m" className="pm nh-hcta" style={{ flexWrap: "wrap", gap: "14px", justifyContent: "center", marginTop: "38px" }}>{v.stores.map((s, _i0) => (<React.Fragment key={_i0}><a href={s.href} className="nh-dl">{!!(s.apple) && (<><svg viewBox="0 0 384 512" width="20" height="20" fill="#0A1424" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.700-84.7-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.6 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.7 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z" />
+<div id="prenos-m" className="pm nh-hcta" style={{ flexWrap: "wrap", gap: "14px", justifyContent: "center", marginTop: "38px" }}><Link to="/za-podjetja" className="nh-dl nh-dl-biz">Za podjetja<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
-</>)}{!!(s.play) && (<><svg viewBox="0 0 512 512" width="22" height="22" aria-hidden="true"><path fill="#4caf50" d="M47.700 29.500C41 33.700 36 41 36 50.800v410.400c0 9.800 5 17.100 11.700 21.300L253 277 47.700 29.500z" />
-<path fill="#fbc02d" d="M336.800 378L253 277l83.800-101 64.900 36.800c18.500 10.500 18.500 27.600 0 38.100l-64.900 37.100z" />
-<path fill="#e53935" d="M47.700 482.500c6.300 4 14.900 4 24.300-1.300l264.800-150.900L253 277 47.700 482.500z" />
-<path fill="#2196f3" d="M72 30.800C62.600 25.500 54 25.500 47.700 29.500L253 277l83.800-101L72 30.800z" />
-</svg>
-</>)} {s.label}<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
+</span></Link>
+<a href={v.downloadHref} className="nh-dl">Prenesi<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></a>
-</React.Fragment>))}
 </div>
 </div>
 <div className="nh-hfd" style={{ position: "absolute", left: "0", right: "0", bottom: "-2px", height: "150px", background: "linear-gradient(180deg,rgba(5,10,20,0),rgba(5,10,20,.7) 55%,#050A14 100%)", pointerEvents: "none" }} />

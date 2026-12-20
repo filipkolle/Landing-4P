@@ -29,6 +29,9 @@
 .nh .nh-fqa>div{overflow:hidden}
 .nh .nh-hdr .nh-dl{background:#4E86B5;color:#fff}
 .nh .nh-hdr .nh-dl .nh-ar{background:#13213A}
+.nh .nh-hdr .nh-hdr-dl{display:none}
+.nh .nh-dl.nh-dl-biz{background:linear-gradient(135deg,#6FA5D4 0%,#4E86B5 55%,#356791 100%);color:#fff;box-shadow:0 10px 28px rgba(78,134,181,.36),inset 0 1px 0 rgba(255,255,255,.32)}
+.nh .nh-dl.nh-dl-biz span.nh-ar{background:#13213A}
 .nh #prenos .nh-dl,.nh #prenos-m .nh-dl{width:290px;white-space:nowrap;box-sizing:border-box;justify-content:flex-start}
 .nh #prenos .nh-dl .nh-ar,.nh #prenos-m .nh-dl .nh-ar{margin-left:auto}
 .nh .nh-dl2{width:240px;max-width:100%;box-sizing:border-box;white-space:nowrap}
@@ -71,6 +74,8 @@
 .nh .nh-hdr .nh-glass{padding:8px 8px 8px 16px!important}
 .nh .nh-navl{display:none!important}
 .nh .nh-hdr .nh-dl{min-height:42px!important;font-size:14px!important;padding-left:16px!important}
+.nh .nh-hdr .nh-hdr-biz{display:none!important}
+.nh .nh-hdr .nh-hdr-dl{display:inline-flex!important}
 .nh div.nh-s3{padding-top:52px!important}
 .nh h1,.nh h2{text-align:center!important}
 .nh h1{white-space:normal!important;font-size:clamp(44px,14vw,60px)!important;line-height:1.04!important}
@@ -206,7 +211,8 @@
 @media(max-width:700px){.nh .nh-pd{display:none!important}
 .nh #prenos-m{display:flex!important;gap:10px;margin-top:-18px!important}
 .nh #prenos-m{flex-direction:column;align-items:center}
-.nh #prenos-m .nh-dl{min-height:52px;font-size:16px;width:min(100%,280px)}
+.nh #prenos-m .nh-dl{position:relative;min-height:52px;font-size:16px;width:min(100%,280px);justify-content:center;padding:0 48px}
+.nh #prenos-m .nh-dl .nh-ar{position:absolute;right:7px;top:50%;transform:translateY(-50%);margin-left:0}
 .nh .nh-plr{gap:14px;right:0;bottom:calc(50% + 22px)}
 .nh .nh-plv{font-size:22px}
 .nh .nh-plk{font-size:10px}
