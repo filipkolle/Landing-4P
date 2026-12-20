@@ -70,10 +70,10 @@ export default function Home() {
 </div>
 </div>
 </div>
-<div id="prenos-m" className="pm nh-hcta" style={{ flexWrap: "wrap", gap: "14px", justifyContent: "center", marginTop: "38px" }}><Link to="/za-podjetja" className="nh-dl nh-dl-biz">Za podjetja<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
+<div id="prenos-m" className="pm nh-hcta" style={{ flexWrap: "wrap", gap: "14px", justifyContent: "center", marginTop: "38px" }}><Link to="/za-podjetja" className="nh-dl nh-dl-biz"><span className="nh-dl-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg></span>Za podjetja<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></Link>
-<a href={v.downloadHref} className="nh-dl">Prenesi aplikacijo<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
+<a href={v.downloadHref} className="nh-dl"><span className="nh-dl-ico" aria-hidden="true">{v.isIOS ? (<svg viewBox="0 0 384 512" width="18" height="18" fill="#0A1424"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.700-84.7-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.6 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.7 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z" /></svg>) : v.isAndroid ? (<svg viewBox="0 0 512 512" width="19" height="19"><path fill="#4caf50" d="M47.700 29.500C41 33.700 36 41 36 50.800v410.400c0 9.800 5 17.100 11.700 21.300L253 277 47.700 29.500z" /><path fill="#fbc02d" d="M336.800 378L253 277l83.800-101 64.900 36.800c18.500 10.500 18.500 27.600 0 38.100l-64.900 37.100z" /><path fill="#e53935" d="M47.700 482.500c6.300 4 14.900 4 24.300-1.300l264.800-150.900L253 277 47.700 482.500z" /><path fill="#2196f3" d="M72 30.800C62.600 25.500 54 25.500 47.700 29.500L253 277l83.800-101L72 30.800z" /></svg>) : (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A1424" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>)}</span>Prenesi aplikacijo<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></a>
 </div>
@@ -81,7 +81,7 @@ export default function Home() {
 <div className="nh-hfd" style={{ position: "absolute", left: "0", right: "0", bottom: "-2px", height: "150px", background: "linear-gradient(180deg,rgba(5,10,20,0),rgba(5,10,20,.7) 55%,#050A14 100%)", pointerEvents: "none" }} />
 <div className="nh-bbl" aria-hidden="true">
 <div className="nh-bb nh-bb1"><div className="nh-bk">Delovne ure</div><div className="nh-bv1"><span className="nh-bn">124</span><span className="nh-bu">ur</span></div></div>
-<div className="nh-bb nh-bb2"><div className="nh-bk">Zaslužek</div><div className="nh-bv2">+1.240 €</div><div className="nh-bs">124 h × 10 €</div></div>
+<div className="nh-bb nh-bb2"><div className="nh-bk">Zaslužek</div><div className="nh-bv2">+1.240 €</div></div>
 <div className="nh-bb nh-bb3"><div className="nh-bk">Stroški</div><div className="nh-bv3">980 €</div></div>
 </div>
 </section>

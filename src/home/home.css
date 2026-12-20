@@ -212,6 +212,7 @@
 .nh #prenos-m{display:flex!important;gap:10px;margin-top:-18px!important}
 .nh #prenos-m{flex-direction:column;align-items:center}
 .nh #prenos-m .nh-dl{position:relative;min-height:52px;font-size:16px;width:min(100%,280px);justify-content:center;padding:0 48px}
+.nh #prenos-m .nh-dl .nh-dl-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center}
 .nh #prenos-m .nh-dl .nh-ar{position:absolute;right:7px;top:50%;transform:translateY(-50%);margin-left:0}
 .nh .nh-plr{gap:14px;right:0;bottom:calc(50% + 22px)}
 .nh .nh-plv{font-size:22px}

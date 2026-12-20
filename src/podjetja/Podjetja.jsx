@@ -33,7 +33,6 @@ export default function Podjetja() {
 <header style={{ position: "relative", maxWidth: "1120px", margin: "0 auto", padding: "16px 24px 0" }}>
 <div className="glass" style={{ background: "rgba(8,20,38,.45)", borderRadius: "999px", padding: "8px 8px 8px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
 <Link to="/" style={{ display: "flex" }} aria-label="Domov"><img src={logoImg} alt="Finance 4P" style={{ height: "32px" }} /></Link>
-<nav className="navl" style={{ display: "flex", gap: "28px", fontSize: "14.5px", fontWeight: "600", color: "rgba(255,255,255,.9)" }}><Link to="/">Domov</Link><a href="#vrh">Za podjetja</a><a href="/o-nas">O nas</a></nav>
 <a href="#odpri" className="dl">Odpri dashboard<span className="ar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </header>

@@ -211,14 +211,16 @@ function build(S, set) {
       { href: 'https://play.google.com/store/apps/details?id=com.finance4p.app&hl=en', apple: false, play: true, label: 'Prenesi za Android' }
     ];
     let downloadHref = '#prenos';
+    let isIOS = false;
+    let isAndroid = false;
     if (typeof navigator !== 'undefined') {
       const ua = navigator.userAgent || '';
-      const isIOS = (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isAndroid = /android/i.test(ua);
+      isIOS = (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      isAndroid = /android/i.test(ua);
       if (isIOS) downloadHref = stores[0].href;
       else if (isAndroid) downloadHref = stores[1].href;
     }
-    return { stores, downloadHref, ...calc, ...demo(S, set) };
+    return { stores, downloadHref, isIOS, isAndroid, ...calc, ...demo(S, set) };
 }
 
 export function useHomeVals() {
