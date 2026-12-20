@@ -58,7 +58,7 @@ const state = {
   openShifts: [],
   shiftPresets: null,
   tasks: [],
-  tasksFilter: { status: "all", employee: "all", search: "" },
+  tasksFilter: { status: "active", employee: "all", search: "" },
   absences: [],
   sectors: [],
   jobs: [],
@@ -146,7 +146,7 @@ function clearUserState() {
   }
 }
 
-const currency = new Intl.NumberFormat("sl-SI", { style: "currency", currency: "EUR" });
+const currency = new Intl.NumberFormat("sl-SI", { style: "currency", currency: "EUR", useGrouping: "always" });
 const number = new Intl.NumberFormat("sl-SI", { maximumFractionDigits: 1 });
 
 const $ = (selector) => document.querySelector(selector);
@@ -4131,27 +4131,9 @@ function renderOverview() {
   if (typeof renderResignationNotifications === "function") {
     renderResignationNotifications();
   }
-  const annualTotals = getAnnualTotals(activeMonth().year);
-
-  if ($("#activeYear")) $("#activeYear").textContent = annualTotals.year;
-  if ($("#activeMonth")) $("#activeMonth").textContent = activeMonth().label;
-
-  $("#totalHours").textContent = `${number.format(annualTotals.hours)} h`;
-  if ($("#totalHoursSub")) {
-    $("#totalHoursSub").textContent = `Letna raven · ${annualTotals.year}`;
-  }
-  $("#totalEarnings").textContent = currency.format(annualTotals.earnings);
-  if ($("#totalEarningsSub")) {
-    $("#totalEarningsSub").textContent = `Letna raven · ${annualTotals.year}`;
-  }
-  $("#unpaidTotal").textContent = currency.format(annualTotals.unpaid);
-  if ($("#unpaidTotalSub")) {
-    $("#unpaidTotalSub").textContent = `Neoznačeno kot plačano · ${annualTotals.year}`;
-  }
-  $("#employeeCount").textContent = annualTotals.employeesCount;
-  if ($("#sectorCount")) {
-    $("#sectorCount").textContent = `${formatSectorCount(state.sectors.length)} · Leto ${annualTotals.year}`;
-  }
+  const monthObj = activeMonth();
+  const monthKey = monthObj.key;
+  const monthName = SLO_MONTH_NAMES[monthObj.month];
 
   const sidebarStats = $("#sidebarStats");
   if (sidebarStats) {
@@ -4159,130 +4141,192 @@ function renderOverview() {
     sidebarStats.textContent = `${formatSectorCount(state.sectors.length)} · ${formatEmployeeCount(activeEmpCount)}`;
   }
 
-  // Render Schedule widget in Overview
-  renderOverviewSchedule();
+  // Zaposleni, ki so v tem mesecu delali, imajo zaslužek ali so aktivni
+  const rows = state.employees
+    .map((employee) => ({ employee, month: employeeMonth(employee, null, monthKey) }))
+    .filter(({ employee, month }) => month.hours > 0 || month.earnings > 0 || (!employee.isDisconnected && !employee.isInvited))
+    .sort((a, b) => (b.month.earnings - a.month.earnings) || a.employee.name.localeCompare(b.employee.name, "sl"));
 
-  // Overview Sectors list (right column) - prikaz na letni ravni
-  if (state.sectors.length === 0) {
-    $("#overviewSectorList").innerHTML = `<p class="empty-state">Ni vnesenih sektorjev.</p>`;
-  } else {
-    $("#overviewSectorList").innerHTML = state.sectors
-      .map((sector) => {
-        const stats = annualSectorStats(sector.id, annualTotals.year);
-        const color = sector.color || "#56829d";
-        const paidPct = stats.paidPercentage;
-        const isFull = paidPct === 100;
-        return `
-          <article class="sector-row">
-            <div>
-              <div class="sector-title-wrap">
-                <span class="sector-color-dot" style="background-color: ${color};"></span>
-                <h3>${escapeHtml(sector.name)}</h3>
-              </div>
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px;">
-                <p style="margin: 0;">${formatEmployeeCount(stats.employees)} · ${number.format(stats.hours)} h</p>
-                <span style="font-size: 11px; font-weight: 700; color: ${isFull ? '#10b981' : (paidPct > 0 ? 'var(--primary-dark)' : 'var(--muted)')};">
-                  ${paidPct}% izplačanih (${stats.paidEmployees}/${stats.employees})
-                </span>
-              </div>
-              <div class="progress" title="${paidPct}% zaposlenih izplačanih (${stats.paidEmployees}/${stats.employees})">
-                <span style="width: ${paidPct}%; background-color: ${isFull ? '#10b981' : color};"></span>
-              </div>
-            </div>
-            <div class="amount">${currency.format(stats.earnings)}</div>
-          </article>
-        `;
-      })
-      .join("");
-  }
-
-  // Overview Payroll (lower on page) - prikaz na letni ravni
-  if ($("#overviewUnpaidBadge")) {
-    $("#overviewUnpaidBadge").textContent = `${currency.format(annualTotals.unpaid)} za izplačilo (${annualTotals.year})`;
-  }
-  if ($("#overviewPayrollMonthLabel")) {
-    $("#overviewPayrollMonthLabel").textContent = `Leto ${annualTotals.year}`;
-  }
-
-  // Unpaid employees for the target year
-  const unpaidEmployeesAnnual = [];
-  state.employees.forEach((employee) => {
-    let empUnpaid = 0;
-    let empHours = 0;
-    (annualTotals.activeMonths || []).forEach((mKey) => {
-      const mData = employeeMonth(employee, null, mKey);
-      empHours += mData.hours;
-      if (!mData.paid && mData.earnings > 0) {
-        empUnpaid += mData.earnings;
-      }
-    });
-    if (empUnpaid > 0) {
-      unpaidEmployeesAnnual.push({ employee, unpaid: empUnpaid, hours: empHours });
+  let totalHours = 0;
+  let totalCost = 0;
+  let openTotal = 0;
+  let payableCount = 0;
+  let paidCount = 0;
+  rows.forEach(({ month }) => {
+    totalHours += month.hours;
+    totalCost += month.earnings;
+    if (month.earnings > 0) {
+      payableCount += 1;
+      if (month.paid) paidCount += 1;
+      else openTotal += month.earnings;
     }
   });
+  const paidPct = totalCost > 0 ? Math.round(((totalCost - openTotal) / totalCost) * 100) : 0;
 
-  if (unpaidEmployeesAnnual.length === 0) {
-    $("#payrollList").innerHTML = `<p class="empty-state" style="grid-column: 1 / -1;">Vsa izplačila za leto ${annualTotals.year} so urejena.</p>`;
+  $("#totalHours").textContent = `${number.format(totalHours)} h`;
+  $("#totalHoursSub").textContent = `${formatEmployeeCount(rows.filter((r) => r.month.hours > 0).length)} · ${formatSectorCount(state.sectors.length)}`;
+  $("#totalEarnings").textContent = currency.format(totalCost);
+  $("#totalEarningsSub").textContent = "Zaslužek in potni stroški";
+  $("#unpaidTotal").textContent = currency.format(openTotal);
+  $("#unpaidTotalSub").textContent = payableCount > 0
+    ? `Izplačano ${paidCount} od ${payableCount} ${payableCount === 1 ? "zaposlenega" : "zaposlenih"}`
+    : "V tem mesecu še ni zaslužka";
+  if ($("#overviewPaidBar")) $("#overviewPaidBar").style.width = `${paidPct}%`;
+  if ($("#overviewPayrollTitle")) $("#overviewPayrollTitle").textContent = `Izplačila · ${monthName}`;
+
+  const sectorLine = (employee) => {
+    const secs = getEmployeeAssignedSectors(employee);
+    const list = secs.length > 0 ? secs : Object.values(employee.sectors || {});
+    return list
+      .map((s) => `<span class="v2-dot" style="background:${s.color || "#56829d"}"></span>${escapeHtml(s.sectorName || s.name || "Sektor")}`)
+      .join(" ");
+  };
+  const rateLine = (month) => {
+    const parts = [];
+    if (month.isFixed) parts.push("Fiksna plača");
+    else if (month.isProject) parts.push("Projekt");
+    else if (month.rates && month.rates.length > 1) parts.push(month.rates.map((r) => (r.rate > 0 ? `${currency.format(r.rate)}/h` : "-")).join(" / "));
+    else if (month.rate > 0) parts.push(`${currency.format(month.rate)}/h`);
+    if (month.travelExpenses > 0) parts.push(`potni ${currency.format(month.travelExpenses)}`);
+    return parts.join(" · ");
+  };
+  const statusControl = (employee, month) => {
+    if (month.earnings <= 0) return `<span class="v2-chip-neutral">Brez zaslužka</span>`;
+    return month.paid
+      ? `<button type="button" class="v2-chip-paid" title="Klikni za razveljavitev" onclick="event.stopPropagation(); setEmployeeMonthPaid('${employee.id}', false)">✓ Izplačano</button>`
+      : `<button type="button" class="v2-pay-btn" onclick="event.stopPropagation(); setEmployeeMonthPaid('${employee.id}', true)">Označi izplačano</button>`;
+  };
+
+  const table = $("#overviewTable");
+  const foot = $("#overviewTableFoot");
+  const mobile = $("#overviewPayrollMobile");
+  if (rows.length === 0) {
+    if (table) table.innerHTML = `<tr><td colspan="4" class="v2-empty">Ni zaposlenih. Poveži jih s kodo podjetja v sekciji Zaposleni.</td></tr>`;
+    if (foot) foot.innerHTML = "";
+    if (mobile) mobile.innerHTML = `<p class="v2-empty">Ni zaposlenih.</p>`;
   } else {
-    $("#payrollList").innerHTML = unpaidEmployeesAnnual
-      .map(({ employee, unpaid, hours }) => {
-        const secNames = Object.values(employee.sectors || {}).map((s) => s.sectorName).join(", ") || "Zaposleni";
-        return `
-          <article class="payroll-row">
-            <div>
-              <h3>${escapeHtml(employee.name)}</h3>
-              <p>${secNames} · ${number.format(hours)} h</p>
+    if (table) {
+      table.innerHTML = rows.map(({ employee, month }) => `
+        <tr class="v2-click" onclick="openEmployeeDetail('${employee.id}')" style="cursor:pointer;">
+          <td>
+            <div class="v2-person">
+              <span class="v2-avatar">${initials(employee.name)}</span>
+              <div>
+                <div class="v2-person-name">${escapeHtml(employee.name)}</div>
+                <div class="v2-person-sub">${sectorLine(employee)}</div>
+              </div>
             </div>
-            <div class="amount">${currency.format(unpaid)}</div>
-          </article>
-        `;
-      })
-      .join("");
+          </td>
+          <td class="num">${number.format(month.hours)} h</td>
+          <td class="num"><div class="v2-amount">${currency.format(month.earnings)}</div><div class="v2-amount-sub">${rateLine(month)}</div></td>
+          <td class="num">${statusControl(employee, month)}</td>
+        </tr>
+      `).join("");
+    }
+    if (foot) {
+      foot.innerHTML = `
+        <tr>
+          <td>Skupaj</td>
+          <td class="num">${number.format(totalHours)} h</td>
+          <td class="num">${currency.format(totalCost)}</td>
+          <td class="num" style="color: var(--v2-amber);">Odprto ${currency.format(openTotal)}</td>
+        </tr>
+      `;
+    }
+    if (mobile) {
+      mobile.innerHTML = rows.map(({ employee, month }) => `
+        <div class="v2-m-row" onclick="openEmployeeDetail('${employee.id}')">
+          <div class="v2-m-top">
+            <span class="v2-avatar">${initials(employee.name)}</span>
+            <div class="v2-m-main">
+              <div class="v2-person-name">${escapeHtml(employee.name)}</div>
+              <div class="v2-person-sub">${sectorLine(employee)} · ${number.format(month.hours)} h</div>
+            </div>
+            <span class="v2-amount">${currency.format(month.earnings)}</span>
+          </div>
+          <div class="v2-m-actions">${statusControl(employee, month)}</div>
+        </div>
+      `).join("") + `<div class="v2-m-total"><span>Skupaj · ${number.format(totalHours)} h</span><span>${currency.format(totalCost)}</span></div>`;
+    }
   }
 
-  if (state.employees.length === 0) {
-    $("#overviewTable").innerHTML = `<tr><td colspan="6" class="empty-cell">Ni registriranih zaposlenih</td></tr>`;
-  } else {
-    $("#overviewTable").innerHTML = state.employees.map((employee) => employeeRow(employee)).join("");
+  // Po sektorjih (izbrani mesec)
+  const sectorList = $("#overviewSectorList");
+  if (sectorList) {
+    if (state.sectors.length === 0) {
+      sectorList.innerHTML = `<p class="v2-small">Ni ustvarjenih sektorjev.</p>`;
+    } else {
+      const statsList = state.sectors.map((sector) => ({ sector, stats: sectorStats(sector.id) }));
+      const maxEarn = Math.max(1, ...statsList.map((x) => x.stats.earnings));
+      sectorList.innerHTML = statsList.map(({ sector, stats }) => `
+        <div>
+          <div class="v2-sector-bar-top"><span>${escapeHtml(sector.name)}</span><span>${currency.format(stats.earnings)}</span></div>
+          <div class="v2-bar"><span style="width:${Math.round((stats.earnings / maxEarn) * 100)}%; background:${sector.color || "#56829d"};"></span></div>
+          <p class="v2-small">${number.format(stats.hours)} h · ${formatEmployeeCount(stats.employees)}</p>
+        </div>
+      `).join("");
+    }
   }
+
+  renderOverviewToday();
+}
+
+// "Danes v službi": izmene z današnjim datumom iz urnika
+function renderOverviewToday() {
+  const box = $("#overviewTodayList");
+  if (!box) return;
+  const todayStr = formatLocalDate(new Date());
+  const shifts = (state.scheduleShifts || [])
+    .filter((s) => s.date === todayStr)
+    .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+  const absences = typeof getAbsencesForDate === "function" ? getAbsencesForDate(todayStr) : [];
+  if (shifts.length === 0 && absences.length === 0) {
+    box.innerHTML = `<p class="v2-small">Danes ni načrtovanih izmen.</p>`;
+    return;
+  }
+  const shortTime = (t) => String(t || "").replace(/^0(\d)/, "$1").replace(/:00$/, "");
+  box.innerHTML = shifts.map((s) => `
+    <div class="v2-today-row"><span><strong>${escapeHtml(s.userName)}</strong> · ${escapeHtml(s.sectorName || "")}</span><span>${shortTime(s.startTime)}–${shortTime(s.endTime)}</span></div>
+  `).join("") + absences.map((ab) => `
+    <div class="v2-today-row"><span><strong>${escapeHtml(ab.userName)}</strong> · ${escapeHtml(getAbsenceTypeLabel(ab.type))}</span><span>odsoten</span></div>
+  `).join("");
 }
 
 function renderSectors() {
+  const cards = $("#sectorCards");
+  if (!cards) return;
   if (state.sectors.length === 0) {
-    $("#sectorCards").innerHTML = `<p class="empty-state">Ni ustvarjenih sektorjev. Kliknite gumb <strong>+ Dodaj sektor</strong> zgoraj za ustvarjanje prvega sektorja.</p>`;
-  } else {
-    $("#sectorCards").innerHTML = state.sectors
-      .map((sector) => {
-        const stats = sectorStats(sector.id);
-        const color = sector.color || "#56829d";
-        const notesHtml = sector.notes ? `<p class="sector-notes">${escapeHtml(sector.notes)}</p>` : "";
-        return `
-          <article class="sector-card" style="border-top: 4px solid ${color};">
-            <div>
-              <div class="sector-card-header">
-                <div class="sector-title-wrap">
-                  <span class="sector-color-dot" style="background-color: ${color};"></span>
-                  <h3>${escapeHtml(sector.name)}</h3>
-                </div>
-              </div>
-              <p>${escapeHtml(activeMonth().label)}</p>
-              ${notesHtml}
-            </div>
-            <div class="sector-stats">
-              <div><strong>${stats.employees}</strong><span>Zaposleni</span></div>
-              <div><strong>${number.format(stats.hours)}</strong><span>Ure</span></div>
-              <div><strong>${currency.format(stats.earnings)}</strong><span>Zaslužek</span></div>
-              <div><strong style="${stats.unpaid > 0 ? 'color: #ef4444;' : 'color: #10b981;'}">${currency.format(stats.unpaid)}</strong><span>Za izplačilo</span></div>
-            </div>
-            <button class="ghost-button" data-sector-id="${sector.id}" type="button">Odpri sektor</button>
-          </article>
-        `;
-      })
-      .join("");
+    cards.innerHTML = `<p class="v2-empty" style="grid-column: 1 / -1;">Ni ustvarjenih sektorjev. Klikni <strong>+ Dodaj sektor</strong> zgoraj za prvi sektor.</p>`;
+    if ($("#sectorDetailContainer")) $("#sectorDetailContainer").hidden = true;
+    return;
   }
-  if (state.selectedSectorId && $("#sectorDetailContainer") && !$("#sectorDetailContainer").hidden) {
-    renderSectorDetail(state.selectedSectorId);
+  // Če ni izbranega sektorja, pokaži prvega
+  if (!state.selectedSectorId || !state.sectors.some((s) => s.id === state.selectedSectorId)) {
+    state.selectedSectorId = state.sectors[0].id;
   }
+  cards.innerHTML = state.sectors
+    .map((sector) => {
+      const stats = sectorStats(sector.id);
+      const color = sector.color || "#56829d";
+      const avgRate = stats.hours > 0 ? (stats.earnings - stats.travelExpenses) / stats.hours : 0;
+      const paidPct = stats.earnings > 0 ? Math.round(((stats.earnings - stats.unpaid) / stats.earnings) * 100) : 0;
+      const isSel = sector.id === state.selectedSectorId;
+      return `
+        <button type="button" class="v2-sector-card ${isSel ? "is-selected" : ""}" data-sector-id="${sector.id}" aria-pressed="${isSel}">
+          <div class="v2-sector-card-top">
+            <span class="v2-sector-name"><span class="v2-dot" style="width:10px;height:10px;background:${color};"></span>${escapeHtml(sector.name)}</span>
+            <span class="v2-small">${formatEmployeeCount(stats.employees)}</span>
+          </div>
+          <p class="v2-sector-amount">${currency.format(stats.earnings)}</p>
+          <p class="v2-small">${number.format(stats.hours)} h${avgRate > 0 ? ` · povprečno ${currency.format(avgRate)}/h` : ""}</p>
+          <div class="v2-progress"><span style="width:${paidPct}%"></span></div>
+          <p class="v2-small">Izplačano ${stats.paidEmployees} od ${stats.employees}${stats.unpaid > 0 ? ` · odprto ${currency.format(stats.unpaid)}` : ""}</p>
+        </button>
+      `;
+    })
+    .join("");
+  if ($("#sectorDetailContainer")) $("#sectorDetailContainer").hidden = false;
+  renderSectorDetail(state.selectedSectorId);
 }
 
 window.dismissResignationNotice = function (empId) {
@@ -4444,104 +4488,55 @@ function renderPendingSectorInvitesHTML(employeeId) {
 
 function renderEmployeeRowHTML(employee, monthKey) {
   const employeeSectors = getEmployeeAssignedSectors(employee);
-  const sectorBadgesHTML = renderEmployeeSectorsList(employeeSectors, false);
+  const allSectors = employeeSectors.length > 0 ? employeeSectors : Object.values(employee.sectors || {});
   const pendingSectorBadgesHTML = renderPendingSectorInvitesHTML(employee.id);
   const status = employee.status || "Zaposlen";
   const payIndicatorHTML = renderPaymentStatusIndicator(employee);
-
-  const empMonthLogs = state.rawLogs.filter((l) => l.userId === employee.id && l.date.startsWith(monthKey));
-  const monthInfo = employeeMonth(employee);
-  const isAnyFixed = employeeSectors.some((s) => s.isFixed);
-  const totalEarnings = monthInfo.earnings;
-  let paidEarnings = 0;
-  if (isAnyFixed) {
-    paidEarnings = monthInfo.paid ? totalEarnings : 0;
-  } else if (empMonthLogs.length > 0) {
-    paidEarnings = empMonthLogs.filter((l) => l.isPaid).reduce((sum, l) => sum + l.earnings, 0);
-  } else {
-    paidEarnings = monthInfo.paid ? totalEarnings : 0;
-  }
-
-  let paidPercent = 100;
-  if (totalEarnings > 0) {
-    paidPercent = Math.round((paidEarnings / totalEarnings) * 100);
-  } else if (totalHours > 0) {
-    paidPercent = monthInfo.paid ? 100 : 0;
-  } else {
-    paidPercent = 100;
-  }
-
-  const isFull = paidPercent === 100 && totalEarnings > 0;
-  const isZeroEarnings = totalEarnings === 0 && totalHours === 0;
+  const monthInfo = employeeMonth(employee, null, monthKey);
 
   const isDisconnected = Boolean(employee.isDisconnected);
   const isInvited = Boolean(employee.isInvited) || employee.status === "Čaka na odobritev zaposlenega" || employee.status === "Čaka na potrditev delavca";
-  const redColor = "#dc2626";
-  const redBg = "#fef2f2";
-  const redBorder = "#fca5a5";
-
-  const amberColor = "#d97706";
-  const amberBg = "#fef3c7";
-  const amberBorder = "#fde68a";
-
   const isResigned = Boolean(employee.isResigned);
   const isDismissed = Boolean(employee.isDismissed);
 
-  const statusBg = isInvited ? amberBg : (isDisconnected ? redBg : 'var(--primary-light)');
-  const statusColor = isInvited ? amberColor : (isDisconnected ? redColor : 'var(--primary-dark)');
-  const statusBorder = isInvited ? amberBorder : (isDisconnected ? redBorder : 'transparent');
-  let statusText = isInvited ? 'Čaka na odobritev zaposlenega' : status;
-  if (isResigned) {
-    statusText = 'Delavec je dal odpoved';
-  } else if (isDismissed) {
-    statusText = 'Zaposleni odpuščen';
-  } else if (isDisconnected) {
-    statusText = 'Prekinjena povezava';
+  let statusText = isInvited ? "Čaka na odobritev" : status;
+  if (isResigned) statusText = "Dal odpoved";
+  else if (isDismissed) statusText = "Odpuščen";
+  else if (isDisconnected) statusText = "Prekinjena povezava";
+  if (employee.hasPartialResignation && !isResigned) statusText = `${status} · delna odpoved`;
+
+  const sectorsHTML = allSectors
+    .map((sec) => `<span style="display:inline-flex;align-items:center;gap:6px;margin-right:10px;white-space:nowrap;"><span class="v2-dot" style="background:${sec.color || "#56829d"}"></span>${escapeHtml(sec.sectorName || sec.name || "Sektor")}</span>`)
+    .join("") + (pendingSectorBadgesHTML || "");
+
+  let payStatusHTML = "";
+  if (isInvited) {
+    payStatusHTML = `<span class="v2-chip-open">Čaka</span>`;
+  } else if (monthInfo.earnings <= 0) {
+    payStatusHTML = `<span class="v2-chip-neutral">Brez ur</span>`;
+  } else if (monthInfo.paid) {
+    payStatusHTML = `<span class="v2-chip-paid">✓ Izplačano</span>`;
+  } else {
+    payStatusHTML = `<span class="v2-chip-open">Odprto</span>`;
   }
 
+  const nameColor = isDisconnected ? "color:#b91c1c;" : "";
   return `
-    <tr class="clickable-employee-row ${isDisconnected ? 'is-disconnected-row' : ''} ${isInvited ? 'is-invited-row' : ''}" onclick="openEmployeeDetail('${employee.id}')" style="${isDisconnected ? 'background: #fff8f8; border-left: 4px solid #ef4444;' : (isInvited ? 'background: #fffdf5; border-left: 4px solid #f59e0b;' : '')}">
+    <tr class="clickable-employee-row ${isDisconnected ? "is-disconnected-row" : ""}" onclick="openEmployeeDetail('${employee.id}')">
       <td>
-        <div class="person">
-          <span class="avatar" style="${isInvited ? 'background: #fef3c7; color: #d97706; border: 1px solid #fde68a;' : (isDisconnected ? 'background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5;' : '')}">${initials(employee.name)}</span>
+        <div class="v2-person">
+          <span class="v2-avatar" style="${isDisconnected ? "background:#fee2e2;color:#b91c1c;" : ""}">${initials(employee.name)}</span>
           <div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <strong style="${isDisconnected ? 'color: #dc2626;' : (isInvited ? 'color: #92400e;' : '')}">${escapeHtml(employee.name)}</strong>
-              ${payIndicatorHTML}
-            </div>
-            ${isInvited ? `<span style="display: block; font-size: 11px; color: #d97706; font-weight: 600;">Čaka na odobritev zaposlenega</span>` : ''}
+            <div class="v2-person-name" style="display:flex;align-items:center;gap:6px;${nameColor}">${escapeHtml(employee.name)} ${payIndicatorHTML}</div>
+            <div class="v2-person-sub" style="${nameColor}">${escapeHtml(statusText)}</div>
           </div>
-          <span class="chip" style="background: ${statusBg}; color: ${statusColor}; border: 1px solid ${statusBorder}; font-weight: 700; font-size: 11px; padding: 3px 9px; margin-left: 6px;">● ${statusText}</span>
         </div>
       </td>
-      <td style="min-width: 220px; vertical-align: middle;">
-        ${isInvited ? `
-          <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: ${amberColor};">
-            <span>⏳</span> Čaka na odobritev zaposlenega
-          </div>
-        ` : `
-          <div class="emp-progress-cell" style="display: flex; flex-direction: column; gap: 4px; max-width: 220px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px;">
-              <span style="font-weight: 700; color: ${isDisconnected ? redColor : (isZeroEarnings ? 'var(--muted)' : (isFull ? '#10b981' : (paidPercent > 0 ? 'var(--primary-dark)' : 'var(--muted)')))};">
-                ${isZeroEarnings ? 'Ni zabeleženih ur' : `${paidPercent}% izplačano`}
-              </span>
-              <span style="font-size: 11px; color: ${isDisconnected ? redColor : 'var(--muted)'}; font-weight: 600;">
-                ${currency.format(paidEarnings)} / ${currency.format(totalEarnings)}
-              </span>
-            </div>
-            <div class="progress" style="margin-top: 0; height: 6px; background: ${isDisconnected ? '#fee2e2' : '#e2e8f0'};" title="${isZeroEarnings ? 'Brez zabeleženih ur v tem mesecu' : `${paidPercent}% izplačano (${currency.format(paidEarnings)} od ${currency.format(totalEarnings)})`}">
-              <span style="width: ${paidPercent}%; background-color: ${isDisconnected ? '#ef4444' : (isZeroEarnings ? 'var(--line)' : (isFull ? '#10b981' : 'var(--primary)'))};"></span>
-            </div>
-          </div>
-        `}
-      </td>
-      <td style="text-align: right; padding-right: 24px; vertical-align: middle;">
-        <div style="display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
-          ${sectorBadgesHTML}
-          ${pendingSectorBadgesHTML}
-          <span style="color: ${isDisconnected ? redColor : 'var(--muted)'}; font-size: 18px; line-height: 1; margin-left: 4px;">›</span>
-        </div>
-      </td>
+      <td>${sectorsHTML || `<span class="v2-muted">-</span>`}</td>
+      <td class="num">${number.format(monthInfo.hours)} h</td>
+      <td class="num"><strong>${currency.format(monthInfo.earnings)}</strong><div class="v2-show-mobile" style="margin-top:4px;">${payStatusHTML}</div></td>
+      <td class="num">${payStatusHTML}</td>
+      <td class="num"><span class="v2-chev" aria-hidden="true">›</span></td>
     </tr>
   `;
 }
@@ -4564,8 +4559,14 @@ function renderEmployees() {
   const pastEmployees = filtered.filter((e) => e.isDisconnected || e.isResigned || e.isDismissed);
   const monthKey = activeMonth().key;
 
+  if (state.activeView === "employees" && !state.selectedEmployeeId && $("#pageDescription")) {
+    const activeCount = state.employees.filter((e) => !e.isDisconnected && !e.isResigned && !e.isDismissed && !e.isInvited).length;
+    const waitingCount = (state.pendingRequests || []).length;
+    $("#pageDescription").textContent = `${activeCount} aktivnih${waitingCount > 0 ? ` · ${waitingCount} čaka na potrditev` : ""}`;
+  }
+
   if (activeEmployees.length === 0) {
-    $("#employeesTable").innerHTML = `<tr><td colspan="3" class="empty-cell">${state.employees.filter((e) => !e.isDisconnected && !e.isResigned && !e.isDismissed && !e.isInvited).length === 0 ? "Baza aktivnih zaposlenih je prazna" : "Noben zaposleni ne ustreza iskanju"}</td></tr>`;
+    $("#employeesTable").innerHTML = `<tr><td colspan="6" class="v2-empty">${state.employees.filter((e) => !e.isDisconnected && !e.isResigned && !e.isDismissed && !e.isInvited).length === 0 ? "Baza aktivnih zaposlenih je prazna" : "Noben zaposleni ne ustreza iskanju"}</td></tr>`;
   } else {
     $("#employeesTable").innerHTML = activeEmployees
       .map((employee) => renderEmployeeRowHTML(employee, monthKey))
@@ -5126,6 +5127,31 @@ function renderEmployeeDetail(employeeId) {
     }
   }
 
+  // --- Status izplačila za izbrani mesec (prenova 2026-12) ---
+  const payBlock = $("#empDetailPayBlock");
+  if (payBlock) {
+    const payText = $("#empDetailPayText");
+    const payBtn = $("#empDetailPayBtn");
+    const openLine = payBlock.querySelector(".v2-pay-open");
+    const hasEarnings = totalEarnings > 0;
+    const isMonthPaid = hasEarnings && unpaidAmount === 0;
+    const isPartlyPaid = hasEarnings && unpaidAmount > 0 && unpaidAmount < totalEarnings;
+    payBlock.classList.toggle("is-open", hasEarnings && !isMonthPaid);
+    payBlock.classList.toggle("is-paid", isMonthPaid);
+    if (payText) {
+      payText.textContent = !hasEarnings
+        ? "V tem mesecu ni zaslužka"
+        : (isMonthPaid ? "✓ Izplačano" : (isPartlyPaid ? "Delno izplačano" : "Še ni izplačano"));
+    }
+    if (openLine) openLine.hidden = !isPartlyPaid;
+    if (payBtn) {
+      payBtn.hidden = !hasEarnings || isDisconnected && !hasEarnings;
+      payBtn.textContent = isMonthPaid ? "Razveljavi izplačilo" : "Označi izplačano";
+      payBtn.className = isMonthPaid ? "v2-btn v2-btn-ghost" : "v2-btn v2-btn-primary";
+      payBtn.onclick = () => window.setEmployeeMonthPaid(employee.id, !isMonthPaid);
+    }
+  }
+
   // --- Odsotnosti v izbranem mesecu (Dopust & Bolniška) ---
   const empMonthAbsences = getAbsencesForEmployeeInMonth(employeeId, monthKey);
   const vacationAbsences = empMonthAbsences.filter((a) => a.type === "vacation");
@@ -5251,7 +5277,7 @@ function renderEmployeeDetail(employeeId) {
           }
 
           return `
-            <article class="emp-sector-card" style="border-top: 4px solid ${color};">
+            <article class="emp-sector-card" style="border: 1px solid var(--v2-line); box-shadow: none;">
               <div class="emp-sector-card-top">
                 <div>
                   <div class="sector-title-wrap">
@@ -5334,11 +5360,11 @@ function renderEmployeeDetail(employeeId) {
 
   if (dailyLogsTable) {
     if (empMonthLogs.length === 0) {
-      dailyLogsTable.innerHTML = `<tr><td colspan="10" class="empty-cell">V tem mesecu (${monthLabel}) še ni zabeleženih delovnih ur za tega zaposlenega</td></tr>`;
+      dailyLogsTable.innerHTML = `<tr><td colspan="7" class="v2-empty">V tem mesecu (${monthLabel}) še ni zabeleženih delovnih ur za tega zaposlenega</td></tr>`;
     } else if (displayLogs.length === 0) {
       const selectedSecObj = state.sectors.find((s) => s.id === selectedSector) || Object.values(employee.sectors || {}).find((s) => s.sectorId === selectedSector);
       const selectedSecName = selectedSecObj?.name || selectedSecObj?.sectorName || "izbrani sektor";
-      dailyLogsTable.innerHTML = `<tr><td colspan="10" class="empty-cell">Za sektor »${escapeHtml(selectedSecName)}« v mesecu ${escapeHtml(monthLabel)} ni zabeleženih delovnih ur</td></tr>`;
+      dailyLogsTable.innerHTML = `<tr><td colspan="7" class="v2-empty">Za sektor »${escapeHtml(selectedSecName)}« v mesecu ${escapeHtml(monthLabel)} ni zabeleženih delovnih ur</td></tr>`;
     } else {
       const sortedLogs = [...displayLogs].sort((a, b) => b.date.localeCompare(a.date));
       dailyLogsTable.innerHTML = sortedLogs
@@ -5376,6 +5402,15 @@ function renderEmployeeDetail(employeeId) {
 
           const badgesHTML = badges.length > 0 ? `<div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;">${badges.join("")}</div>` : "";
 
+          const shortT = (t) => String(t || "").replace(/^0(\d)/, "$1");
+          const timeShort = log.startTime && log.endTime ? `${shortT(log.startTime)}–${shortT(log.endTime)}` : "Čas ni vpisan";
+          const earnSub = [
+            log.isFixed ? "fiksno" : (log.rate > 0 ? `${currency.format(log.rate)}/h` : ""),
+            (log.travelExpenses || 0) > 0 ? `potni ${currency.format(log.travelExpenses)}` : "",
+          ].filter(Boolean).join(" · ");
+          const earnMain = log.isFixed
+            ? (log.travelExpenses > 0 ? currency.format(log.travelExpenses) : `<span class="v2-muted">v fiksni plači</span>`)
+            : currency.format(log.earnings);
           return `
             <tr>
               <td>
@@ -5383,25 +5418,20 @@ function renderEmployeeDetail(employeeId) {
                 ${badgesHTML}
               </td>
               <td>
-                <span class="sector-code-badge" style="background-color: ${color}15; color: ${color}; border: 1px solid ${color}35;">
-                  <span class="sector-color-dot" style="background-color: ${color};"></span>
-                  ${escapeHtml(log.sectorName)}
-                </span>
+                <div>${timeShort}</div>
+                <div class="v2-person-sub"><span class="v2-dot" style="background:${color}"></span>${escapeHtml(log.sectorName)}</div>
               </td>
-              <td>${timeInterval}</td>
-              <td><strong>${number.format(log.hours)} h</strong></td>
-              <td>${log.isFixed ? `<span class="pay-type-badge pay-type-fixed" style="font-size: 10px; padding: 2px 6px;">Fiksno</span>` : `${currency.format(log.rate)}/h`}</td>
-              <td>${travelDisplay}</td>
-              <td><strong style="color: var(--primary-dark);">${log.isFixed ? (log.travelExpenses > 0 ? currency.format(log.travelExpenses) : `<span style="color: var(--muted); font-size: 11px;">(v fiksni plači)</span>`) : currency.format(log.earnings)}</strong></td>
-              <td>${log.note ? `<em>${escapeHtml(log.note)}</em>` : `<span style="color: var(--muted);">-</span>`}</td>
+              <td class="num"><strong>${number.format(log.hours)} h</strong></td>
+              <td class="num"><div class="v2-amount">${earnMain}</div>${earnSub ? `<div class="v2-amount-sub">${earnSub}</div>` : ""}</td>
+              <td>${log.note ? `<em>${escapeHtml(log.note)}</em>` : `<span class="v2-muted">–</span>`}</td>
               <td>${paidControl}</td>
-              <td style="text-align: center; white-space: nowrap;">
-                <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-                  <button type="button" class="ghost-button" onclick="openEditWorkLog('${log.id}', '${employee.id}')" style="padding: 4px 8px; font-size: 12px; color: var(--primary-dark); border-color: var(--line); background: #fff; border-radius: 6px;" title="Uredi ta vnos delovnih ur">
-                    ✏️
+              <td class="num" style="white-space: nowrap;">
+                <div class="v2-row-actions">
+                  <button type="button" class="v2-icon-btn" onclick="openEditWorkLog('${log.id}', '${employee.id}')" aria-label="Uredi vpis" title="Uredi vpis">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
-                  <button type="button" class="ghost-button" onclick="handleDeleteWorkLog('${log.id}', '${employee.id}')" style="padding: 4px 8px; font-size: 12px; color: #ef4444; border-color: #fecaca; background: #fff; border-radius: 6px;" title="Izbriši ta vnos delovnih ur">
-                    🗑️
+                  <button type="button" class="v2-icon-btn is-danger" onclick="handleDeleteWorkLog('${log.id}', '${employee.id}')" aria-label="Izbriši vpis" title="Izbriši vpis">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                   </button>
                 </div>
               </td>
@@ -5418,52 +5448,17 @@ window.openSettingsCategory = function (categoryKey) {
   try {
     sessionStorage.setItem("4p_selected_settings_category", categoryKey);
   } catch (e) { }
-
-  const hubContainer = $("#settingsCategoriesHub");
-  const detailContainer = $("#settingsCategoryDetail");
-  const catAccount = $("#settingsCatAccount");
-  const catOrg = $("#settingsCatOrganization");
-  const catSched = $("#settingsCatSchedule");
-  const catTitle = $("#settingsCategoryTitle");
-
-  if (hubContainer) hubContainer.hidden = true;
-  if (detailContainer) detailContainer.hidden = false;
-
-  if (catAccount) catAccount.style.display = categoryKey === "account" ? "grid" : "none";
-  if (catOrg) catOrg.style.display = categoryKey === "organization" ? "grid" : "none";
-  if (catSched) catSched.style.display = categoryKey === "schedule" ? "grid" : "none";
-
-  const titles = {
-    account: {
-      name: "Račun",
-      desc: "Upravljanje profila podjetja in prijavnih podatkov",
-    },
-    organization: {
-      name: "Organizacija",
-      desc: "Statusi zaposlenih in delovni sektorji s povezovalnimi kodami",
-    },
-    schedule: {
-      name: "Urnik",
-      desc: "Hitre izbire delovnih izmen in povezava z Google ali Apple koledarjem",
-    },
-  };
-
-  const info = titles[categoryKey] || titles.account;
-  if (catTitle) catTitle.textContent = info.name;
-  $("#pageTitle").textContent = `Nastavitve · ${info.name}`;
-  if ($("#pageDescription")) {
-    $("#pageDescription").textContent = info.desc;
-    $("#pageDescription").style.display = "block";
-  }
-
-  // Preklopniki so v nastavitvah vedno skriti
-  setTopbarSwitcherVisibility($("#topbarYearSwitcher"), false);
-  setTopbarSwitcherVisibility($("#topbarMonthSwitcher"), false);
-  setTopbarSwitcherVisibility($("#topbarScheduleNavGroup"), false);
-
-  renderSettings();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  highlightSettingsTab(categoryKey);
+  const targets = { account: "#settingsGroupAccount", organization: "#settingsGroupOrganization", schedule: "#settingsGroupSchedule" };
+  const target = $(targets[categoryKey] || targets.account);
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
 };
+
+function highlightSettingsTab(categoryKey) {
+  document.querySelectorAll("[data-settings-tab]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.settingsTab === categoryKey);
+  });
+}
 
 function setTopbarSwitcherVisibility(el, isVisible) {
   if (!el) return;
@@ -5476,20 +5471,11 @@ function setTopbarSwitcherVisibility(el, isVisible) {
 }
 
 function syncSwitcherLocation() {
+  // Od prenove 2026-12 preklopnik meseca vedno ostane v zgornji vrstici (tudi na telefonu).
   const switchersGroup = $("#headerSwitchersGroup");
-  const mobileSlot = $("#mobileSwitchersSlot");
   const desktopSlot = $("#desktopSwitchersSlot");
-  if (!switchersGroup || !mobileSlot || !desktopSlot) return;
-
-  const isMobile = window.innerWidth <= 900;
-  if (isMobile) {
-    if (mobileSlot.firstElementChild !== switchersGroup) {
-      mobileSlot.appendChild(switchersGroup);
-    }
-  } else {
-    if (desktopSlot.firstElementChild !== switchersGroup) {
-      desktopSlot.appendChild(switchersGroup);
-    }
+  if (switchersGroup && desktopSlot && desktopSlot.firstElementChild !== switchersGroup) {
+    desktopSlot.appendChild(switchersGroup);
   }
 }
 
@@ -5498,24 +5484,7 @@ window.closeSettingsCategory = function () {
   try {
     sessionStorage.removeItem("4p_selected_settings_category");
   } catch (e) { }
-
-  const hubContainer = $("#settingsCategoriesHub");
-  const detailContainer = $("#settingsCategoryDetail");
-  if (hubContainer) hubContainer.hidden = false;
-  if (detailContainer) detailContainer.hidden = true;
-
-  $("#pageTitle").textContent = "Nastavitve";
-  if ($("#pageDescription")) {
-    $("#pageDescription").textContent = "Izberite kategorijo za urejanje nastavitev vašega podjetja in aplikacije.";
-    $("#pageDescription").style.display = "block";
-  }
-
-  // Preklopniki so v nastavitvah vedno skriti
-  setTopbarSwitcherVisibility($("#topbarYearSwitcher"), false);
-  setTopbarSwitcherVisibility($("#topbarMonthSwitcher"), false);
-  setTopbarSwitcherVisibility($("#topbarScheduleNavGroup"), false);
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  highlightSettingsTab(null);
 };
 
 function renderSettings() {
@@ -6270,26 +6239,21 @@ function renderSectorEmployeeRow(employee, sectorId, monthKey) {
   const payIndicatorHTML = renderPaymentStatusIndicator(employee);
 
   return `
-    <tr class="clickable-employee-row" onclick="openEmployeeDetail('${employee.id}', '${sectorId}', true)">
+    <tr class="v2-click" style="cursor:pointer;" onclick="openEmployeeDetail('${employee.id}', '${sectorId}', true)">
       <td>
-        <div class="person">
-          <span class="avatar">${initials(employee.name)}</span>
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <strong>${escapeHtml(employee.name)}</strong>
-            ${payIndicatorHTML}
+        <div class="v2-person">
+          <span class="v2-avatar">${initials(employee.name)}</span>
+          <div>
+            <div class="v2-person-name" style="display:flex;align-items:center;gap:6px;">${escapeHtml(employee.name)} ${payIndicatorHTML}</div>
+            <div class="v2-person-sub" style="${employee.isDisconnected ? "color:#b91c1c;" : ""}">${escapeHtml(status)}</div>
           </div>
         </div>
       </td>
-      <td>
-        <span class="chip" style="background: ${employee.isDisconnected ? '#fef2f2' : 'var(--primary-light)'}; color: ${employee.isDisconnected ? '#dc2626' : 'var(--primary-dark)'}; font-size: 11px; padding: 2px 8px;">
-          ● ${status}
-        </span>
-      </td>
-      <td>${number.format(hours)} h</td>
-      <td>${rateDisplay}</td>
-      <td>${travelDisplay}</td>
-      <td><strong>${currency.format(earnings)}</strong></td>
-      <td>${paidControl}</td>
+      <td class="num">${number.format(hours)} h</td>
+      <td class="num">${rateDisplay}</td>
+      <td class="num">${travelDisplay}</td>
+      <td class="num"><strong>${currency.format(earnings)}</strong></td>
+      <td class="num">${paidControl}</td>
     </tr>
   `;
 }
@@ -6309,48 +6273,17 @@ window.openSectorDetail = function (sectorId) {
   try {
     sessionStorage.setItem("4p_selected_sector_id", sectorId);
   } catch (e) { }
-
   const filterEl = $("#sectorDetailEmployeeFilter");
   if (filterEl) filterEl.value = "all";
-
-  switchView("sectors");
-  const listContainer = $("#sectorsListContainer");
-  const detailContainer = $("#sectorDetailContainer");
-  const addSectorBtn = $("#openSectorModal");
-  const pageDesc = $("#pageDescription");
-
-  if (listContainer) listContainer.hidden = true;
-  if (detailContainer) detailContainer.hidden = false;
-  if (addSectorBtn) addSectorBtn.style.display = "none";
-  if (pageDesc) pageDesc.style.display = "none";
-
-  renderSectorDetail(sectorId);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (state.activeView !== "sectors") switchView("sectors");
+  else renderSectors();
+  const detail = $("#sectorDetailContainer");
+  if (detail && window.innerWidth <= 900) detail.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
 window.closeSectorDetail = function () {
-  state.selectedSectorId = null;
-  try {
-    sessionStorage.removeItem("4p_selected_sector_id");
-  } catch (e) { }
-
-  $("#pageTitle").textContent = "Sektorji";
-
-  const listContainer = $("#sectorsListContainer");
-  const detailContainer = $("#sectorDetailContainer");
-  const addSectorBtn = $("#openSectorModal");
-  const pageDesc = $("#pageDescription");
-
-  if (listContainer) listContainer.hidden = false;
-  if (detailContainer) detailContainer.hidden = true;
-  if (addSectorBtn) addSectorBtn.style.display = "inline-flex";
-  if (pageDesc) {
-    pageDesc.textContent = "Ustvari sektorje in spremljaj rezultate za vsak del podjetja.";
-    pageDesc.style.display = "block";
-  }
-
-  renderSectors();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const detail = $("#sectorDetailContainer");
+  if (detail) detail.hidden = true;
 };
 
 function renderSectorDetail(sectorId) {
@@ -6358,25 +6291,16 @@ function renderSectorDetail(sectorId) {
   const sector = state.sectors.find((item) => item.id === sectorId);
   if (!sector) return;
 
-  // Ime strani zamenjaj z imenom izbranega sektorja z barvno piko in kodo
-  $("#pageTitle").innerHTML = formatSectorPageTitle(sector);
 
   const stats = sectorStats(sector.id);
   const color = sector.color || "#56829d";
   const monthObj = activeMonth();
   const monthKey = monthObj.key;
 
-  const listContainer = $("#sectorsListContainer");
   const detailContainer = $("#sectorDetailContainer");
-  if (listContainer) listContainer.hidden = true;
   if (detailContainer) detailContainer.hidden = false;
 
-  const addSectorBtn = $("#openSectorModal");
-  if (addSectorBtn) addSectorBtn.style.display = "none";
-  const pageDesc = $("#pageDescription");
-  if (pageDesc) pageDesc.style.display = "none";
-
-  $("#sectorDetailTitle").textContent = "Delovni zapisi zaposlenih";
+  $("#sectorDetailTitle").innerHTML = `<span class="v2-sector-name"><span class="v2-dot" style="width:10px;height:10px;background:${color};"></span>${escapeHtml(sector.name)} · ${escapeHtml(SLO_MONTH_NAMES[monthObj.month])}</span>`;
   if ($("#sectorDetailActiveMonth")) {
     $("#sectorDetailActiveMonth").textContent = monthObj.label;
   }
@@ -6449,9 +6373,9 @@ function renderSectorDetail(sectorId) {
     }
   }
 
-  $("#sectorDetailSubtitle").innerHTML = selectedEmpId === "all"
-    ? `<strong style="color: var(--primary);">${escapeHtml(monthObj.label)}</strong> · ${formatEmployeeCount(stats.employees)} · ${number.format(stats.hours)} h · ${currency.format(stats.earnings)}${stats.travelExpenses > 0 ? ` (vključuje ${currency.format(stats.travelExpenses)} potnih stroškov)` : ""}${sector.notes ? ` · ${escapeHtml(sector.notes)}` : ""}`
-    : `<strong style="color: var(--primary);">${escapeHtml(monthObj.label)}</strong> · <strong>${displayedEmployees[0]?.name || ""}</strong> · ${number.format(dispHours)} h · ${currency.format(dispEarnings)}${dispTravel > 0 ? ` (vključuje ${currency.format(dispTravel)} potnih stroškov)` : ""}`;
+  $("#sectorDetailSubtitle").textContent = selectedEmpId === "all"
+    ? `${formatEmployeeCount(stats.employees)} · ${number.format(stats.hours)} h · ${currency.format(stats.earnings)}${sector.notes ? ` · ${sector.notes}` : ""}`
+    : `${displayedEmployees[0]?.name || ""} · ${number.format(dispHours)} h · ${currency.format(dispEarnings)}`;
 
   // Posodobi metrike za izbrani mesec
   if ($("#sectorDetailTotalHours")) {
@@ -6480,7 +6404,7 @@ function renderSectorDetail(sectorId) {
   }
 
   if (displayedEmployees.length === 0) {
-    $("#sectorDetailRows").innerHTML = `<tr><td colspan="7" class="empty-cell">V tem sektorju še ni zaposlenih</td></tr>`;
+    $("#sectorDetailRows").innerHTML = `<tr><td colspan="6" class="v2-empty">V tem sektorju še ni zaposlenih</td></tr>`;
   } else {
     $("#sectorDetailRows").innerHTML = displayedEmployees
       .map((employee) => renderSectorEmployeeRow(employee, sector.id, monthKey))
@@ -6611,9 +6535,10 @@ function renderSchedule() {
     periodShifts = filteredShifts.filter((s) => s.date.startsWith(monthKey));
   } else {
     const { monday, sunday, days } = getWeekBoundaries(schedDate);
-    const mStr = `${monday.getDate()}. ${SLO_MONTH_NAMES[monday.getMonth()].slice(0, 3)}.`;
-    const sStr = `${sunday.getDate()}. ${SLO_MONTH_NAMES[sunday.getMonth()].slice(0, 3)}. ${sunday.getFullYear()}`;
-    const periodLabel = `${mStr} – ${sStr}`;
+    const mon3 = (d) => SLO_MONTH_NAMES[d.getMonth()].slice(0, 3).toLowerCase();
+    const periodLabel = monday.getMonth() === sunday.getMonth()
+      ? `${monday.getDate()}.–${sunday.getDate()}. ${mon3(sunday)} ${sunday.getFullYear()}`
+      : `${monday.getDate()}. ${mon3(monday)} – ${sunday.getDate()}. ${mon3(sunday)} ${sunday.getFullYear()}`;
     if ($("#schedulePeriodTitle")) $("#schedulePeriodTitle").textContent = periodLabel;
     renderScheduleWeekView(container, days, filteredShifts);
 
@@ -6953,6 +6878,13 @@ function renderScheduleMonthView(container, dateObj, shifts) {
       `);
     });
 
+    // Pike za telefon (barva sektorja; oranžna za odprto izmeno)
+    const dotColors = [];
+    regularDayShifts.forEach((sh) => { const c = sh.color || "#56829d"; if (!dotColors.includes(c)) dotColors.push(c); });
+    if (dayOpenShifts.length > 0) dotColors.push("#d97706");
+    if (hasAbsence) dotColors.push("#16a34a");
+    const dotsHtml = dotColors.length ? `<span class="v2-cell-dots">${dotColors.slice(0, 4).map((c) => `<i style="background:${c}"></i>`).join("")}</span>` : "";
+
     const MAX_VISIBLE_ITEMS = 4;
     let visibleItemsHtml = "";
     if (cellItems.length <= MAX_VISIBLE_ITEMS) {
@@ -6982,6 +6914,7 @@ function renderScheduleMonthView(container, dateObj, shifts) {
         <div class="schedule-cell-shifts-wrap">
           ${visibleItemsHtml}
         </div>
+        ${dotsHtml}
       </div>
     `;
   }
@@ -7012,178 +6945,124 @@ function renderScheduleMonthView(container, dateObj, shifts) {
 function renderScheduleWeekView(container, days, shifts) {
   const todayStr = formatLocalDate(new Date());
   const enrichedOpenShifts = getEnrichedOpenShifts();
+  const sectorFilter = state.scheduleSectorFilter && state.scheduleSectorFilter !== "all" ? state.scheduleSectorFilter : null;
+  const empFilter = state.scheduleEmployeeFilter && state.scheduleEmployeeFilter !== "all" ? state.scheduleEmployeeFilter : null;
+  const shortT = (t) => String(t || "").replace(/^0(\d)/, "$1").replace(/:00$/, "");
+  const firstName = (n) => String(n || "").split(" ")[0];
 
-  const shiftsByDate = new Map();
-  shifts.forEach((shift) => {
-    if (!shiftsByDate.has(shift.date)) shiftsByDate.set(shift.date, []);
-    shiftsByDate.get(shift.date).push(shift);
+  const dayStrs = days.map((dt) => formatLocalDate(dt));
+  const weekShifts = shifts.filter((s) => dayStrs.includes(s.date));
+
+  const openByDate = new Map();
+  enrichedOpenShifts.forEach((os) => {
+    if (!dayStrs.includes(os.date)) return;
+    if (sectorFilter && os.sectorId !== sectorFilter) return;
+    if (empFilter && !(os.signups || []).some((su) => su.userId === empFilter)) return;
+    if (!openByDate.has(os.date)) openByDate.set(os.date, []);
+    openByDate.get(os.date).push(os);
   });
+  const regular = weekShifts.filter((s) => !isShiftFromOpenShift(s, openByDate.get(s.date) || []));
 
-  let html = `<div class="cal-week-grid">`;
+  // Vrstice: zaposleni z izmenami v tednu + aktivni zaposleni (glede na filtre)
+  const rowIds = new Set(regular.map((s) => s.userId));
+  state.employees
+    .filter((e) => !e.isDisconnected && !e.isInvited)
+    .filter((e) => !empFilter || e.id === empFilter)
+    .filter((e) => !sectorFilter || Boolean(e.sectors?.[sectorFilter]))
+    .forEach((e) => rowIds.add(e.id));
+  if (empFilter) [...rowIds].forEach((id) => { if (id !== empFilter) rowIds.delete(id); });
+  const rows = [...rowIds].map((id) => {
+    const emp = state.employees.find((e) => e.id === id);
+    const any = regular.find((s) => s.userId === id);
+    const name = emp?.name || any?.userName || "Zaposleni";
+    const secName = (emp ? Object.values(emp.sectors || {}).map((x) => x.sectorName).filter(Boolean)[0] : null) || any?.sectorName || "";
+    const hours = regular.filter((s) => s.userId === id).reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
+    return { id, name, secName, hours };
+  }).sort((a, b) => a.name.localeCompare(b.name, "sl"));
 
-  days.forEach((dayDate, idx) => {
-    const y = dayDate.getFullYear();
-    const m = String(dayDate.getMonth() + 1).padStart(2, "0");
-    const d = String(dayDate.getDate()).padStart(2, "0");
-    const dateStr = `${y}-${m}-${d}`;
-    const dayShifts = shiftsByDate.get(dateStr) || [];
-    const isToday = dateStr === todayStr;
+  const absencesFor = (dateStr) => getAbsencesForDate(dateStr).filter((ab) => !empFilter || ab.userId === empFilter);
+  const hasOpenWeek = [...openByDate.values()].some((list) => list.length > 0);
 
-    const openShiftsForDay = enrichedOpenShifts
-      .filter((os) => {
-        if (os.date !== dateStr) return false;
-        if (state.scheduleSectorFilter && state.scheduleSectorFilter !== "all" && os.sectorId !== state.scheduleSectorFilter) return false;
-        if (state.scheduleEmployeeFilter && state.scheduleEmployeeFilter !== "all") {
-          const isSignedUp = (os.signups || []).some((su) => su.userId === state.scheduleEmployeeFilter);
-          if (!isSignedUp) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+  const shiftPill = (s) => {
+    const color = s.color || "#56829d";
+    return `<button type="button" class="v2-pill" style="background:${color}1f;color:#0f172a;box-shadow:inset 3px 0 0 ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="${escapeHtml(s.userName)} · ${escapeHtml(s.sectorName)} (${s.startTime}–${s.endTime})">${shortT(s.startTime)}–${shortT(s.endTime)}<small>${escapeHtml(s.sectorName || "")}</small></button>`;
+  };
+  const openPill = (os) => {
+    const cnt = os.signups ? os.signups.length : 0;
+    return `<button type="button" class="v2-pill v2-pill-open" onclick="event.stopPropagation(); openOpenShiftDetailsModal('${os.id}')">${shortT(os.startTime)}–${shortT(os.endTime)}<small>${escapeHtml(os.sectorName || "Odprta")} · ${cnt}/${os.requiredSpots}</small></button>`;
+  };
 
-    const regularDayShifts = dayShifts
-      .filter((s) => !isShiftFromOpenShift(s, openShiftsForDay))
-      .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
-
-    const totalDayHours =
-      regularDayShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0) +
-      openShiftsForDay.reduce((sum, os) => sum + ((os.signups ? os.signups.length : 0) * (Number(os.hours) || 0)), 0);
-
-    let openShiftsHtml = "";
-    if (openShiftsForDay.length > 0) {
-      openShiftsHtml = openShiftsForDay
-        .map((s) => {
-          const color = s.color || "#d97706";
-          const signupsCount = s.signups ? s.signups.length : 0;
-          const isFull = signupsCount >= s.requiredSpots;
-          const freeSpots = Math.max(0, s.requiredSpots - signupsCount);
-          return `
-            <article class="schedule-week-shift-card is-open-shift ${isFull ? "is-full" : ""}" style="--shift-accent: ${isFull ? "#10b981" : color};" onclick="event.stopPropagation(); openOpenShiftDetailsModal('${s.id}')">
-              <div class="schedule-week-shift-emp-row">
-                <span class="schedule-week-open-label">${escapeHtml(s.sectorName || "Odprta izmena")}</span>
-                <span class="schedule-open-spots-pill ${isFull ? "is-full" : ""}">${signupsCount}/${s.requiredSpots}</span>
-              </div>
-              <div class="schedule-week-card-mid">
-                <span class="schedule-week-time-text">${s.startTime} – ${s.endTime}</span>
-                <span class="schedule-week-hours-text">${number.format(s.hours)} h</span>
-              </div>
-              <div class="schedule-week-open-foot ${isFull ? "is-full" : ""}">
-                ${isFull ? "Zasedeno" : `Odprta · še ${freeSpots} ${getSpotsLabel(freeSpots)}`}
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-    }
-
-    const dayExtEvents = (state.showExternalEvents !== false && state.externalEvents)
-      ? [...state.externalEvents.filter((e) => e.date === dateStr)].sort((a, b) =>
-          (a.startTime || "").localeCompare(b.startTime || "")
-        )
-      : [];
-    let extEventsHtml = "";
-    if (dayExtEvents.length > 0) {
-      extEventsHtml = dayExtEvents
-        .map(
-          (ev) => `
-            <div class="cal-personal-event-chip is-week-card" onclick="event.stopPropagation();" title="Osebni dogodek: ${escapeHtml(ev.title)}">
-              <div class="cal-personal-week-head">Osebni dogodek</div>
-              <div class="cal-personal-week-title">${escapeHtml(ev.title)}</div>
-              <div class="cal-personal-week-time">${ev.startTime ? `${ev.startTime}${ev.endTime ? " – " + ev.endTime : ""}` : "Celodnevno"}</div>
-            </div>
-          `
-        )
-        .join("");
-    }
-
-    const dayAbsences = getAbsencesForDate(dateStr);
-    const hasAbsence = dayAbsences.length > 0;
-    let absencesWeekHtml = "";
-    if (hasAbsence) {
-      absencesWeekHtml = `
-        <div class="schedule-week-absences-section">
-          ${dayAbsences
-            .map(
-              (ab) => `
-            <div class="schedule-week-absence-card ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${escapeHtml(ab.userName)} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za urejanje.">
-              <div class="schedule-week-absence-top">
-                <strong class="schedule-week-absence-name">${escapeHtml(ab.userName)}</strong>
-                <span class="schedule-absence-tag">${getAbsenceTypeShortLabel(ab.type)}</span>
-              </div>
-              <div class="schedule-week-absence-sub">
-                ${ab.hoursPerDay} h · ${ab.payRatePercent} %${ab.note ? ` · ${escapeHtml(ab.note)}` : ""}
-              </div>
-            </div>
-          `
-            )
-            .join("")}
-        </div>
-      `;
-    }
-
-    let shiftsHtml = "";
-    if (regularDayShifts.length === 0 && openShiftsForDay.length === 0 && dayExtEvents.length === 0 && !hasAbsence) {
-      shiftsHtml = `<div class="cal-empty-day-placeholder">Brez vnosov</div>`;
-    } else {
-      shiftsHtml =
-        extEventsHtml +
-        openShiftsHtml +
-        regularDayShifts
-          .map((s) => {
-            const color = s.color || "#56829d";
-            const noteHtml = s.note ? renderShiftNoteSummaryHtml(s.note) : "";
-            return `
-            <article class="schedule-week-shift-card" style="--shift-accent: ${color}; border-left-color: ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="Kliknite za urejanje izmene">
-              <div class="schedule-week-shift-emp-row">
-                <div class="schedule-week-shift-emp">
-                  <span class="avatar schedule-week-avatar" style="background: ${color}18; color: ${color};">${initials(s.userName)}</span>
-                  <strong class="schedule-week-emp-name">${escapeHtml(s.userName)}</strong>
-                </div>
-                <span class="schedule-week-hours-pill">${number.format(s.hours)}h</span>
-              </div>
-
-              <div class="schedule-week-card-mid">
-                <span class="schedule-week-time-text">${s.startTime} – ${s.endTime}</span>
-                <span class="schedule-week-sector-text" style="color: ${color};">${escapeHtml(s.sectorName)}</span>
-              </div>
-
-              ${noteHtml ? `<div class="cal-shift-note-box">${noteHtml}</div>` : ""}
-            </article>
-          `;
-          })
-          .join("");
-    }
-
-    const holidayName = getSlovenianHolidayName(dateStr);
-    html += `
-      <div class="cal-week-col ${hasAbsence ? "has-absence" : ""} ${isToday ? "is-today" : ""} ${holidayName ? "is-holiday" : ""}" onclick="openDayDetailsModal('${dateStr}')">
-        <div class="cal-week-header ${isToday ? "is-today-header" : ""}">
-          <div class="cal-week-head-top">
-            <span class="cal-week-day-name">${SLO_DAY_HEADERS[idx]}</span>
-            ${isToday ? `<span class="today-indicator-pill">Danes</span>` : ""}
-          </div>
-          <div class="cal-week-date-row">
-            <div class="cal-week-date-left">
-              <span class="cal-week-date-num ${isToday ? "is-today-badge" : ""}">${dayDate.getDate()}. ${SLO_MONTH_NAMES[dayDate.getMonth()].slice(0, 3)}</span>
-              ${holidayName ? `<span class="cal-holiday-badge" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</span>` : ""}
-            </div>
-            ${totalDayHours > 0 ? `<span class="cal-week-hours-badge">${number.format(totalDayHours)} h</span>` : ""}
-          </div>
-        </div>
-        <div class="cal-week-body">
-          ${shiftsHtml}
-          ${absencesWeekHtml}
-          <button type="button" class="schedule-week-add-btn" onclick="event.stopPropagation(); openShiftModal(null, '${dateStr}')">
-            <span>+</span> Dodaj izmeno
-          </button>
-        </div>
-      </div>
-    `;
+  // --- Namizje: mreža zaposleni × dnevi ---
+  let html = `<div class="v2-week"><div class="v2-week-grid">`;
+  html += `<div class="v2-wk-name v2-wk-head"><small>Zaposleni</small></div>`;
+  days.forEach((dt, idx) => {
+    const ds = dayStrs[idx];
+    const hol = getSlovenianHolidayName(ds);
+    html += `<div class="v2-wk-head ${hol ? "is-holiday" : ""} ${ds === todayStr ? "is-today" : ""}" title="${hol ? escapeHtml(hol) : ""}" style="cursor:pointer;" onclick="openDayDetailsModal('${ds}')"><small>${SLO_DAY_HEADERS[idx]}${hol ? ` · ${escapeHtml(hol.length > 14 ? "Praznik" : hol)}` : ""}</small><b>${dt.getDate()}</b></div>`;
   });
+  if (hasOpenWeek) {
+    html += `<div class="v2-wk-name" style="background:#fffbeb;">Odprte izmene<small>Prijavi se lahko vsak</small></div>`;
+    dayStrs.forEach((ds) => {
+      html += `<div class="v2-wk-cell" style="background:#fffbeb;" onclick="openShiftModal(null, '${ds}', null, true)">${(openByDate.get(ds) || []).map(openPill).join("")}</div>`;
+    });
+  }
+  if (rows.length === 0) {
+    html += `<div class="v2-wk-name" style="grid-column: 1 / -1; color: var(--v2-muted); font-weight: 500;">V tem tednu ni izmen. Klikni + Nova izmena.</div>`;
+  }
+  rows.forEach((r) => {
+    html += `<div class="v2-wk-name">${escapeHtml(r.name)}<small>${number.format(r.hours)} h${r.secName ? ` · ${escapeHtml(r.secName)}` : ""}</small></div>`;
+    dayStrs.forEach((ds) => {
+      const hol = getSlovenianHolidayName(ds);
+      const cellShifts = regular.filter((s) => s.userId === r.id && s.date === ds).sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+      const abs = absencesFor(ds).filter((ab) => ab.userId === r.id);
+      const absHtml = abs.map((ab) => `<button type="button" class="v2-pill v2-pill-abs" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${ds}')">${escapeHtml(getAbsenceTypeShortLabel(ab.type))}</button>`).join("");
+      html += `<div class="v2-wk-cell ${hol ? "is-holiday" : ""}" title="Dodaj izmeno" onclick="openShiftModal(null, '${ds}')">${absHtml}${cellShifts.map(shiftPill).join("")}</div>`;
+    });
+  });
+  html += `</div></div>`;
 
+  // --- Telefon: trak z dnevi + seznam izmen izbranega dne ---
+  let selDay = state.scheduleMobileDay;
+  if (!selDay || !dayStrs.includes(selDay)) selDay = dayStrs.includes(todayStr) ? todayStr : dayStrs[0];
+  state.scheduleMobileDay = selDay;
+  html += `<div class="v2-week-mobile"><div class="v2-wm-days">`;
+  days.forEach((dt, idx) => {
+    const ds = dayStrs[idx];
+    const has = regular.some((s) => s.date === ds) || (openByDate.get(ds) || []).length > 0;
+    const hol = getSlovenianHolidayName(ds);
+    html += `<button type="button" class="v2-wm-day ${ds === selDay ? "is-selected" : ""} ${hol ? "is-holiday" : ""}" onclick="selectScheduleMobileDay('${ds}')" aria-pressed="${ds === selDay}"><small>${SLO_DAY_HEADERS[idx]}</small><b>${dt.getDate()}</b>${has ? "<i></i>" : "<i style='background:transparent'></i>"}</button>`;
+  });
   html += `</div>`;
+  const selIdx = dayStrs.indexOf(selDay);
+  const selDate = days[selIdx];
+  const selHol = getSlovenianHolidayName(selDay);
+  const selShifts = regular.filter((s) => s.date === selDay).sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+  const selOpen = openByDate.get(selDay) || [];
+  const selAbs = absencesFor(selDay);
+  const selHours = selShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
+  const shiftWord = (n) => (n === 1 ? "izmena" : n === 2 ? "izmeni" : n < 5 ? "izmene" : "izmen");
+  html += `<div class="v2-wm-head"><h3>${SLO_DAY_NAMES[selDate.getDay()]}, ${selDate.getDate()}. ${SLO_MONTH_NAMES[selDate.getMonth()].toLowerCase()}</h3><p style="${selHol ? "color:#9a3412;font-weight:600;" : ""}">${selHol ? `${escapeHtml(selHol)} · ` : ""}${selShifts.length} ${shiftWord(selShifts.length)} · ${number.format(selHours)} h${selOpen.length ? ` · ${selOpen.length} odprta` : ""}</p></div>`;
+  selOpen.forEach((os) => {
+    html += `<button type="button" class="v2-wm-item is-open" onclick="openOpenShiftDetailsModal('${os.id}')"><span class="v2-wm-time">${shortT(os.startTime)}<span>${shortT(os.endTime)}</span></span><span><strong>Odprta izmena</strong><br><span class="v2-small" style="color:inherit">${escapeHtml(os.sectorName || "")} · ${(os.signups || []).length}/${os.requiredSpots} prijavljenih</span></span></button>`;
+  });
+  selAbs.forEach((ab) => {
+    html += `<button type="button" class="v2-wm-item is-abs" onclick="openAbsenceModal('${ab.userId}', '${selDay}')"><span class="v2-wm-time">Ves dan</span><span><strong>${escapeHtml(ab.userName)}</strong><br><span class="v2-small">${escapeHtml(getAbsenceTypeLabel(ab.type))}</span></span></button>`;
+  });
+  selShifts.forEach((s) => {
+    html += `<button type="button" class="v2-wm-item" onclick="openShiftModal('${s.id}')"><span class="v2-wm-time">${shortT(s.startTime)}<span>${shortT(s.endTime)}</span></span><span><strong>${escapeHtml(s.userName)}</strong><br><span class="v2-small" style="display:inline-flex;align-items:center;gap:6px;"><span class="v2-dot" style="background:${s.color || "#56829d"}"></span>${escapeHtml(s.sectorName || "")} · ${number.format(s.hours)} h</span></span></button>`;
+  });
+  if (selShifts.length === 0 && selOpen.length === 0 && selAbs.length === 0) {
+    html += `<p class="v2-empty">Za ta dan ni izmen.</p>`;
+  }
+  html += `<button type="button" class="v2-btn v2-btn-ghost v2-wm-add" onclick="openShiftModal(null, '${selDay}')">+ Dodaj izmeno za ta dan</button></div>`;
+
   container.innerHTML = html;
 }
+
+window.selectScheduleMobileDay = function (dateStr) {
+  state.scheduleMobileDay = dateStr;
+  renderSchedule();
+};
 
 
 // Modal open/close and presets for Shift Planner
@@ -9917,7 +9796,7 @@ window.setTasksTab = function (tab) {
 function renderTasks() {
   if (!state.tasks) state.tasks = [];
   if (!state.tasksFilter) {
-    state.tasksFilter = { status: 'all', employee: 'all', search: '' };
+    state.tasksFilter = { status: 'active', employee: 'all', search: '' };
   }
 
   // Active employees set
@@ -9949,9 +9828,13 @@ function renderTasks() {
   if ($("#tabCountActive")) $("#tabCountActive").textContent = activeCount;
   if ($("#tabCountRecurring")) $("#tabCountRecurring").textContent = recurringCount;
   if ($("#tabCountCompleted")) $("#tabCountCompleted").textContent = completedCount;
+  document.querySelectorAll(".tasks-tab-btn").forEach((btn) => {
+    const cur = state.tasksFilter.status === "all" ? "active" : state.tasksFilter.status;
+    btn.classList.toggle("active", btn.dataset.taskTab === cur);
+  });
 
   // Filter tasks for the list
-  const statusFilter = state.tasksFilter.status || 'all';
+  const statusFilter = state.tasksFilter.status === 'all' ? 'active' : (state.tasksFilter.status || 'active');
   const employeeFilter = state.tasksFilter.employee || 'all';
   const searchLower = (state.tasksFilter.search || '').trim().toLowerCase();
 
@@ -10009,102 +9892,76 @@ function renderTasks() {
   }
 
   const todayIso = formatLocalDate(new Date());
+  const addDays = (iso, n) => {
+    const [y, m, d] = iso.split("-").map(Number);
+    return formatLocalDate(new Date(y, m - 1, d + n));
+  };
+  const tomorrowIso = addDays(todayIso, 1);
+  const weekEndIso = addDays(todayIso, 7);
+  const shortDate = (iso) => {
+    try {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${["ned", "pon", "tor", "sre", "čet", "pet", "sob"][dt.getDay()]} ${d}. ${m}.`;
+    } catch (e) {
+      return iso;
+    }
+  };
 
-  container.innerHTML = filteredTasks.map(task => {
+  const taskRow = (task) => {
     const isCompleted = !!(task.is_completed || task.completed);
     const isRecurring = !!task.is_recurring;
     const workerId = task.assigned_user_id || task.user_id;
-    const workerName = workerId ? empMap.get(workerId) || "Dodeljen delavec" : null;
-
-    let isOverdue = false;
-    if (!isCompleted && task.due_date && task.due_date < todayIso) {
-      isOverdue = true;
-    }
-
-    let dueDateStr = "";
-    if (task.due_date) {
-      try {
-        const [y, m, d] = task.due_date.split("-");
-        dueDateStr = `${parseInt(d, 10)}. ${parseInt(m, 10)}. ${y}`;
-        if (task.due_time) {
-          dueDateStr += ` ob ${task.due_time}`;
-        }
-      } catch (e) {
-        dueDateStr = task.due_date;
-      }
-    }
-
+    const workerName = workerId ? empMap.get(workerId) || "Dodeljen delavec" : "Vsi delavci";
+    const emp = workerId ? state.employees.find((e) => e.id === workerId) : null;
+    const sec = emp ? Object.values(emp.sectors || {})[0] : null;
+    const isOverdue = !isCompleted && task.due_date && task.due_date < todayIso;
+    const meta = [];
+    if (sec) meta.push(`<span class="v2-dot" style="background:${sec.color || "#56829d"}"></span>${escapeHtml(sec.sectorName || "")}`);
+    meta.push(escapeHtml(workerName));
+    if (task.location) meta.push(escapeHtml(task.location));
+    if (task.due_date && (statusFilter !== "active" || task.due_date > weekEndIso || task.due_date < todayIso)) meta.push(shortDate(task.due_date));
+    if (task.due_time) meta.push(`do ${escapeHtml(task.due_time)}`);
     return `
-      <div class="task-card ${isCompleted ? "completed" : ""} ${isRecurring ? "recurring" : ""}" id="taskCard_${escapeHtml(task.id)}">
-        <button type="button" class="task-checkbox-btn" onclick="toggleEmployerTask('${escapeHtml(task.id)}')" title="${isCompleted ? "Označi kot neopravljeno" : "Označi kot opravljeno"}">
-          ${isCompleted ? "✓" : ""}
-        </button>
-
-        <div class="task-card-body">
-          <div class="task-title-row" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-            <h4 class="task-title" style="margin: 0; font-size: 15px; font-weight: 700; ${isCompleted ? 'text-decoration: line-through; opacity: 0.75;' : ''}">${escapeHtml(task.title)}</h4>
-            ${isCompleted ? `
-              <span class="task-badge" style="background: #dcfce7; color: #15803d; font-weight: 700; border: 1px solid #bbf7d0; font-size: 11px;">
-                ✓ Opravljeno
-              </span>
-            ` : `
-              <span class="task-badge" style="background: #fef3c7; color: #b45309; font-weight: 700; border: 1px solid #fde68a; font-size: 11px;">
-                ⏳ Neopravljeno
-              </span>
-            `}
-          </div>
-          ${task.description ? `<p class="task-desc" style="margin: 4px 0 6px;">${escapeHtml(task.description)}</p>` : ""}
-
-          <div class="task-meta-row" style="margin-top: 6px;">
-            ${isRecurring ? `<span class="task-badge badge-recurring">🔁 Redna predloga</span>` : ""}
-            
-            ${workerName ? `
-              <span class="task-badge badge-worker" style="font-weight: 600; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;">
-                👤 Zadolžen: ${escapeHtml(workerName)}
-              </span>
-            ` : `
-              <span class="task-badge badge-worker" style="background: #f8fafc; color: #64748b;">
-                👥 Vsi delavci / Brez
-              </span>
-            `}
-
-            ${task.location ? `
-              <span class="task-badge badge-location">
-                📍 ${escapeHtml(task.location)}
-              </span>
-            ` : ""}
-
-            ${dueDateStr ? `
-              <span class="task-badge badge-date ${isOverdue ? "overdue" : ""}">
-                📅 ${isOverdue ? "Zamujeno: " : "Rok: "}${escapeHtml(dueDateStr)}
-              </span>
-            ` : ""}
-
-            ${task.shift_id ? `
-              <span class="task-badge" style="background: #eff6ff; color: #1d4ed8; font-weight: 600; border: 1px solid #bfdbfe;">
-                🗓️ Z izmene
-              </span>
-            ` : ""}
-          </div>
+      <div class="v2-task ${isCompleted ? "is-done" : ""}" id="taskCard_${escapeHtml(task.id)}">
+        <button type="button" class="v2-task-check" onclick="toggleEmployerTask('${escapeHtml(task.id)}')" aria-label="${isCompleted ? "Označi kot neopravljeno" : "Označi kot opravljeno"}: ${escapeHtml(task.title)}">${isCompleted ? "✓" : ""}</button>
+        <div class="v2-task-body">
+          <p class="v2-task-title">${escapeHtml(task.title)}</p>
+          ${task.description ? `<p class="v2-task-desc">${escapeHtml(task.description)}</p>` : ""}
+          <p class="v2-task-meta">${meta.join(" · ")}${isRecurring ? ` <span class="v2-tag">Redna</span>` : ""}${task.shift_id ? ` <span class="v2-tag">Z izmene</span>` : ""}${isOverdue ? ` <span class="v2-tag v2-tag-red">Zamujeno</span>` : ""}</p>
         </div>
-
-        <div class="task-actions">
-          <button type="button" class="task-action-btn" onclick="openTaskModalById('${escapeHtml(task.id)}')" title="Uredi nalogo">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-            </svg>
+        <div class="v2-task-actions">
+          <button type="button" class="v2-icon-btn" onclick="openTaskModalById('${escapeHtml(task.id)}')" aria-label="Uredi nalogo" title="Uredi nalogo">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
-          <button type="button" class="task-action-btn delete" onclick="confirmDeleteTask('${escapeHtml(task.id)}')" title="Izbriši nalogo">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
+          <button type="button" class="v2-icon-btn is-danger" onclick="confirmDeleteTask('${escapeHtml(task.id)}')" aria-label="Izbriši nalogo" title="Izbriši nalogo">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
       </div>
     `;
-  }).join("");
+  };
+
+  if (statusFilter === "active") {
+    const groups = [
+      { key: "overdue", label: "Zamujeno", test: (t) => t.due_date && t.due_date < todayIso },
+      { key: "today", label: `Danes · ${shortDate(todayIso)}`, test: (t) => t.due_date === todayIso },
+      { key: "tomorrow", label: `Jutri · ${shortDate(tomorrowIso)}`, test: (t) => t.due_date === tomorrowIso },
+      { key: "week", label: "Ta teden", test: (t) => t.due_date && t.due_date > tomorrowIso && t.due_date <= weekEndIso },
+      { key: "later", label: "Kasneje", test: (t) => t.due_date && t.due_date > weekEndIso },
+      { key: "none", label: "Brez roka", test: (t) => !t.due_date },
+    ];
+    const sorted = [...filteredTasks].sort((a, b) => String(a.due_date || "9999").localeCompare(String(b.due_date || "9999")) || String(a.due_time || "").localeCompare(String(b.due_time || "")));
+    container.innerHTML = groups
+      .map((g) => {
+        const list = sorted.filter(g.test);
+        if (list.length === 0) return "";
+        return `<p class="v2-task-group ${g.key === "overdue" ? "is-overdue" : ""}">${g.label}</p>${list.map(taskRow).join("")}`;
+      })
+      .join("");
+  } else {
+    container.innerHTML = filteredTasks.map(taskRow).join("");
+  }
 }
 
 window.openTaskModal = function (task = null, forceRecurring = false) {
@@ -10301,105 +10158,93 @@ function switchView(view, updateHash = true) {
     }
   } catch (e) { }
 
+  // Zapri mobilni meni ob vsaki menjavi sekcije
+  setMobileMenuOpen(false);
+
   document.querySelectorAll(".view").forEach((item) => item.classList.remove("active"));
-  document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
+  document.querySelectorAll(".v2-nav-item").forEach((item) => item.classList.remove("active"));
   $(`#${view}View`)?.classList.add("active");
-  $(`[data-view="${view}"]`)?.classList.add("active");
+  $(`.v2-nav-item[data-view="${view}"]`)?.classList.add("active");
 
   const viewTitles = {
     overview: "Overview",
     sectors: "Sektorji",
     employees: "Zaposleni",
-    schedule: "Urnik BETA",
-    tasks: "Naloge in zadolžitve",
-    exports: "Izvoz delovnih ur",
+    schedule: "Urnik",
+    tasks: "Naloge",
+    exports: "Izvoz ur",
     settings: "Nastavitve",
   };
-  const selectedSec = (view === "sectors" && state.selectedSectorId) ? state.sectors.find((s) => s.id === state.selectedSectorId) : null;
-  if (selectedSec) {
-    $("#pageTitle").innerHTML = formatSectorPageTitle(selectedSec);
-  } else {
-    $("#pageTitle").textContent = viewTitles[view] || $(`[data-view="${view}"] span:last-child`)?.textContent || "Dashboard";
-  }
+  const viewDescriptions = {
+    overview: "Ure in izplačila tvoje ekipe v izbranem mesecu",
+    sectors: "Kje nastajajo ure in stroški dela",
+    employees: "",
+    schedule: "",
+    tasks: "Kaj mora ekipa narediti ob izmenah",
+    exports: "Mesečni obračun ur, pripravljen za računovodstvo",
+    settings: "",
+  };
+  $("#pageTitle").textContent = viewTitles[view] || "Dashboard";
 
   const addSectorBtn = $("#openSectorModal");
   const pageDesc = $("#pageDescription");
+  if (pageDesc) {
+    pageDesc.textContent = viewDescriptions[view] || "";
+    pageDesc.style.display = "";
+  }
+  if (addSectorBtn) addSectorBtn.style.display = view === "sectors" ? "inline-flex" : "none";
 
-  // Switch between Year switcher (Overview), Month switcher (Employees, Sectors), Schedule nav group (Schedule), and Settings (none)
+  // En mesečni preklopnik za vse sekcije z mesečnimi podatki; Urnik ima svojo navigacijo
   const yearSwitcher = $("#topbarYearSwitcher");
   const monthSwitcher = $("#topbarMonthSwitcher");
   const scheduleNavGroup = $("#topbarScheduleNavGroup");
-
-  if (view === "employees" || view === "sectors") {
-    setTopbarSwitcherVisibility(yearSwitcher, false);
-    setTopbarSwitcherVisibility(monthSwitcher, true);
-    setTopbarSwitcherVisibility(scheduleNavGroup, false);
-  } else if (view === "schedule") {
-    setTopbarSwitcherVisibility(yearSwitcher, false);
-    setTopbarSwitcherVisibility(monthSwitcher, false);
-    setTopbarSwitcherVisibility(scheduleNavGroup, true);
-  } else if (view === "tasks" || view === "exports" || view === "settings") {
-    setTopbarSwitcherVisibility(yearSwitcher, false);
-    setTopbarSwitcherVisibility(monthSwitcher, false);
-    setTopbarSwitcherVisibility(scheduleNavGroup, false);
-  } else {
-    // overview
-    setTopbarSwitcherVisibility(yearSwitcher, true);
-    setTopbarSwitcherVisibility(monthSwitcher, false);
-    setTopbarSwitcherVisibility(scheduleNavGroup, false);
-  }
-  syncSwitcherLocation();
+  const usesMonth = ["overview", "sectors", "employees", "exports"].includes(view);
+  setTopbarSwitcherVisibility(yearSwitcher, false);
+  setTopbarSwitcherVisibility(monthSwitcher, usesMonth);
+  setTopbarSwitcherVisibility(scheduleNavGroup, view === "schedule");
 
   if (view === "sectors") {
     const listContainer = $("#sectorsListContainer");
-    const detailContainer = $("#sectorDetailContainer");
-    if (state.selectedSectorId) {
-      if (listContainer) listContainer.hidden = true;
-      if (detailContainer) detailContainer.hidden = false;
-      if (addSectorBtn) addSectorBtn.style.display = "none";
-      if (pageDesc) pageDesc.style.display = "none";
-    } else {
-      if (listContainer) listContainer.hidden = false;
-      if (detailContainer) detailContainer.hidden = true;
-      if (addSectorBtn) addSectorBtn.style.display = "inline-flex";
-      if (pageDesc) {
-        pageDesc.textContent = "Ustvari sektorje in spremljaj rezultate za vsak del podjetja.";
-        pageDesc.style.display = "block";
-      }
+    if (listContainer) listContainer.hidden = false;
+    renderSectors();
+  } else if (view === "employees") {
+    if (state.selectedEmployeeId && $("#employeeDetailContainer") && !$("#employeeDetailContainer").hidden) {
+      if (pageDesc) pageDesc.textContent = "";
     }
   } else if (view === "schedule") {
-    if (addSectorBtn) addSectorBtn.style.display = "none";
-    if (pageDesc) {
-      pageDesc.textContent = "Ustvarjanje in prilagajanje urnika delovnih izmen po delovnih mestih.";
-      pageDesc.style.display = "block";
-    }
     renderSchedule();
   } else if (view === "tasks") {
-    if (addSectorBtn) addSectorBtn.style.display = "none";
-    if (pageDesc) {
-      pageDesc.textContent = "Ustvarjanje in dodeljevanje nalog ter ponavljajočih se zadolžitev za zaposlene.";
-      pageDesc.style.display = "block";
-    }
     renderTasks();
   } else if (view === "exports") {
-    if (addSectorBtn) addSectorBtn.style.display = "none";
-    if (pageDesc) {
-      pageDesc.textContent = "Računovodski izvoz opravljenih ur, nadur, nedelj, praznikov, nočnega dela in odsotnosti (ZDR-1 / ZEPDSV-A).";
-      pageDesc.style.display = "block";
-    }
     renderExportsView();
   } else if (view === "settings") {
-    if (addSectorBtn) addSectorBtn.style.display = "none";
+    renderSettings();
     if (state.selectedSettingsCategory) {
-      window.openSettingsCategory(state.selectedSettingsCategory);
-    } else {
-      window.closeSettingsCategory();
+      highlightSettingsTab(state.selectedSettingsCategory);
     }
-  } else {
-    if (addSectorBtn) addSectorBtn.style.display = "none";
-    if (pageDesc) pageDesc.style.display = "none";
   }
 }
+
+// Mobilni meni (do 900 px): odpri / zapri celozaslonski seznam sekcij
+function setMobileMenuOpen(isOpen) {
+  document.body.classList.toggle("v2-menu-open", Boolean(isOpen));
+  const btn = $("#mobileMenuBtn");
+  if (btn) {
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    btn.setAttribute("aria-label", isOpen ? "Zapri meni" : "Odpri meni");
+  }
+}
+
+$("#mobileMenuBtn")?.addEventListener("click", () => {
+  setMobileMenuOpen(!document.body.classList.contains("v2-menu-open"));
+});
+
+// Meni "⋯" (details) se zapre ob kliku drugam
+document.addEventListener("click", (event) => {
+  document.querySelectorAll("details.v2-more[open]").forEach((d) => {
+    if (!d.contains(event.target)) d.removeAttribute("open");
+  });
+});
 
 function slugify(value) {
   return value
@@ -10514,9 +10359,6 @@ document.addEventListener("click", (event) => {
     if (nav.dataset.view === "employees" && state.selectedEmployeeId) {
       window.closeEmployeeDetail();
     }
-    if (nav.dataset.view === "sectors" && state.selectedSectorId) {
-      window.closeSectorDetail();
-    }
     if (nav.dataset.view === "settings") {
       window.closeSettingsCategory();
     }
@@ -10526,6 +10368,52 @@ document.addEventListener("click", (event) => {
   const sectorButton = event.target.closest("[data-sector-id]");
   if (sectorButton) window.openSectorDetail(sectorButton.dataset.sectorId);
 });
+
+// Označi / odznači celoten mesec zaposlenega kot izplačan (vsi sektorji in vsi vpisi ur v mesecu).
+// Uporabljajo jo gumbi "Označi izplačano" v Overview, profilu zaposlenega in stara stikala data-paid-id.
+window.setEmployeeMonthPaid = async function (empId, isPaid, monthKeyOverride = null) {
+  const monthKey = monthKeyOverride || activeMonth().key;
+  const employee = state.employees.find((item) => item.id === empId);
+  if (!employee) return;
+
+  if (!employee.paid) employee.paid = {};
+  employee.paid[monthKey] = isPaid;
+
+  const empMonthLogs = state.rawLogs.filter((l) => l.userId === empId && l.date.startsWith(monthKey));
+  empMonthLogs.forEach((l) => {
+    l.isPaid = isPaid;
+  });
+
+  const savedPayouts = loadSectorPayoutStatus();
+  savedPayouts[`emp_${empId}_${monthKey}`] = isPaid;
+  Object.values(employee.sectors || {}).forEach((sec) => {
+    if (!sec.paid) sec.paid = {};
+    sec.paid[monthKey] = isPaid;
+    savedPayouts[getSectorPayoutKey(empId, sec.sectorId, monthKey)] = isPaid;
+  });
+  saveSectorPayoutStatus(savedPayouts);
+
+  renderAll();
+  if (state.selectedEmployeeId === empId && typeof renderEmployeeDetail === "function") {
+    renderEmployeeDetail(empId);
+  }
+
+  if (supabaseClient && empMonthLogs.length > 0) {
+    try {
+      const logIds = empMonthLogs.map((l) => l.id);
+      const { error } = await supabaseClient
+        .from("work_logs")
+        .update({ is_paid: isPaid })
+        .in("id", logIds);
+      if (error) {
+        console.error("Napaka pri skupinskem shranjevanju izplačila:", error);
+        showToast("Izplačila ni bilo mogoče shraniti. Poskusi znova.", "error");
+      }
+    } catch (err) {
+      console.error("Exception pri skupinskem is_paid:", err);
+    }
+  }
+};
 
 document.addEventListener("change", async (event) => {
   // 1. Toggle single daily work log payment status
@@ -10577,49 +10465,10 @@ document.addEventListener("change", async (event) => {
   // 2. Toggle entire employee monthly payout status
   const paidToggle = event.target.closest("[data-paid-id]");
   if (paidToggle) {
-    const empId = paidToggle.dataset.paidId;
-    const isPaid = paidToggle.checked;
-    const monthKey = activeMonth().key;
-    const employee = state.employees.find((item) => item.id === empId);
-    if (!employee) return;
-
-    if (!employee.paid) employee.paid = {};
-    employee.paid[monthKey] = isPaid;
-
-    // Update all rawLogs for this employee in the active month
-    const empMonthLogs = state.rawLogs.filter((l) => l.userId === empId && l.date.startsWith(monthKey));
-    empMonthLogs.forEach((l) => {
-      l.isPaid = isPaid;
-    });
-
-    const savedPayouts = loadSectorPayoutStatus();
-    savedPayouts[`emp_${empId}_${monthKey}`] = isPaid;
-    Object.values(employee.sectors || {}).forEach((sec) => {
-      if (!sec.paid) sec.paid = {};
-      sec.paid[monthKey] = isPaid;
-      savedPayouts[getSectorPayoutKey(empId, sec.sectorId, monthKey)] = isPaid;
-    });
-    saveSectorPayoutStatus(savedPayouts);
-
-    renderAll();
-
-    if (supabaseClient && empMonthLogs.length > 0) {
-      try {
-        const logIds = empMonthLogs.map((l) => l.id);
-        const { error } = await supabaseClient
-          .from("work_logs")
-          .update({ is_paid: isPaid })
-          .in("id", logIds);
-
-        if (error) {
-          console.error("Napaka pri skupinskem shranjevanju izplačila:", error);
-        }
-      } catch (err) {
-        console.error("Exception pri skupinskem is_paid:", err);
-      }
-      return;
-    }
-
+    await window.setEmployeeMonthPaid(paidToggle.dataset.paidId, paidToggle.checked);
+    return;
+  }
+  {
     // 3. Toggle single employee sector monthly payout status
     const sectorPaidToggle = event.target.closest("[data-paid-sector-id]");
     if (sectorPaidToggle) {
@@ -12591,6 +12440,16 @@ function renderExportsView() {
   const view = $("#exportsView");
   if (!view) return;
   initExportDefaultsIfNeeded();
+  // Od prenove 2026-12 izvoz vedno sledi mesecu iz zgornjega preklopnika
+  if (exportState.year !== currentDate.getFullYear() || exportState.month !== currentDate.getMonth()) {
+    exportState.year = currentDate.getFullYear();
+    exportState.month = currentDate.getMonth();
+    syncExportMonthBounds();
+  }
+  const exportBtn = $("#exportAllPdfBtn");
+  if (exportBtn) exportBtn.textContent = `Prenesi izvoz za ${SLO_MONTH_NAMES[exportState.month].toLowerCase()}`;
+  if ($("#exportsTableTitle")) $("#exportsTableTitle").textContent = `Predogled · ${SLO_MONTH_NAMES[exportState.month]} ${exportState.year}`;
+  document.querySelectorAll("[data-export-format]").forEach((b) => b.classList.toggle("active", b.dataset.exportFormat === (exportState.format || "pdf")));
 
   const yearSelect = $("#exportYearSelect");
   const monthsGrid = $("#exportMonthsGrid");
@@ -12688,46 +12547,40 @@ function renderExportsView() {
 
   const subtitle = $("#exportsTableSubtitle");
   if (subtitle) {
-    subtitle.textContent = `Obdobje: ${report.periodLabel} · ${formatEmployeeCount(report.rows.length)} za izvoz računovodstvu.`;
+    subtitle.textContent = `${formatEmployeeCount(report.rows.length)} · ${report.workingDaysInPeriod} delovnih dni. Posameznika izvoziš z gumbom v vrstici.`;
   }
 
   const tbody = $("#exportsEmployeeTableBody");
   const tfoot = $("#exportsEmployeeTableFoot");
   if (!tbody) return;
 
+  const mobileList = $("#exportsMobileList");
   if (report.rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="13" class="empty-cell" style="padding: 36px 16px; text-align: center; color: var(--muted);">Ni zaposlenih ali zapisov za izbrano obdobje in filtre.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="v2-empty">Ni zaposlenih ali zapisov za izbrani mesec in filtre.</td></tr>`;
     if (tfoot) tfoot.innerHTML = "";
+    if (mobileList) mobileList.innerHTML = `<p class="v2-empty">Ni zapisov za izbrani mesec.</p>`;
     return;
   }
 
+  const fmtLabel = { pdf: "PDF", excel: "Excel", csv: "CSV" }[exportState.format || "pdf"];
   tbody.innerHTML = report.rows.map((r) => `
     <tr>
       <td>
-        <div class="exports-emp-cell">
-          <span class="exports-emp-name">${escapeHtml(r.name)}</span>
-          <span class="exports-emp-meta">${escapeHtml(r.status)} · ${r.dailyHours === 4 ? "20h/teden" : "40h/teden"}</span>
-        </div>
+        <div class="v2-person-name">${escapeHtml(r.name)}</div>
+        <div class="v2-person-sub">${escapeHtml(r.status)} · norma ${expFmtNum(r.normHours)} h</div>
       </td>
-      <td class="num">${expFmtNum(r.normHours)} h</td>
       <td class="num"><strong>${expFmtNum(r.totalHours)} h</strong></td>
       <td class="num">${expFmtNum(r.regularHours)} h</td>
       <td class="num" style="${r.overtimeHours > 0 ? "color:#b45309;font-weight:700;" : ""}">${expFmtNum(r.overtimeHours)} h</td>
-      <td class="num">${expFmtNum(r.sundayHours)} h<span class="exports-sub-detail">${formatSundayCount(r.sundayDays)}</span></td>
-      <td class="num">${expFmtNum(r.holidayHours)} h<span class="exports-sub-detail">${formatHolidayCount(r.holidayDays)}${r.holidayNotWorkedDays > 0 ? ` · nadom.: ${r.holidayNotWorkedDays}d` : ""}</span></td>
-      <td class="num" style="${r.nightHours > 0 ? "color:#6d28d9;font-weight:700;" : ""}">
-        ${expFmtNum(r.nightHours)} h${r.missingTimesCount > 0 ? `<span class="exports-row-warn" title="${r.missingTimesCount} vnosov nima vpisanega časa prihoda/odhoda">⚠</span>` : ""}
-      </td>
-      <td class="num">${expFmtNum(r.saturdayHours)} h<span class="exports-sub-detail">${r.saturdayDays} dni</span></td>
-      <td class="num">${r.vacationDays + r.sickDays + r.otherAbsenceDays} d<span class="exports-sub-detail">D:${r.vacationDays} (${expFmtNum(r.vacationHours)}h) · B:${r.sickDays} (${expFmtNum(r.sickHours)}h)</span></td>
-      <td class="num">${r.mealDays} / ${r.workedDays}<span class="exports-sub-detail">4+h / vseh dni</span></td>
+      <td class="num">${expFmtNum(r.sundayHours + r.saturdayHours + r.holidayHours)} h<span class="v2-sub">N ${expFmtNum(r.sundayHours)} · S ${expFmtNum(r.saturdayHours)} · P ${expFmtNum(r.holidayHours)}</span></td>
+      <td class="num">${expFmtNum(r.nightHours)} h${r.missingTimesCount > 0 ? ` <span title="${r.missingTimesCount} vnosov nima vpisanega časa prihoda/odhoda">⚠</span>` : ""}</td>
+      <td class="num">${r.vacationDays + r.sickDays + r.otherAbsenceDays} d<span class="v2-sub">D ${r.vacationDays} · B ${r.sickDays}</span></td>
+      <td class="num">${r.mealDays} dni</td>
       <td class="num">${expFmtNum(r.travelExpenses)} €</td>
-      <td class="actions-col">
-        <div class="exports-row-actions">
-          <button type="button" class="exports-row-btn" onclick="openExportPreviewModal('${escapeHtml(r.employeeId)}')" title="Predogled celotne evidence">Predogled</button>
-          <button type="button" class="exports-row-btn is-primary" onclick="exportHoursPdf('${escapeHtml(r.employeeId)}')" title="Izvozi PDF / Natisni za zaposlenega">PDF</button>
-          <button type="button" class="exports-row-btn" onclick="exportHoursExcel('${escapeHtml(r.employeeId)}')" title="Izvozi Excel (.xls) za zaposlenega">Excel</button>
-          <button type="button" class="exports-row-btn" onclick="exportHoursCsvSummary('${escapeHtml(r.employeeId)}')" title="Izvozi CSV za zaposlenega">CSV</button>
+      <td class="num">
+        <div class="v2-row-actions">
+          <button type="button" class="v2-btn v2-btn-ghost v2-btn-sm" onclick="openExportPreviewModal('${escapeHtml(r.employeeId)}')">Predogled</button>
+          <button type="button" class="v2-icon-btn" onclick="exportWithSelectedFormat('${escapeHtml(r.employeeId)}')" aria-label="Prenesi ${fmtLabel} za ${escapeHtml(r.name)}" title="Prenesi ${fmtLabel}">↓</button>
         </div>
       </td>
     </tr>
@@ -12736,23 +12589,47 @@ function renderExportsView() {
   if (tfoot) {
     tfoot.innerHTML = `
       <tr>
-        <td>SKUPAJ PODJETJE (${t.employeesCount})</td>
-        <td class="num">${expFmtNum(t.normHours)} h</td>
+        <td>Skupaj (${t.employeesCount})</td>
         <td class="num">${expFmtNum(t.totalHours)} h</td>
         <td class="num">${expFmtNum(t.regularHours)} h</td>
         <td class="num">${expFmtNum(t.overtimeHours)} h</td>
-        <td class="num">${expFmtNum(t.sundayHours)} h</td>
-        <td class="num">${expFmtNum(t.holidayHours)} h</td>
+        <td class="num">${expFmtNum(t.sundayHours + t.saturdayHours + t.holidayHours)} h</td>
         <td class="num">${expFmtNum(t.nightHours)} h</td>
-        <td class="num">${expFmtNum(t.saturdayHours)} h</td>
         <td class="num">${t.vacationDays + t.sickDays + t.otherAbsenceDays} d</td>
-        <td class="num">${t.mealDays} / ${t.workedDays}</td>
+        <td class="num">${t.mealDays} dni</td>
         <td class="num">${expFmtNum(t.travelExpenses)} €</td>
-        <td class="actions-col"></td>
+        <td class="num"></td>
       </tr>
     `;
   }
+
+  if (mobileList) {
+    mobileList.innerHTML = report.rows.map((r) => `
+      <div class="v2-e-row">
+        <div>
+          <p class="v2-e-name">${escapeHtml(r.name)} · ${expFmtNum(r.totalHours)} h</p>
+          <p class="v2-e-detail">Redne ${expFmtNum(r.regularHours)} · nadure ${expFmtNum(r.overtimeHours)} · ned./sob./praz. ${expFmtNum(r.sundayHours + r.saturdayHours + r.holidayHours)}<br>Malica ${r.mealDays} dni${r.vacationDays + r.sickDays > 0 ? ` · dopust ${r.vacationDays}, boln. ${r.sickDays}` : ""}${r.travelExpenses > 0 ? ` · potni ${expFmtNum(r.travelExpenses)} €` : ""}</p>
+        </div>
+        <button type="button" class="v2-icon-btn" style="width:44px;height:44px;flex-shrink:0;" onclick="exportWithSelectedFormat('${escapeHtml(r.employeeId)}')" aria-label="Prenesi ${fmtLabel} za ${escapeHtml(r.name)}">↓</button>
+      </div>
+    `).join("") + `<div class="v2-m-total"><span>Skupaj</span><span>${expFmtNum(t.totalHours)} h</span></div>`;
+  }
 }
+
+// Izbira formata izvoza (prenova 2026-12)
+window.setExportFormat = function (format) {
+  exportState.format = ["pdf", "excel", "csv"].includes(format) ? format : "pdf";
+  renderExportsView();
+};
+
+window.exportWithSelectedFormat = function (employeeId = null) {
+  const fmt = exportState.format || "pdf";
+  if (fmt === "excel") return window.exportHoursExcel(employeeId);
+  if (fmt === "csv") {
+    return exportState.includeDailyLog ? window.exportHoursCsvDaily(employeeId) : window.exportHoursCsvSummary(employeeId);
+  }
+  return window.exportHoursPdf(employeeId);
+};
 
 // Event listeners for Export filters
 $("#exportYearSelect")?.addEventListener("change", (e) => {

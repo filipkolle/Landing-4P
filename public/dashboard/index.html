@@ -20,7 +20,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=94" />
+  <link rel="stylesheet" href="styles.css?v=95" />
+  <link rel="stylesheet" href="styles-v2.css?v=8" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0/dist/umd/supabase.min.js"
     integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB"
     crossorigin="anonymous"></script>
@@ -135,360 +136,213 @@
     </div>
   </div>
 
-  <!-- 2. Main Dashboard Shell -->
-  <div class="shell" id="appShell" hidden style="display: none;">
-    <aside class="sidebar" aria-label="Glavna navigacija">
-      <div class="brand">
-        <img src="logo.png" alt="4P Logo" class="brand-logo" />
-        <div>
-          <p class="brand-title">Dashboard</p>
-          <p class="brand-subtitle">Delovne ure in izplačila</p>
+  <!-- 2. Main Dashboard Shell (prenova 2026-12) -->
+  <div class="v2-shell" id="appShell" hidden style="display: none;">
+    <aside class="v2-sidebar" aria-label="Glavna navigacija">
+      <div class="v2-brand-row">
+        <div class="v2-brand">
+          <img src="logo.png" alt="Finance 4P" class="v2-brand-logo" />
+          <div>
+            <p class="v2-brand-title">Dashboard</p>
+            <p class="v2-brand-sub">Finance 4P</p>
+          </div>
         </div>
+        <button type="button" class="v2-menu-btn" id="mobileMenuBtn" aria-label="Odpri meni" aria-expanded="false" aria-controls="v2Drawer">
+          <svg class="v2-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <svg class="v2-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
       </div>
 
-      <!-- Mobilna reža za preklopnik v headerju -->
-      <div class="mobile-switchers-slot" id="mobileSwitchersSlot"></div>
-
-      <nav class="nav">
-        <button class="nav-item active" data-view="overview" type="button">
-          <span class="icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            </svg>
-          </span>
-          <span>Overview</span>
-        </button>
-        <button class="nav-item" data-view="sectors" type="button">
-          <span class="icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-              <polyline points="2 17 12 22 22 17"></polyline>
-              <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-          </span>
-          <span>Sektorji</span>
-        </button>
-        <button class="nav-item" data-view="employees" type="button">
-          <span class="icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-          </span>
-          <span>Zaposleni</span>
-        </button>
-        <button class="nav-item" data-view="schedule" type="button">
-          <span class="icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-          </span>
-          <span style="display: flex; align-items: center; gap: 6px;">Urnik <span class="beta-badge">BETA</span></span>
-        </button>
-        <button class="nav-item" data-view="tasks" type="button">
-          <span class="icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 11l3 3L22 4"></path>
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-            </svg>
-          </span>
-          <span>Naloge</span>
-        </button>
-        <button class="nav-item" data-view="exports" type="button">
-          <span class="icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="12" y1="18" x2="12" y2="12"></line>
-              <polyline points="9 15 12 18 15 15"></polyline>
-            </svg>
-          </span>
-          <span>Izvoz ur</span>
-        </button>
-        <button class="nav-item" data-view="settings" type="button">
-          <span class="icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
-              </path>
-            </svg>
-          </span>
-          <span>Nastavitve</span>
-        </button>
-      </nav>
-
-      <div class="company-card">
-        <p class="label">Podjetje</p>
-        <h2 id="sidebarCompany">-</h2>
-        <p class="company-user-email" id="sidebarUserEmail">-</p>
-        <p id="sidebarStats">0 sektorjev · 0 zaposlenih</p>
-        <div class="sidebar-company-code-badge" id="sidebarCompanyCodeBadge">
-          <div class="sidebar-code-info">
-            <span class="sidebar-code-label">Koda podjetja:</span>
-            <strong id="sidebarCompanyCode" class="sidebar-code-val">-----</strong>
-          </div>
-          <button type="button" class="sidebar-copy-code-btn" onclick="copyCompanyConnectCode()"
-            title="Kopiraj kodo vašega podjetja">
-            <span>📋</span> Kopiraj
+      <div class="v2-drawer" id="v2Drawer">
+        <nav class="v2-nav">
+          <button class="v2-nav-item active" data-view="overview" type="button">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Overview</span>
           </button>
+          <button class="v2-nav-item" data-view="sectors" type="button">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Sektorji</span>
+          </button>
+          <button class="v2-nav-item" data-view="employees" type="button">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Zaposleni</span>
+          </button>
+          <button class="v2-nav-item" data-view="schedule" type="button">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Urnik</span><span class="v2-beta">BETA</span>
+          </button>
+          <button class="v2-nav-item" data-view="tasks" type="button">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Naloge</span>
+          </button>
+          <button class="v2-nav-item" data-view="exports" type="button">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Izvoz ur</span>
+          </button>
+          <button class="v2-nav-item" data-view="settings" type="button">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Nastavitve</span>
+          </button>
+        </nav>
+
+        <div class="v2-company-card">
+          <div>
+            <p class="v2-company-name" id="sidebarCompany">-</p>
+            <p class="v2-company-email" id="sidebarUserEmail">-</p>
+          </div>
+          <div class="v2-code-box" id="sidebarCompanyCodeBadge">
+            <div>
+              <p class="v2-code-label">Koda podjetja</p>
+              <p class="v2-code-val" id="sidebarCompanyCode">-----</p>
+            </div>
+            <button type="button" class="v2-code-copy" onclick="copyCompanyConnectCode()" aria-label="Kopiraj kodo podjetja" title="Kopiraj kodo podjetja">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <button type="button" class="v2-logout" id="logoutBtn">Odjava</button>
         </div>
-        <button type="button" class="logout-btn" id="logoutBtn">
-          <span style="display: inline-flex; align-items: center; justify-content: center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-          </span>
-          <span>Odjava</span>
-        </button>
       </div>
     </aside>
 
-    <main class="main">
-      <header class="topbar">
-        <div class="topbar-title-wrap">
-          <p class="eyebrow">Finance 4P · Employer portal</p>
-          <div class="page-title-row">
+    <main class="v2-main">
+      <header class="v2-topbar">
+        <div class="v2-title-wrap">
+          <div class="v2-title-row">
             <h1 id="pageTitle">Overview</h1>
-            <button class="primary-button add-sector-top-btn" id="openSectorModal" type="button"
-              style="display: none;">+ Dodaj sektor</button>
+            <button class="v2-btn v2-btn-ghost add-sector-top-btn" id="openSectorModal" type="button" style="display: none;">+ Dodaj sektor</button>
           </div>
-          <p id="pageDescription" class="page-subtitle" style="display: none;"></p>
+          <p id="pageDescription" class="v2-subtitle"></p>
         </div>
-        <!-- Reža za preklopnik na namiznem pogledu -->
-        <div class="desktop-switchers-slot" id="desktopSwitchersSlot">
-          <div class="header-switchers-group" id="headerSwitchersGroup">
-            <!-- Letni preklopnik (za Overview in letne poglede) -->
-            <div class="month-switcher" id="topbarYearSwitcher" aria-label="Preklop leta" style="display: inline-flex;">
-              <button class="icon-button" id="prevYear" type="button" aria-label="Prejšnje leto">‹</button>
-              <div class="month-pill" id="activeYear">2026</div>
-              <button class="icon-button" id="nextYear" type="button" aria-label="Naslednje leto">›</button>
+        <div class="v2-switchers" id="desktopSwitchersSlot">
+          <div class="v2-switchers-group" id="headerSwitchersGroup">
+            <!-- Letni preklopnik ostaja samo zaradi združljivosti (skrit) -->
+            <div class="v2-month-switcher" id="topbarYearSwitcher" aria-label="Preklop leta" style="display: none;" hidden>
+              <button class="v2-arrow" id="prevYear" type="button" aria-label="Prejšnje leto">‹</button>
+              <span class="v2-month-label" id="activeYear">2026</span>
+              <button class="v2-arrow" id="nextYear" type="button" aria-label="Naslednje leto">›</button>
             </div>
-
-            <!-- Mesečni preklopnik (za sekcijo Zaposleni in Sektorji) -->
-            <div class="month-switcher" id="topbarMonthSwitcher" aria-label="Preklop meseca" style="display: none;"
-              hidden>
-              <button class="icon-button" id="topbarPrevMonth" type="button" aria-label="Prejšnji mesec">‹</button>
-              <div class="month-pill" id="topbarActiveMonth">September 2026</div>
-              <button class="icon-button" id="topbarNextMonth" type="button" aria-label="Naslednji mesec">›</button>
+            <!-- En mesečni preklopnik za vse sekcije -->
+            <div class="v2-month-switcher" id="topbarMonthSwitcher" aria-label="Preklop meseca">
+              <button class="v2-arrow" id="topbarPrevMonth" type="button" aria-label="Prejšnji mesec">‹</button>
+              <span class="v2-month-label" id="topbarActiveMonth">December 2026</span>
+              <button class="v2-arrow" id="topbarNextMonth" type="button" aria-label="Naslednji mesec">›</button>
             </div>
-
-            <!-- Navigacija po obdobju (za Urnik) -->
-            <div class="cal-nav-group" id="topbarScheduleNavGroup" style="display: none;" hidden>
-              <button type="button" class="cal-today-btn" id="scheduleTodayBtn">Danes</button>
-              <div class="month-switcher">
-                <button type="button" class="icon-button" id="schedulePrevBtn" aria-label="Prejšnje obdobje">‹</button>
-                <div class="month-pill cal-period-pill" id="schedulePeriodTitle"></div>
-                <button type="button" class="icon-button" id="scheduleNextBtn" aria-label="Naslednje obdobje">›</button>
+            <!-- Navigacija po obdobju za Urnik -->
+            <div class="v2-sched-nav" id="topbarScheduleNavGroup" style="display: none;" hidden>
+              <button type="button" class="v2-btn v2-btn-ghost" id="scheduleTodayBtn">Danes</button>
+              <div class="v2-month-switcher">
+                <button type="button" class="v2-arrow" id="schedulePrevBtn" aria-label="Prejšnje obdobje">‹</button>
+                <span class="v2-month-label" id="schedulePeriodTitle"></span>
+                <button type="button" class="v2-arrow" id="scheduleNextBtn" aria-label="Naslednje obdobje">›</button>
               </div>
             </div>
           </div>
         </div>
+        <div class="mobile-switchers-slot" id="mobileSwitchersSlot" hidden></div>
       </header>
 
       <!-- Obvestila o novih zahtevah za povezavo -->
       <div id="requestsNotificationArea" class="requests-notification-area" hidden></div>
-
       <section class="view active" id="overviewView">
         <div id="overviewAlertsSection" hidden></div>
-        <div class="metric-grid">
-          <article class="metric">
-            <p>Skupne ure</p>
-            <strong id="totalHours">0 h</strong>
-            <span id="totalHoursSub">Letna raven</span>
+
+        <div class="v2-kpi-grid">
+          <article class="v2-card v2-kpi">
+            <p class="v2-kpi-label">Delovne ure</p>
+            <p class="v2-kpi-value" id="totalHours">0 h</p>
+            <p class="v2-kpi-sub" id="totalHoursSub">-</p>
           </article>
-          <article class="metric">
-            <p>Odhodek na plače</p>
-            <strong id="totalEarnings">0 €</strong>
-            <span id="totalEarningsSub">Letna raven</span>
+          <article class="v2-card v2-kpi">
+            <p class="v2-kpi-label">Strošek dela</p>
+            <p class="v2-kpi-value" id="totalEarnings">0,00 €</p>
+            <p class="v2-kpi-sub" id="totalEarningsSub">Zaslužek in potni stroški</p>
           </article>
-          <article class="metric">
-            <p>Neporavnane obveznosti</p>
-            <strong id="unpaidTotal">0 €</strong>
-            <span id="unpaidTotalSub">Neoznačeno kot plačano</span>
-          </article>
-          <article class="metric">
-            <p>Zaposleni</p>
-            <strong id="employeeCount">0</strong>
-            <span id="sectorCount">0 sektorjev</span>
+          <article class="v2-card v2-kpi v2-kpi-hero">
+            <p class="v2-kpi-label">Še za izplačati</p>
+            <p class="v2-kpi-value v2-amber" id="unpaidTotal">0,00 €</p>
+            <div class="v2-progress"><span id="overviewPaidBar" style="width: 0%;"></span></div>
+            <p class="v2-kpi-sub" id="unpaidTotalSub">-</p>
           </article>
         </div>
 
-        <!-- 1. URNIK (Raztegnjen čez celotno širino) -->
-        <section class="panel" id="overviewSchedulePanel" style="margin-bottom: 18px;">
-          <div class="panel-header"
-            style="align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <h2 style="margin: 0; font-size: 19px;">Urnik</h2>
-                <span class="status-pill" id="overviewSchedulePeriodLabel"
-                  style="font-size: 11px; font-weight: 700; padding: 2px 8px;"></span>
-              </div>
-              <p id="overviewScheduleSubtitle" style="margin: 3px 0 0; font-size: 12px; color: var(--muted);">Pregled
-                izmen za prihajajoče dni</p>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <!-- Hitri preklopnik med pogledoma -->
-              <div class="overview-sched-mode-toggle" id="overviewSchedModeToggle">
-                <button type="button" class="overview-sched-toggle-btn active" id="overviewSchedBtnWorkweek"
-                  onclick="setOverviewScheduleViewMode('workweek')" title="Ponedeljek – Nedelja">
-                  Pon – Ned
-                </button>
-                <button type="button" class="overview-sched-toggle-btn" id="overviewSchedBtnRolling7"
-                  onclick="setOverviewScheduleViewMode('rolling_7')" title="Naslednjih 7 dni od danes">
-                  7 dni
-                </button>
-              </div>
-              <button type="button" class="ghost-button" onclick="switchView('schedule')"
-                style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 6px 10px;"
-                title="Odpri celoten urnik">
-                <span>Celoten urnik</span>
-                <span style="font-size: 13px;">→</span>
-              </button>
-            </div>
-          </div>
-          <div id="overviewScheduleContainer" style="margin-top: 4px;">
-            <div id="overviewScheduleGrid" class="overview-sched-grid"></div>
-          </div>
-        </section>
-
-        <!-- 2. SEKTORJI (Nameščeni pod urnikom čez celotno širino) -->
-        <section class="panel" id="overviewSectorsPanel" style="margin-bottom: 18px;">
-          <div class="panel-header">
-            <div>
-              <h2>Sektorji</h2>
-              <p>Porazdelitev ur in stroškov dela</p>
-            </div>
-          </div>
-          <div class="sector-list" id="overviewSectorList"></div>
-        </section>
-
-        <!-- 3. IZPLAČILA (Porinjeno nižje na strani) -->
-        <section class="panel" style="margin-bottom: 18px;">
-          <div class="panel-header" style="justify-content: space-between; align-items: center;">
-            <div>
-              <h2>Izplačila</h2>
-              <p>Status po zaposlenih za izbrani mesec</p>
-            </div>
-            <span id="overviewUnpaidBadge"
-              style="font-size: 12px; font-weight: 700; color: var(--primary-dark); background: rgba(86, 130, 157, 0.1); padding: 4px 10px; border-radius: 6px;"></span>
-          </div>
-          <div class="payroll-list" id="payrollList"></div>
-        </section>
-
-        <section class="panel table-panel">
-          <div class="panel-header"
-            style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-            <div>
-              <h2>Mesečni pregled zaposlenih</h2>
-              <p>Ure, potni stroški, zaslužek in status izplačila</p>
-            </div>
-            <div class="month-switcher" aria-label="Preklop meseca">
-              <button class="icon-button" id="prevMonth" type="button" aria-label="Prejšnji mesec">‹</button>
-              <div class="month-pill" id="activeMonth">September 2026</div>
-              <button class="icon-button" id="nextMonth" type="button" aria-label="Naslednji mesec">›</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Zaposleni</th>
-                  <th>Sektor</th>
-                  <th>Ure</th>
-                  <th>Potni stroški</th>
-                  <th>Skupni zaslužek</th>
-                  <th>Status izplačila</th>
-                </tr>
-              </thead>
-              <tbody id="overviewTable"></tbody>
-            </table>
-          </div>
-        </section>
-      </section>
-
-      <section class="view" id="sectorsView">
-        <!-- Seznam vseh sektorjev -->
-        <div id="sectorsListContainer">
-          <div class="sector-card-grid" id="sectorCards"></div>
-        </div>
-
-        <!-- Podroben pregled posameznega sektorja (Detail View na ločeni strani) -->
-        <div id="sectorDetailContainer" hidden>
-          <div
-            style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-            <button type="button" class="ghost-button" id="backToSectorsList"
-              style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700;">
-              <span>←</span> Nazaj na seznam sektorjev
-            </button>
-          </div>
-
-          <!-- Skupni podatki za sektor v izbranem mesecu -->
-          <div class="metric-grid" id="sectorDetailMetricGrid" style="margin-bottom: 18px;">
-            <article class="metric">
-              <p>Skupne ure</p>
-              <strong id="sectorDetailTotalHours">0 h</strong>
-              <span id="sectorDetailTotalHoursSub">Mesečna raven</span>
-            </article>
-            <article class="metric">
-              <p>Odhodek na plače</p>
-              <strong id="sectorDetailTotalEarnings">0,00 €</strong>
-              <span id="sectorDetailTotalEarningsSub">Vsi zaposleni</span>
-            </article>
-            <article class="metric">
-              <p>Neporavnane obveznosti</p>
-              <strong id="sectorDetailUnpaidTotal">0,00 €</strong>
-              <span id="sectorDetailUnpaidTotalSub">Neoznačeno kot plačano</span>
-            </article>
-            <article class="metric">
-              <p>Število zaposlenih</p>
-              <strong id="sectorDetailEmployeeCount">0</strong>
-              <span id="sectorDetailEmployeeCountSub">V tem sektorju</span>
-            </article>
-          </div>
-
-          <section class="panel sector-detail" id="sectorDetail">
-            <div class="panel-header" style="align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div class="v2-two-col">
+          <section class="v2-card v2-col-main">
+            <div class="v2-card-head">
               <div>
-                <h2 id="sectorDetailTitle">Delovni zapisi zaposlenih</h2>
-                <p id="sectorDetailSubtitle">Pregled zaposlenih v sektorju</p>
+                <h2 id="overviewPayrollTitle">Izplačila</h2>
+                <p>Koliko je kdo delal in koliko mu pripada</p>
               </div>
-              <div class="panel-actions" style="display: flex; align-items: center; gap: 10px;">
-                <select id="sectorDetailEmployeeFilter" class="cal-select" style="min-width: 190px;"
-                  aria-label="Filtriraj po zaposlenem">
-                  <option value="all">Vsi zaposleni</option>
-                </select>
-              </div>
+              <button type="button" class="v2-btn v2-btn-ghost" onclick="switchView('exports')">Izvozi za računovodstvo</button>
             </div>
-            <div class="table-wrap">
-              <table>
+            <div class="v2-table-wrap">
+              <table class="v2-table">
                 <thead>
                   <tr>
-                    <th>Zaposleni</th>
-                    <th>Status</th>
-                    <th>Ure</th>
-                    <th>Urna postavka</th>
-                    <th>Potni stroški</th>
-                    <th>Skupni zaslužek</th>
-                    <th>Izplačano</th>
+                    <th scope="col">Zaposleni</th>
+                    <th scope="col" class="num">Ure</th>
+                    <th scope="col" class="num">Za izplačilo</th>
+                    <th scope="col" class="num">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewTable"></tbody>
+                <tfoot id="overviewTableFoot"></tfoot>
+              </table>
+            </div>
+            <div class="v2-mobile-list" id="overviewPayrollMobile"></div>
+          </section>
+
+          <aside class="v2-col-side">
+            <section class="v2-card v2-pad" id="overviewSectorsPanel">
+              <h2 class="v2-h3">Po sektorjih</h2>
+              <div class="v2-sector-bars" id="overviewSectorList"></div>
+            </section>
+            <section class="v2-card v2-pad">
+              <div class="v2-row-between">
+                <h2 class="v2-h3">Danes v službi</h2>
+                <button type="button" class="v2-link" onclick="switchView('schedule')">Urnik</button>
+              </div>
+              <div class="v2-today-list" id="overviewTodayList"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+      <section class="view" id="sectorsView">
+        <div id="sectorsListContainer">
+          <div class="v2-sector-grid" id="sectorCards"></div>
+        </div>
+
+        <div id="sectorDetailContainer" hidden>
+          <section class="v2-card" id="sectorDetail">
+            <div class="v2-card-head">
+              <div>
+                <h2 id="sectorDetailTitle">Sektor</h2>
+                <p id="sectorDetailSubtitle"></p>
+              </div>
+              <div class="v2-inline">
+                <label class="v2-sr-only" for="sectorDetailEmployeeFilter">Filtriraj po zaposlenem</label>
+                <select id="sectorDetailEmployeeFilter" class="v2-select">
+                  <option value="all">Vsi zaposleni</option>
+                </select>
+                <button type="button" class="v2-btn v2-btn-ghost" id="backToSectorsList">Zapri</button>
+              </div>
+            </div>
+            <!-- Skrite metrike (ohranjene zaradi obstoječe logike) -->
+            <div id="sectorDetailMetricGrid" hidden>
+              <span id="sectorDetailTotalHours"></span><span id="sectorDetailTotalHoursSub"></span>
+              <span id="sectorDetailTotalEarnings"></span><span id="sectorDetailTotalEarningsSub"></span>
+              <span id="sectorDetailUnpaidTotal"></span><span id="sectorDetailUnpaidTotalSub"></span>
+              <span id="sectorDetailEmployeeCount"></span><span id="sectorDetailEmployeeCountSub"></span>
+            </div>
+            <div class="v2-table-wrap">
+              <table class="v2-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Zaposleni</th>
+                    <th scope="col" class="num">Ure</th>
+                    <th scope="col" class="num">Urna postavka</th>
+                    <th scope="col" class="num">Potni stroški</th>
+                    <th scope="col" class="num">Za izplačilo</th>
+                    <th scope="col" class="num">Izplačano</th>
                   </tr>
                 </thead>
                 <tbody id="sectorDetailRows"></tbody>
@@ -497,253 +351,157 @@
           </section>
         </div>
       </section>
-
       <section class="view" id="employeesView">
         <!-- Seznam vseh zaposlenih -->
         <div id="employeesListContainer">
-          <div class="action-row" style="align-items: center;">
-            <div>
-              <h2 style="margin: 0;">Baza zaposlenih</h2>
-            </div>
-            <div class="filters" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-              <input id="employeeSearch" type="search" placeholder="Išči zaposlenega" aria-label="Išči zaposlenega" />
-              <select id="sectorFilter" aria-label="Filtriraj po sektorju"></select>
-              <button type="button" class="primary-button" id="openConnectEmployeeBtn"
-                onclick="openConnectEmployeeModal()"
-                style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 9px 18px; white-space: nowrap;">
-                <span>🔗</span> Poveži s kodo
-              </button>
-            </div>
-          </div>
           <div id="resignationNotificationsSection" hidden></div>
           <div id="pendingInvitationsSection" hidden></div>
-          <section class="panel table-panel">
-            <div class="table-wrap">
-              <table>
+
+          <section class="v2-card">
+            <div class="v2-toolbar">
+              <label class="v2-search">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="employeeSearch" type="search" placeholder="Išči zaposlenega" aria-label="Išči zaposlenega" />
+              </label>
+              <select id="sectorFilter" class="v2-select" aria-label="Filtriraj po sektorju"></select>
+              <button type="button" class="v2-btn v2-btn-primary" id="openConnectEmployeeBtn" onclick="openConnectEmployeeModal()">+ Poveži s kodo</button>
+            </div>
+            <div class="v2-table-wrap">
+              <table class="v2-table v2-table-click">
                 <thead>
                   <tr>
-                    <th>Zaposleni</th>
-                    <th style="width: 240px;">Izplačano</th>
-                    <th style="text-align: right; padding-right: 24px;">Sektorji</th>
+                    <th scope="col">Zaposleni</th>
+                    <th scope="col">Sektor</th>
+                    <th scope="col" class="num">Ure</th>
+                    <th scope="col" class="num">Za izplačilo</th>
+                    <th scope="col" class="num">Status</th>
+                    <th scope="col" class="v2-chev-col"><span class="v2-sr-only">Odpri</span></th>
                   </tr>
                 </thead>
                 <tbody id="employeesTable"></tbody>
               </table>
             </div>
           </section>
-          <div id="pastEmployeesSection" hidden style="margin-top: 24px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-              <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--ink);">Pretekli delavci</h3>
-              <span id="pastEmployeesCount" class="chip neutral">0</span>
-            </div>
-            <section class="panel table-panel">
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Zaposleni</th>
-                      <th style="width: 240px;">Izplačano</th>
-                      <th style="text-align: right; padding-right: 24px;">Sektorji</th>
-                    </tr>
-                  </thead>
-                  <tbody id="pastEmployeesTable"></tbody>
-                </table>
-              </div>
-            </section>
+
+          <div id="pastEmployeesSection" hidden>
+            <details class="v2-past">
+              <summary>Pretekli delavci <span id="pastEmployeesCount" class="v2-count">0</span></summary>
+              <section class="v2-card">
+                <div class="v2-table-wrap">
+                  <table class="v2-table v2-table-click">
+                    <thead>
+                      <tr>
+                        <th scope="col">Zaposleni</th>
+                        <th scope="col">Sektor</th>
+                        <th scope="col" class="num">Ure</th>
+                        <th scope="col" class="num">Za izplačilo</th>
+                        <th scope="col" class="num">Status</th>
+                        <th scope="col" class="v2-chev-col"><span class="v2-sr-only">Odpri</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="pastEmployeesTable"></tbody>
+                  </table>
+                </div>
+              </section>
+            </details>
           </div>
         </div>
 
-        <!-- Podrobnosti posameznega zaposlenega (Profil z razčlenitvijo po sektorjih) -->
+        <!-- Profil posameznega zaposlenega -->
         <div id="employeeDetailContainer" hidden>
-          <div
-            style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-            <button type="button" class="ghost-button" id="backToEmployeesList"
-              style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700;">
-              <span>←</span> Nazaj na seznam zaposlenih
-            </button>
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <button type="button" id="dismissEmployeeBtn" class="btn-danger-outline"
-                style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; color: #ef4444; border: 1px solid #fca5a5; background: #fef2f2; cursor: pointer; transition: all 0.2s;"
-                title="Prekini povezavo in odstrani zaposlenega iz vseh vaših sektorjev">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="8.5" cy="7" r="4" />
-                  <line x1="18" y1="8" x2="23" y2="13" />
-                  <line x1="23" y1="8" x2="18" y2="13" />
-                </svg>
-                <span>Odpusti zaposlenega</span>
-              </button>
-              <button type="button" id="purgeEmployeeHistoryBtn" class="btn-danger-outline"
-                style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; color: #b91c1c; border: 1px solid #f87171; background: #fef2f2; cursor: pointer; transition: all 0.2s;"
-                title="Dokončno in nepovratno izbriši profil ter vse podatke tega zaposlenega">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  <line x1="10" y1="11" x2="10" y2="17"></line>
-                  <line x1="14" y1="11" x2="14" y2="17"></line>
-                </svg>
-                <span>Izbriši profil</span>
-              </button>
-            </div>
+          <div class="v2-row-between v2-mb">
+            <button type="button" class="v2-back" id="backToEmployeesList">‹ Zaposleni</button>
           </div>
 
-          <div id="empDetailRejectedAlerts" hidden style="margin-bottom: 16px;"></div>
+          <div id="empDetailRejectedAlerts" hidden></div>
 
-          <!-- Glavna kartica zaposlenega z metriko -->
-          <section class="panel employee-profile-panel" style="margin-bottom: 20px;">
-            <div class="emp-profile-header"
-              style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-              <div class="emp-profile-info"
-                style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px;">
-                <span class="avatar emp-profile-avatar" id="empDetailAvatar">--</span>
-                <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">
-                  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <h2 id="empDetailName" style="margin: 0; font-size: 22px;">-</h2>
-                    <div id="empDetailSectorBadges"
-                      style="display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center;"></div>
+          <section class="v2-card v2-pad v2-profile">
+            <div class="v2-profile-head">
+              <div class="v2-profile-id">
+                <span class="v2-avatar v2-avatar-lg" id="empDetailAvatar">--</span>
+                <div class="v2-profile-text">
+                  <div class="v2-profile-name-row">
+                    <h2 id="empDetailName">-</h2>
                   </div>
-                  <div id="empDetailBadges" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                  </div>
+                  <div id="empDetailSectorBadges" class="v2-badge-row"></div>
+                  <div id="empDetailBadges" class="v2-badge-row"></div>
                 </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;">
-                <button type="button" class="ghost-button" id="empDetailAbsenceBtn"
-                  onclick="openAbsenceModal(state.selectedEmployeeId)"
-                  style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: #ffffff;">
-                  <span>🌴 / 🩺</span> Vnesi odsotnost
-                </button>
-                <button type="button" class="primary-button" id="empDetailAddHoursBtn"
-                  onclick="openManualWorkLogModal(state.selectedEmployeeId)"
-                  style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 8px 16px;">
-                  <span>⏱️</span> Vnesi delovne ure
-                </button>
+              <div class="v2-profile-actions">
+                <button type="button" class="v2-btn v2-btn-ghost" id="empDetailAbsenceBtn" onclick="openAbsenceModal(state.selectedEmployeeId)">Vnesi odsotnost</button>
+                <button type="button" class="v2-btn v2-btn-primary" id="empDetailAddHoursBtn" onclick="openManualWorkLogModal(state.selectedEmployeeId)">+ Vnesi ure</button>
+                <details class="v2-more">
+                  <summary aria-label="Več možnosti">⋯</summary>
+                  <div class="v2-more-menu">
+                    <button type="button" onclick="openManageEmployeeSectorsModal(state.selectedEmployeeId)">Upravljaj sektorje</button>
+                    <button type="button" class="v2-danger-text" id="dismissEmployeeBtn">Odpusti zaposlenega</button>
+                    <button type="button" class="v2-danger-text" id="purgeEmployeeHistoryBtn">Izbriši profil</button>
+                  </div>
+                </details>
               </div>
             </div>
 
-            <div id="empDetailStatusBanners" hidden
-              style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;"></div>
+            <div id="empDetailStatusBanners" hidden class="v2-banners"></div>
 
-            <div class="metric-grid"
-              style="margin-top: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-              <article class="metric">
-                <p>Skupne ure</p>
-                <strong id="empDetailTotalHours">0 h</strong>
-                <span>Vsi sektorji ta mesec</span>
-              </article>
-              <article class="metric">
-                <p>Skupni zaslužek</p>
-                <strong id="empDetailTotalEarnings">0,00 €</strong>
-                <span>Delo + potni stroški</span>
-              </article>
-              <article class="metric">
-                <p>Za izplačilo</p>
-                <strong id="empDetailUnpaid">0,00 €</strong>
-                <span>Neizplačan znesek</span>
-              </article>
+            <div class="v2-summary">
+              <div class="v2-summary-cell">
+                <p class="v2-kpi-label">Ure v mesecu</p>
+                <p class="v2-summary-val" id="empDetailTotalHours">0 h</p>
+              </div>
+              <div class="v2-summary-cell">
+                <p class="v2-kpi-label">Za izplačilo</p>
+                <p class="v2-summary-val" id="empDetailTotalEarnings">0,00 €</p>
+              </div>
+              <div class="v2-summary-cell v2-summary-status" id="empDetailPayBlock">
+                <p class="v2-kpi-label" id="empDetailPayText">Status</p>
+                <p class="v2-pay-open" hidden>Odprto: <span id="empDetailUnpaid">0,00 €</span></p>
+                <button type="button" class="v2-btn v2-btn-primary" id="empDetailPayBtn">Označi izplačano</button>
+              </div>
             </div>
 
-            <!-- Dodatne metrike: Nedelje, Prazniki in Nadure -->
-            <div class="metric-grid"
-              style="margin-top: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-              <article class="metric">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <p style="margin: 0;">Nedelje</p>
-                  <span
-                    style="font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 6px;">Nedeljsko
-                    delo</span>
-                </div>
-                <strong id="empDetailSundays">0 nedelj</strong>
-                <span id="empDetailSundayHours">0 h ob nedeljah</span>
-              </article>
-              <article class="metric">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <p style="margin: 0;">Prazniki</p>
-                  <span
-                    style="font-size: 11px; font-weight: 700; background: #fef3c7; color: #d97706; padding: 2px 8px; border-radius: 6px;">Dela
-                    prosti dnevi</span>
-                </div>
-                <strong id="empDetailHolidays">0 praznikov</strong>
-                <span id="empDetailHolidayHours">0 h ob praznikih</span>
-              </article>
-              <article class="metric">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <p style="margin: 0;">Nadure</p>
-                  <span id="empDetailOvertimeBadge"
-                    style="font-size: 11px; font-weight: 700; background: rgba(86, 130, 157, 0.12); color: var(--primary-dark); padding: 2px 8px; border-radius: 6px;">Mesečna
-                    norma</span>
-                </div>
-                <strong id="empDetailOvertime">0 h</strong>
-                <span id="empDetailOvertimeSub">Presežek mesečne norme</span>
-              </article>
-              <article class="metric">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <p style="margin: 0;">Odsotnosti</p>
-                  <span id="empDetailAbsenceBadge"
-                    style="font-size: 11px; font-weight: 700; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 2px 8px; border-radius: 6px;">Dopust
-                    & Bolniška</span>
-                </div>
-                <strong id="empDetailAbsenceSummary">0 dni (0 h)</strong>
-                <span id="empDetailAbsenceSub">Dopust: 0 dni · Bolniška: 0 dni</span>
-              </article>
+            <div class="v2-chips">
+              <span class="v2-chip" title="Presežek mesečne norme"><strong id="empDetailOvertime">0 h</strong> nadur <span id="empDetailOvertimeBadge" class="v2-muted"></span></span>
+              <span class="v2-chip"><strong id="empDetailSundays">0 nedelj</strong> · <span id="empDetailSundayHours">0 h</span></span>
+              <span class="v2-chip"><strong id="empDetailHolidays">0 praznikov</strong> · <span id="empDetailHolidayHours">0 h</span></span>
+              <span class="v2-chip"><strong id="empDetailVacationDays">0 dni</strong> dopusta</span>
+              <span class="v2-chip"><strong id="empDetailSickDays">0 dni</strong> bolniške</span>
+              <span id="empDetailOvertimeSub" hidden></span>
             </div>
           </section>
 
-          <!-- Razčlenitev po sektorjih -->
-          <section class="panel" style="margin-bottom: 20px;">
-            <div class="panel-header"
-              style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-              <div>
-                <h2 style="margin: 0;">Razčlenitev ur in zaslužka po sektorjih</h2>
-                <p style="margin: 3px 0 0; font-size: 13px; color: var(--muted);">Natančen pregled ur, urne postavke in
-                  skupnega zaslužka za vsak sektor delavca</p>
-              </div>
-              <button type="button" class="ghost-button"
-                onclick="openManageEmployeeSectorsModal(state.selectedEmployeeId)"
-                style="padding: 7px 14px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line); background: #ffffff; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;"
-                title="Dodaj ali odstrani sektorje za tega zaposlenega">
-                <span>⚙️</span> Upravljaj sektorje
-              </button>
+          <section class="v2-card v2-pad">
+            <div class="v2-row-between v2-mb">
+              <h2 class="v2-h3">Po sektorjih</h2>
+              <button type="button" class="v2-btn v2-btn-ghost v2-btn-sm" onclick="openManageEmployeeSectorsModal(state.selectedEmployeeId)">Upravljaj sektorje</button>
             </div>
-            <div id="empSectorCardsContainer" class="emp-sector-cards-grid"></div>
+            <div id="empSectorCardsContainer" class="v2-emp-sectors"></div>
           </section>
 
-          <!-- Dnevni vpisi delovnih ur v izbranem mesecu -->
-          <section class="panel table-panel" id="empDailyLogsSection">
-            <div class="panel-header">
+          <section class="v2-card" id="empDailyLogsSection">
+            <div class="v2-card-head">
               <div>
-                <h2>Zabeleženi delovni dnevi</h2>
-                <p>Kronološki seznam vseh vpisov delovnih ur za ta mesec</p>
+                <h2>Delovni dnevi</h2>
+                <p>Vsi vpisi delovnih ur v izbranem mesecu, najnovejši zgoraj</p>
               </div>
-              <div class="panel-actions"
-                style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap;">
-                <label for="empLogsSectorFilter"
-                  style="font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap;">Sektor:</label>
-                <select id="empLogsSectorFilter" aria-label="Filtriraj po sektorju"
-                  style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; background: var(--surface); color: var(--ink); font-weight: 500; cursor: pointer;">
+              <div class="v2-inline">
+                <label class="v2-sr-only" for="empLogsSectorFilter">Sektor</label>
+                <select id="empLogsSectorFilter" class="v2-select">
                   <option value="all">Vsi sektorji</option>
                 </select>
-                <button type="button" class="ghost-button" onclick="openManualWorkLogModal(state.selectedEmployeeId)"
-                  style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);">
-                  <span>+</span> Dodaj ure
-                </button>
+                <button type="button" class="v2-btn v2-btn-ghost" onclick="openManualWorkLogModal(state.selectedEmployeeId)">+ Dodaj ure</button>
               </div>
             </div>
-            <div class="table-wrap">
-              <table>
+            <div class="v2-table-wrap">
+              <table class="v2-table">
                 <thead>
                   <tr>
-                    <th>Datum</th>
-                    <th>Sektor</th>
-                    <th>Čas izmene</th>
-                    <th>Ure</th>
-                    <th>Urna postavka</th>
-                    <th>Potni stroški</th>
-                    <th>Zaslužek</th>
-                    <th>Opomba</th>
-                    <th>Status izplačila</th>
-                    <th style="width: 70px; text-align: center;">Dejanja</th>
+                    <th scope="col">Datum</th>
+                    <th scope="col">Izmena</th>
+                    <th scope="col" class="num">Ure</th>
+                    <th scope="col" class="num">Zaslužek</th>
+                    <th scope="col">Opomba</th>
+                    <th scope="col">Izplačano</th>
+                    <th scope="col" class="num">Dejanja</th>
                   </tr>
                 </thead>
                 <tbody id="empDailyLogsTable"></tbody>
@@ -752,398 +510,149 @@
           </section>
         </div>
       </section>
-
-      <!-- Urnik (Izmenski razpored / Načrtovalnik delovnega časa) -->
+      <!-- Urnik (Izmenski razpored) -->
       <section class="view" id="scheduleView">
-        <!-- Zgornja nadzorna plošča urnika: KPI pregled + preklopi, filtri in akcije -->
-        <div class="schedule-top-shell panel">
-          <!-- Vrstica 1: Filtri pogleda in primarne akcije -->
-          <div class="schedule-controls-row">
-            <div class="schedule-controls-left">
-              <!-- Preklop med mesecem in tednom -->
-              <div class="cal-mode-toggle" id="scheduleModeToggle">
-                <button type="button" class="cal-toggle-btn active" data-schedule-mode="month">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                  <span>Mesec</span>
-                </button>
-                <button type="button" class="cal-toggle-btn" data-schedule-mode="week">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                    <line x1="10" y1="4" x2="10" y2="22"></line>
-                  </svg>
-                  <span>Teden</span>
-                </button>
-              </div>
-
-              <!-- Filtri (Sektorji & Zaposleni) -->
-              <div class="cal-filters-group">
-                <select id="scheduleSectorFilter" class="cal-select" aria-label="Izbira sektorja">
-                  <option value="all">Vsa delovna mesta</option>
-                </select>
-                <select id="scheduleEmployeeFilter" class="cal-select" aria-label="Izbira zaposlenega">
-                  <option value="all">Vsi zaposleni</option>
-                </select>
-              </div>
+        <div class="v2-sched-toolbar">
+          <div class="v2-inline">
+            <div class="v2-seg" id="scheduleModeToggle" role="group" aria-label="Pogled">
+              <button type="button" class="v2-seg-btn" data-schedule-mode="week">Teden</button>
+              <button type="button" class="v2-seg-btn active" data-schedule-mode="month">Mesec</button>
             </div>
-
-            <!-- Gumbi za urnik -->
-            <div class="schedule-actions-group">
-              <button type="button" class="ghost-button sched-action-btn" id="openCalendarSyncBtn"
-                onclick="openCalendarSyncModal()" style="display: none;"
-                title="Prikaži osebne dogodke na 4P urniku">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-                <span>Moji dogodki</span>
-              </button>
-              <button type="button" class="ghost-button sched-action-btn" id="openAbsenceBtn"
-                onclick="openAbsenceModal()" title="Vnesi dopust ali bolniško za delavca">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <line x1="17" y1="11" x2="22" y2="11"></line>
-                </svg>
-                <span>Odsotnost</span>
-              </button>
-              <button type="button" class="ghost-button sched-action-btn is-open-shift-btn"
-                onclick="openShiftModal(null, null, null, true)" title="Objavi odprto izmeno za prijavo zaposlenih">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="9"></circle>
-                  <line x1="12" y1="8" x2="12" y2="16"></line>
-                  <line x1="8" y1="12" x2="16" y2="12"></line>
-                </svg>
-                <span>Odprta izmena</span>
-              </button>
-              <button type="button" class="primary-button sched-primary-btn" id="openAddShiftBtn"
-                onclick="openShiftModal()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                <span>Dodaj izmeno</span>
-              </button>
-            </div>
+            <label class="v2-sr-only" for="scheduleSectorFilter">Sektor</label>
+            <select id="scheduleSectorFilter" class="v2-select">
+              <option value="all">Vsi sektorji</option>
+            </select>
+            <label class="v2-sr-only" for="scheduleEmployeeFilter">Zaposleni</label>
+            <select id="scheduleEmployeeFilter" class="v2-select">
+              <option value="all">Vsi zaposleni</option>
+            </select>
           </div>
-
-          <!-- Vrstica 2: KPI povzetek obdobja + hitri barvni filtri sektorjev -->
-          <div class="schedule-summary-strip">
-            <div class="schedule-kpi-row">
-              <div class="sched-kpi-pill">
-                <span class="sched-kpi-label">Načrtovane ure</span>
-                <strong id="scheduleTotalHours">0 h</strong>
-              </div>
-              <div class="sched-kpi-pill">
-                <span class="sched-kpi-label">Dodeljene izmene</span>
-                <strong><span id="scheduleTotalShifts">0</span> <small class="sched-kpi-sub">(<span id="scheduleActiveEmployees">0</span> os.)</small></strong>
-              </div>
-              <div class="sched-kpi-pill is-amber">
-                <span class="sched-kpi-label">Odprte izmene</span>
-                <strong id="scheduleOpenShiftsStat">0</strong>
-              </div>
-              <div class="sched-kpi-pill is-emerald">
-                <span class="sched-kpi-label">Odsotnosti</span>
-                <strong id="scheduleAbsencesStat">0 dni</strong>
-              </div>
-            </div>
-
-            <div class="schedule-sector-pills" id="scheduleQuickSectorBar" aria-label="Hitri filter delovnih mest"></div>
+          <div class="v2-inline">
+            <button type="button" class="v2-btn v2-btn-ghost" id="openCalendarSyncBtn" onclick="openCalendarSyncModal()" style="display: none;" title="Prikaži osebne dogodke na 4P urniku">Moji dogodki</button>
+            <button type="button" class="v2-btn v2-btn-ghost" id="openAbsenceBtn" onclick="openAbsenceModal()">Odsotnost</button>
+            <button type="button" class="v2-btn v2-btn-ghost" onclick="openShiftModal(null, null, null, true)">Odprta izmena</button>
+            <button type="button" class="v2-btn v2-btn-primary" id="openAddShiftBtn" onclick="openShiftModal()">+ Nova izmena</button>
           </div>
         </div>
 
-        <!-- Glavni koledar za urnik -->
-        <div class="calendar-main-panel panel" id="scheduleMainPanel">
+        <p class="v2-sched-summary">
+          <span><strong id="scheduleTotalHours">0 h</strong> načrtovano</span>
+          <span><strong id="scheduleTotalShifts">0</strong> izmen (<span id="scheduleActiveEmployees">0</span> oseb)</span>
+          <span>Odprte izmene: <strong id="scheduleOpenShiftsStat">0</strong></span>
+          <span>Odsotnosti: <strong id="scheduleAbsencesStat">0 dni</strong></span>
+        </p>
+
+        <div class="schedule-sector-pills v2-sched-pills" id="scheduleQuickSectorBar" aria-label="Hitri filter sektorjev"></div>
+
+        <div class="v2-card v2-sched-panel" id="scheduleMainPanel">
           <div id="scheduleContainer"></div>
         </div>
       </section>
-
-      <!-- Sekcija: NALOGE IN ZADOLŽITVE -->
+      <!-- Sekcija: NALOGE -->
       <section class="view" id="tasksView">
-        <!-- Nadzorna plošča z iskanjem, filtri in gumbi -->
-        <div class="panel tasks-control-panel" style="margin-bottom: 16px;">
-          <div class="tasks-controls-row">
-            <!-- Iskalnik -->
-            <div class="tasks-search-wrap">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input type="text" id="tasksSearchInput" placeholder="Iskanje nalog po nazivu, lokaciji ali delavcu..." />
+        <section class="v2-card v2-tasks">
+          <div class="v2-toolbar">
+            <div class="v2-seg v2-seg-tabs" role="tablist" aria-label="Stanje nalog">
+              <button type="button" class="v2-seg-btn tasks-tab-btn active" data-task-tab="active" onclick="setTasksTab('active')">Aktivne · <span id="tabCountActive">0</span></button>
+              <button type="button" class="v2-seg-btn tasks-tab-btn" data-task-tab="recurring" onclick="setTasksTab('recurring')">Redne · <span id="tabCountRecurring">0</span></button>
+              <button type="button" class="v2-seg-btn tasks-tab-btn" data-task-tab="completed" onclick="setTasksTab('completed')">Opravljene · <span id="tabCountCompleted">0</span></button>
+              <span id="tabCountAll" hidden>0</span>
             </div>
-
-            <!-- Filter po delavcu -->
-            <div style="min-width: 170px;">
-              <select id="tasksWorkerFilter" class="cal-select" style="width: 100%;">
+            <div class="v2-inline v2-grow-end">
+              <label class="v2-search v2-search-sm">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="tasksSearchInput" placeholder="Išči naloge" aria-label="Išči naloge" />
+              </label>
+              <label class="v2-sr-only" for="tasksWorkerFilter">Zaposleni</label>
+              <select id="tasksWorkerFilter" class="v2-select">
                 <option value="all">Vsi delavci</option>
               </select>
-            </div>
-
-            <!-- Gumbi za dodajanje -->
-            <div class="tasks-actions-group">
-              <button type="button" class="primary-button" id="openNewTaskBtn" onclick="openTaskModal()"
-                style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 9px 18px;">
-                <span>+</span> Nova naloga
-              </button>
+              <button type="button" class="v2-btn v2-btn-primary" id="openNewTaskBtn" onclick="openTaskModal()">+ Nova naloga</button>
             </div>
           </div>
-
-          <!-- Zavihki statusa nalog -->
-          <div class="tasks-status-tabs">
-            <button type="button" class="tasks-tab-btn active" data-task-tab="all" onclick="setTasksTab('all')">
-              Vse naloge (<span id="tabCountAll">0</span>)
-            </button>
-            <button type="button" class="tasks-tab-btn" data-task-tab="active" onclick="setTasksTab('active')">
-              Aktivne (<span id="tabCountActive">0</span>)
-            </button>
-            <button type="button" class="tasks-tab-btn" data-task-tab="recurring" onclick="setTasksTab('recurring')">
-              🔁 Redne predloge (<span id="tabCountRecurring">0</span>)
-            </button>
-            <button type="button" class="tasks-tab-btn" data-task-tab="completed" onclick="setTasksTab('completed')">
-              ✓ Opravljene (<span id="tabCountCompleted">0</span>)
-            </button>
-          </div>
-        </div>
-
-        <!-- 3. Seznam nalog -->
-        <div id="tasksListContainer" class="tasks-list-container">
-          <!-- Izrisano dinamično preko renderTasks() -->
-        </div>
+          <div id="tasksListContainer" class="v2-task-list"></div>
+        </section>
       </section>
-
       <!-- Sekcija: IZVOZ DELOVNIH UR (RAČUNOVODSTVO — ZDR-1 / ZEPDSV) -->
       <section class="view" id="exportsView">
-        <!-- 1. Izbira leta, meseca, filtrov in akcijski gumbi za skupni izvoz -->
-        <div class="panel exports-control-panel">
-          <div class="exports-presets-row">
-            <div class="exports-year-switcher" role="group" aria-label="Izbira leta">
-              <button type="button" class="exports-year-nav-btn" onclick="changeExportYear(-1)" aria-label="Prejšnje leto">‹</button>
-              <select id="exportYearSelect" class="exports-year-select" aria-label="Leto"></select>
-              <button type="button" class="exports-year-nav-btn" onclick="changeExportYear(1)" aria-label="Naslednje leto">›</button>
-            </div>
-            <span class="exports-period-badge" id="exportPeriodBadge">-</span>
-          </div>
-
-          <div class="exports-months-grid" id="exportMonthsGrid" role="group" aria-label="Izbira meseca"></div>
-
-          <div class="exports-filters-grid is-two-cols">
-            <div class="exports-field">
-              <label for="exportSectorFilter">Sektor</label>
-              <select id="exportSectorFilter">
+        <section class="v2-card v2-pad">
+          <div class="v2-export-form">
+            <label class="v2-field">Zaposleni
+              <select id="exportEmployeeFilter" class="v2-select">
+                <option value="active">Vsi aktivni</option>
+                <option value="all">Vsi, tudi pretekli</option>
+              </select>
+            </label>
+            <label class="v2-field">Sektor
+              <select id="exportSectorFilter" class="v2-select">
                 <option value="all">Vsi sektorji</option>
               </select>
-            </div>
-            <div class="exports-field">
-              <label for="exportEmployeeFilter">Obseg zaposlenih</label>
-              <select id="exportEmployeeFilter">
-                <option value="active">Vsi aktivni zaposleni</option>
-                <option value="all">Vsi (vklj. s preteklimi)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="exports-options-row">
-            <label class="exports-checkbox-label">
-              <input type="checkbox" id="exportIncludeEmpty" checked />
-              <span>Vključi tudi zaposlene brez vnosov ur v obdobju</span>
             </label>
-            <label class="exports-checkbox-label">
-              <input type="checkbox" id="exportIncludeDailyLog" checked />
-              <span>Vključi podrobno dnevno evidenco (ZEPDSV)</span>
-            </label>
+            <div class="v2-field">Format
+              <div class="v2-seg v2-seg-fill" role="group" aria-label="Format izvoza" id="exportFormatToggle">
+                <button type="button" class="v2-seg-btn active" data-export-format="pdf" onclick="setExportFormat('pdf')">PDF</button>
+                <button type="button" class="v2-seg-btn" data-export-format="excel" onclick="setExportFormat('excel')">Excel</button>
+                <button type="button" class="v2-seg-btn" data-export-format="csv" onclick="setExportFormat('csv')">CSV</button>
+              </div>
+            </div>
+            <button type="button" class="v2-btn v2-btn-primary v2-btn-lg" id="exportAllPdfBtn" onclick="exportWithSelectedFormat(null)">Prenesi izvoz</button>
           </div>
-
-          <div class="exports-bulk-actions">
-            <button type="button" class="primary-button exports-action-btn" id="exportAllPdfBtn"
-              onclick="exportHoursPdf(null)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <rect x="6" y="14" width="12" height="8"></rect>
-              </svg>
-              <span>Izvozi PDF / Natisni (vsi)</span>
-            </button>
-            <button type="button" class="ghost-button exports-action-btn" id="exportAllExcelBtn"
-              onclick="exportHoursExcel(null)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="8" y1="13" x2="16" y2="13"></line>
-                <line x1="8" y1="17" x2="16" y2="17"></line>
-              </svg>
-              <span>Izvozi Excel (.xls)</span>
-            </button>
-            <button type="button" class="ghost-button exports-action-btn" id="exportAllCsvSummaryBtn"
-              onclick="exportHoursCsvSummary(null)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>CSV povzetek</span>
-            </button>
-            <button type="button" class="ghost-button exports-action-btn" id="exportAllCsvDailyBtn"
-              onclick="exportHoursCsvDaily(null)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              <span>CSV dnevna evidenca</span>
-            </button>
+          <div class="v2-export-options">
+            <label class="v2-check"><input type="checkbox" id="exportIncludeDailyLog" checked /> Dodaj dnevni seznam ur</label>
+            <label class="v2-check"><input type="checkbox" id="exportIncludeEmpty" checked /> Vključi zaposlene brez ur</label>
+            <p class="v2-note" id="exportsLegalNote" title="Izračuni ločujejo redne ure, nadure, nočno delo (23:00–06:00), delo v nedeljo, soboto in na praznike, letni dopust, bolniško ter dneve za prehrano (4+ h/dan) in prevoz. Dodatki se po ZDR-1 seštevajo; končne stopnje določata kolektivna pogodba in pogodba o zaposlitvi.">Izračun po ZDR-1 in ZEPDSV-A. Končne stopnje dodatkov določa kolektivna pogodba.</p>
           </div>
-        </div>
+          <!-- Skriti elementi starega izbirnika (ohranjeni zaradi združljivosti) -->
+          <div hidden>
+            <select id="exportYearSelect"></select>
+            <div id="exportMonthsGrid"></div>
+            <span id="exportPeriodBadge"></span>
+            <div id="exportsKpiGrid"></div>
+          </div>
+        </section>
 
-        <!-- 2. Zbirni KPI povzetek za izbrano obdobje -->
-        <div class="exports-kpi-grid" id="exportsKpiGrid"></div>
-
-        <!-- 3. Pravna opomba za računovodstvo -->
-        <div class="exports-legal-note" id="exportsLegalNote">
-          <strong>Zakonska podlaga (ZDR-1 in ZEPDSV-A):</strong> Izračuni ločujejo redne ure, nadure (presežek mesečne
-          norme ob upoštevanju odsotnosti), nočno delo (23:00–06:00), delo v nedeljo, soboto in na slovenske praznike /
-          dela proste dneve, praznično nadomestilo, letni dopust, bolniško odsotnost ter število delovnih dni za obračun
-          prehrane (4+ h/dan) in prevoza. Dodatki se po ZDR-1 seštevajo; končne stopnje določata veljavna kolektivna
-          pogodba in pogodba o zaposlitvi.
-        </div>
-
-        <!-- 4. Pregled in posamični izvoz po zaposlenih -->
-        <div class="panel exports-table-panel">
-          <div class="exports-table-header">
+        <section class="v2-card">
+          <div class="v2-card-head">
             <div>
-              <h3>Pregled po zaposlenih</h3>
-              <p id="exportsTableSubtitle">Izberite posameznega zaposlenega za predogled ali ločen izvoz.</p>
+              <h2 id="exportsTableTitle">Predogled</h2>
+              <p id="exportsTableSubtitle">Kar bo prejel računovodja. Posameznika izvoziš z gumbom v vrstici.</p>
             </div>
           </div>
-          <div class="exports-table-wrap">
-            <table class="exports-table">
+          <div class="v2-table-wrap">
+            <table class="v2-table v2-table-dense">
               <thead>
                 <tr>
-                  <th>Zaposleni</th>
-                  <th class="num">Norma</th>
-                  <th class="num">Skupaj ur</th>
-                  <th class="num">Redne</th>
-                  <th class="num">Nadure</th>
-                  <th class="num">Nedelje</th>
-                  <th class="num">Prazniki</th>
-                  <th class="num">Nočne</th>
-                  <th class="num">Sobote</th>
-                  <th class="num">Dopust / Boln.</th>
-                  <th class="num">Malica / Dni</th>
-                  <th class="num">Potni (€)</th>
-                  <th class="actions-col">Izvoz</th>
+                  <th scope="col">Zaposleni</th>
+                  <th scope="col" class="num">Skupaj</th>
+                  <th scope="col" class="num">Redne</th>
+                  <th scope="col" class="num">Nadure</th>
+                  <th scope="col" class="num">Ned., sob., praz.</th>
+                  <th scope="col" class="num">Nočne</th>
+                  <th scope="col" class="num">Dopust, boln.</th>
+                  <th scope="col" class="num">Malica</th>
+                  <th scope="col" class="num">Potni</th>
+                  <th scope="col" class="num"><span class="v2-sr-only">Izvoz</span></th>
                 </tr>
               </thead>
               <tbody id="exportsEmployeeTableBody"></tbody>
               <tfoot id="exportsEmployeeTableFoot"></tfoot>
             </table>
           </div>
-        </div>
+          <div class="v2-mobile-list" id="exportsMobileList"></div>
+        </section>
       </section>
-
       <section class="view" id="settingsView">
-        <!-- 1. Glavni pogled: Kartice kategorij nastavitev (Settings Hub) -->
-        <div id="settingsCategoriesHub">
-          <div class="settings-hub-grid">
-            <!-- Kartica 1: Račun -->
-            <article class="settings-hub-card" onclick="openSettingsCategory('account')">
-              <div class="settings-hub-card-header">
-                <div class="settings-hub-card-icon" style="background: #e0f2fe; color: #0284c7;">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                </div>
-              </div>
-              <div class="settings-hub-card-body">
-                <h3>Račun</h3>
-                <p>Upravljanje profila podjetja, naziva blagovne znamke in prijavnih podatkov.</p>
-              </div>
-              <div class="settings-hub-card-footer">
-                <span class="settings-hub-card-action">Odpri nastavitve računa <span>›</span></span>
-              </div>
-            </article>
-
-            <!-- Kartica 2: Organizacija -->
-            <article class="settings-hub-card" onclick="openSettingsCategory('organization')">
-              <div class="settings-hub-card-header">
-                <div class="settings-hub-card-icon" style="background: #f0fdf4; color: #16a34a;">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                  </svg>
-                </div>
-              </div>
-              <div class="settings-hub-card-body">
-                <h3>Organizacija</h3>
-                <p>Statusi zaposlenih in ustvarjeni delovni sektorji z unikatnimi povezovalnimi kodami.</p>
-              </div>
-              <div class="settings-hub-card-footer">
-                <span class="settings-hub-card-action">Odpri nastavitve organizacije <span>›</span></span>
-              </div>
-            </article>
-
-            <!-- Kartica 3: Urnik -->
-            <article class="settings-hub-card" onclick="openSettingsCategory('schedule')">
-              <div class="settings-hub-card-header">
-                <div class="settings-hub-card-icon" style="background: #faf5ff; color: #9333ea;">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                </div>
-              </div>
-              <div class="settings-hub-card-body">
-                <h3>Urnik</h3>
-                <p>Hitre izbire terminov delovnih izmen in povezava z Google ali Apple koledarjem.</p>
-              </div>
-              <div class="settings-hub-card-footer">
-                <span class="settings-hub-card-action">Odpri nastavitve urnika <span>›</span></span>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- 2. Podrobni pogled izbrane kategorije (odpre se ob kliku na kartico) -->
-        <div id="settingsCategoryDetail" hidden>
-          <!-- Navigacijska vrstica za vrnitev -->
-          <div class="settings-category-detail-nav">
-            <button type="button" class="ghost-button" onclick="closeSettingsCategory()"
-              style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 8px; background: var(--surface);">
-              <span>‹</span> Nazaj na nastavitve
-            </button>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span id="settingsCategoryBreadcrumb"
-                style="font-size: 13px; font-weight: 600; color: var(--muted);">Nastavitve › <strong
-                  id="settingsCategoryTitle" style="color: var(--ink);">Kategorija</strong></span>
-            </div>
-          </div>
-
+        <div id="settingsCategoriesHub" hidden></div>
+        <div id="settingsCategoryDetail" class="v2-settings">
+          <nav class="v2-seg v2-settings-tabs" aria-label="Kategorije nastavitev">
+            <button type="button" class="v2-seg-btn" onclick="openSettingsCategory('account')" data-settings-tab="account">Račun</button>
+            <button type="button" class="v2-seg-btn" onclick="openSettingsCategory('organization')" data-settings-tab="organization">Organizacija</button>
+            <button type="button" class="v2-seg-btn" onclick="openSettingsCategory('schedule')" data-settings-tab="schedule">Urnik</button>
+            <span id="settingsCategoryTitle" hidden></span>
+          </nav>
           <!-- Podstran: RAČUN -->
-          <div id="settingsCatAccount" class="settings-category-grid single-card" style="display: none;">
+          <p class="v2-group-label" id="settingsGroupAccount">Račun</p>
+          <div id="settingsCatAccount" class="settings-category-grid single-card v2-settings-group">
             <section class="panel settings-panel">
               <div class="panel-header">
                 <div>
@@ -1212,7 +721,8 @@
           </div>
 
           <!-- Podstran: ORGANIZACIJA -->
-          <div id="settingsCatOrganization" class="settings-category-grid" style="display: none;">
+          <p class="v2-group-label" id="settingsGroupOrganization">Organizacija</p>
+          <div id="settingsCatOrganization" class="settings-category-grid v2-settings-group">
             <!-- Povezovalna koda podjetja -->
             <section class="panel settings-panel" style="margin-bottom: 16px;">
               <div class="panel-header">
@@ -1278,7 +788,8 @@
           </div>
 
           <!-- Podstran: URNIK -->
-          <div id="settingsCatSchedule" class="settings-category-grid" style="display: none;">
+          <p class="v2-group-label" id="settingsGroupSchedule">Urnik</p>
+          <div id="settingsCatSchedule" class="settings-category-grid v2-settings-group">
             <!-- Hitre izbire izmene -->
             <section class="panel settings-panel">
               <div class="panel-header">
@@ -2655,7 +2166,7 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=117"></script>
+  <script src="app.js?v=122"></script>
 </body>
 
 </html>
