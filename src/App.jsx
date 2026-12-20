@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import WaitlistPage from './pages/WaitlistPage';
+import Podjetja from './podjetja/Podjetja';
 // import AboutPage from './pages/AboutPage';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfService from './components/TermsOfService';
@@ -26,6 +27,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/cakalna-vrsta" element={<WaitlistPage />} />
+        <Route path="/za-podjetja" element={<Podjetja />} />
         <Route path="/o-nas" element={<Navigate to="/" replace />} />
         <Route path="/politikazasebnosti" element={<PrivacyPolicy />} />
         <Route path="/pogojiposlovanja" element={<TermsOfService />} />
