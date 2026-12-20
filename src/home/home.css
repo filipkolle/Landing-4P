@@ -283,9 +283,6 @@
    ============================================================ */
 .nh{--nh-ease:cubic-bezier(.22,1,.36,1);--nh-spring:cubic-bezier(.34,1.35,.64,1)}
 
-/* Hairline scroll progress bar */
-.nh .nh-sprog{position:fixed;top:0;left:0;right:0;height:2px;z-index:9999;pointer-events:none;transform-origin:left center;transform:scaleX(0);background:linear-gradient(90deg,#4E86B5 0%,#8FBBE6 55%,#D6EAFF 100%);box-shadow:0 0 10px rgba(143,187,230,.55);opacity:.9}
-
 /* Above-the-fold Hero load choreography */
 .nh.nh-ready .nh-hdr .nh-glass{opacity:0;transform:translate3d(0,-14px,0) scale(.985);transition:opacity .65s var(--nh-ease),transform .75s var(--nh-ease)}
 .nh.nh-h-in .nh-hdr .nh-glass{opacity:1;transform:none}
@@ -487,7 +484,7 @@
 
 /* Accessibility: honor reduced motion preference */
 @media(prefers-reduced-motion:reduce){
-  .nh .nh-sprog,.nh .nh-radar-dash,.nh .nh-glow-breath,.nh .nh-shield-core{animation:none!important}
+  .nh .nh-radar-dash,.nh .nh-glow-breath,.nh .nh-shield-core{animation:none!important}
   .nh.nh-ready [data-rv],.nh.nh-ready .nh-hdr .nh-glass,.nh.nh-ready .nh-h1k .nh-hw1,.nh.nh-ready .nh-h1k .nh-hw2,.nh.nh-ready .nh-hsub,.nh.nh-ready .nh-hcta .nh-dl,.nh.nh-ready .nh-clarity .nh-cl-left,.nh.nh-ready .nh-clarity .nh-cl-right,.nh.nh-ready .nh-clarity .nh-cl-bar1,.nh.nh-ready .nh-clarity .nh-cl-bar2,.nh.nh-ready .nh-clarity .nh-cl-donut,.nh.nh-ready .nh-clarity .nh-cl-chip,.nh.nh-ready .nh-clarity .nh-cl-quote,.nh.nh-ready .nh-clarity .nh-thn{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;transition:none!important}
   .nh.nh-ready .nh-clarity .nh-thr-fill{transform:scaleY(1)!important}
   .nh.nh-ready .nh-clarity .nh-thr-tip{display:none!important}

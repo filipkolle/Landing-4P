@@ -15,7 +15,6 @@ export function useHomeMotion(rootRef) {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const els = Array.from(root.querySelectorAll('[data-rv]'));
-    const bar = root.querySelector('.nh-sprog');
     const clarity = root.querySelector('.nh-clarity');
     const g3 = clarity ? clarity.querySelector('.nh-g3') : null;
     const thr = clarity ? clarity.querySelector('.nh-thr') : null;
@@ -88,17 +87,11 @@ export function useHomeMotion(rootRef) {
 
     anchorToEls.forEach((_, anchor) => io.observe(anchor));
 
-    // Hairline scroll progress bar + Clarity section scroll-linked timeline (rAF-throttled, GPU only).
+    // Clarity section scroll-linked timeline (rAF-throttled, GPU only).
     let ticking = false;
     const updateScroll = () => {
       ticking = false;
       const vhNow = window.innerHeight || 800;
-      if (bar) {
-        const doc = document.documentElement;
-        const max = Math.max(1, doc.scrollHeight - vhNow);
-        const p = Math.max(0, Math.min(1, window.scrollY / max));
-        bar.style.transform = `scaleX(${p.toFixed(4)})`;
-      }
       if (clarity && g3) {
         const isMobile = window.innerWidth <= 900;
         let f1 = 0.16;

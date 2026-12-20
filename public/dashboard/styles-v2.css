@@ -63,8 +63,8 @@ body { background: var(--v2-bg); }
 .v2-logout { align-self: flex-start; border: 0; background: none; padding: 4px 0; color: #94a3b8; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
 .v2-logout:hover { color: #fff; }
 
-.v2-main { flex: 1; min-width: 0; padding: 28px 32px 56px; box-sizing: border-box; }
-.v2-main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+.v2-main { flex: 1; min-width: 0; padding: 24px 28px 48px; box-sizing: border-box; }
+.v2-main > * { max-width: 100%; width: 100%; margin-left: 0; margin-right: 0; box-sizing: border-box; }
 .v2-topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
 .v2-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .v2-title-row h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; color: var(--v2-ink); }
@@ -293,7 +293,7 @@ button.v2-chip-paid { border: 0; cursor: pointer; min-height: 34px; }
 .v2-row-actions { display: inline-flex; gap: 6px; }
 
 /* ---------- Nastavitve ---------- */
-.v2-settings { display: flex; flex-direction: column; gap: 0; max-width: 900px; }
+.v2-settings { display: flex; flex-direction: column; gap: 0; max-width: 100%; }
 .v2-settings-tabs { align-self: flex-start; margin-bottom: 6px; }
 .v2-group-label { margin: 18px 0 10px; font-size: 12px; font-weight: 700; color: var(--v2-muted); letter-spacing: 0.05em; text-transform: uppercase; scroll-margin-top: 20px; }
 .v2-settings-group { display: flex !important; flex-direction: column; gap: 14px; }
