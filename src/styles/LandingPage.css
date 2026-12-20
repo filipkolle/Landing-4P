@@ -1252,13 +1252,6 @@
 
 .legal-content {
   color: rgba(255, 255, 255, 0.8);
-  background: linear-gradient(180deg, rgba(22, 39, 63, 0.44), rgba(10, 20, 38, 0.56));
-  border: 1px solid rgba(214, 234, 255, 0.14);
-  border-radius: 28px;
-  padding: 36px 40px 44px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .legal-h2 {
@@ -1449,11 +1442,7 @@
     padding: 8px 8px 8px 16px;
   }
   .legal-main-container {
-    padding: 40px 16px 64px;
-  }
-  .legal-content {
-    padding: 24px 20px 30px;
-    border-radius: 22px;
+    padding: 40px 20px 64px;
   }
   .legal-title {
     font-size: 1.95rem;

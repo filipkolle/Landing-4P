@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, ShieldCheck, Calendar, Globe, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Calendar, Globe } from 'lucide-react';
 import logoImg from '../assets/logo_full_v2.png';
 
 const PrivacyPolicy = () => {
@@ -37,23 +37,7 @@ const PrivacyPolicy = () => {
       </header>
 
       <main className="legal-main-container">
-        <div className="legal-top-nav">
-          <button onClick={() => navigate('/')} className="legal-back-btn">
-            <ArrowLeft size={18} />
-            <span>Nazaj na začetno stran</span>
-          </button>
-          <div className="legal-breadcrumb">
-            <Link to="/">Domov</Link>
-            <ChevronRight size={14} />
-            <span>Politika zasebnosti</span>
-          </div>
-        </div>
-
         <header className="legal-header">
-          <div className="legal-badge">
-            <ShieldCheck size={16} />
-            <span>Pravni dokument • Finance 4P</span>
-          </div>
           <h1 className="legal-title">Politika zasebnosti</h1>
           <p className="legal-subtitle">Aplikacija Finance 4P • finance4p.com • 4P dashboard</p>
 

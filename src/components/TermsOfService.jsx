@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, FileText, Calendar, Globe, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Calendar, Globe } from 'lucide-react';
 import logoImg from '../assets/logo_full_v2.png';
 
 const TermsOfService = () => {
@@ -37,23 +37,7 @@ const TermsOfService = () => {
       </header>
 
       <main className="legal-main-container">
-        <div className="legal-top-nav">
-          <button onClick={() => navigate('/')} className="legal-back-btn">
-            <ArrowLeft size={18} />
-            <span>Nazaj na začetno stran</span>
-          </button>
-          <div className="legal-breadcrumb">
-            <Link to="/">Domov</Link>
-            <ChevronRight size={14} />
-            <span>Pogoji poslovanja</span>
-          </div>
-        </div>
-
         <header className="legal-header">
-          <div className="legal-badge">
-            <FileText size={16} />
-            <span>Pravni dokument • Finance 4P</span>
-          </div>
           <h1 className="legal-title">Splošni pogoji poslovanja</h1>
           <p className="legal-subtitle">Finance 4P • Aplikacija • finance4p.com • 4P dashboard</p>
 
