@@ -495,6 +495,8 @@
 .pj .kv{width:60px;text-align:right;font-size:15px;font-weight:700;color:rgba(255,255,255,.85)}
 .pj .lab{position:absolute;bottom:16px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(5,10,20,.7);border:1px solid rgba(214,234,255,.2);font-size:13px;font-weight:700;backdrop-filter:blur(8px)}
 .pj .lab i{width:8px;height:8px;border-radius:4px}
+.pj .lab-logo{padding:6px 14px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px 0 #fff}
+.pj .lab-logo img{display:block;height:20px;width:auto}
 .pj .lr2{right:18px}
 .pj .ll2{left:18px}
 .pj .cc{position:absolute;width:calc(var(--w)*1px);padding:12px 14px;border-radius:14px;background:rgba(14,26,46,.78);border:1px solid rgba(214,234,255,.2);box-shadow:0 14px 34px rgba(0,0,0,.38);backdrop-filter:blur(6px);font-size:13px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.78);transform:rotate(calc(var(--r)*1deg));animation:pj-ccin .8s cubic-bezier(.3,.7,.2,1) var(--d) backwards,pj-ccp var(--t) ease-in-out calc(var(--d) + .8s) infinite alternate backwards}
@@ -556,7 +558,145 @@
 .pj .c5{left:48%;top:56%}
 .pj .c6{left:22%;top:80%}
 .pj .lab{font-size:11px;padding:6px 10px;bottom:10px}
+.pj .lab-logo{padding:5px 11px}
+.pj .lab-logo img{height:16px}
 .pj .lr2{right:10px}
 .pj .ll2{left:10px}
 .pj .kn2{width:48px;height:48px;border-radius:24px}
 .pj .kg{right:38px;padding:8px 12px;font-size:12px}}
+
+
+/* ============================================================
+   Podjetja Motion System (Bidirectional, content-matched luxury choreography)
+   ============================================================ */
+.pj{--pj-ease:cubic-bezier(.22,1,.36,1);--pj-spring:cubic-bezier(.34,1.35,.64,1)}
+
+/* Above-the-fold Hero load choreography */
+.pj.pj-ready header .glass{opacity:0;transform:translate3d(0,-14px,0) scale(.985);transition:opacity .65s var(--pj-ease),transform .75s var(--pj-ease)}
+.pj.pj-h-in header .glass{opacity:1;transform:none}
+
+.pj.pj-ready .hh .a{display:inline-block;opacity:0;transform:translate3d(0,24px,0);filter:blur(6px);transition:opacity .75s var(--pj-ease) 90ms,transform .85s var(--pj-ease) 90ms,filter .8s var(--pj-ease) 90ms}
+.pj.pj-h-in .hh .a{opacity:1;transform:none;filter:blur(0)}
+
+.pj.pj-ready .hh .b{display:inline-block;opacity:0;transform:translate3d(0,28px,0);filter:blur(10px);transition:opacity .85s var(--pj-ease) 220ms,transform .95s var(--pj-ease) 220ms,filter .9s var(--pj-ease) 220ms}
+.pj.pj-h-in .hh .b{opacity:1;transform:none;filter:blur(0)}
+
+.pj.pj-ready .tx .sub{opacity:0;transform:translate3d(0,18px,0);transition:opacity .7s var(--pj-ease) 330ms,transform .8s var(--pj-ease) 330ms}
+.pj.pj-h-in .tx .sub{opacity:1;transform:none}
+
+.pj.pj-ready #odpri .dl{opacity:0;transform:translate3d(0,16px,0) scale(.94);transition:opacity .6s var(--pj-ease) 420ms,transform .72s var(--pj-spring) 420ms,box-shadow .28s var(--pj-ease),background .28s var(--pj-ease)}
+.pj.pj-h-in #odpri .dl{opacity:1;transform:none}
+
+.pj.pj-ready .pn{opacity:0;transform:perspective(1100px) translate3d(0,34px,0) scale(.975);transition:opacity .85s var(--pj-ease) 490ms,transform .95s var(--pj-ease) 490ms}
+.pj.pj-h-in .pn{opacity:1;transform:none}
+
+/* Base bidirectional scroll reveal */
+.pj.pj-ready [data-rv]{will-change:transform,opacity;transition-property:opacity,transform,filter,border-color,box-shadow;transition-duration:.48s;transition-timing-function:var(--pj-ease);transition-delay:0ms}
+.pj.pj-ready [data-rv].is-in{opacity:1!important;filter:blur(0)!important;transition-duration:.82s;transition-delay:var(--d,0ms)}
+
+/* 1. Editorial kinetic headings (blur-to-sharp) */
+.pj.pj-ready [data-rv="mask-up"]{opacity:0;filter:blur(7px);transform:translate3d(0,28px,0) scale(.985)}
+.pj.pj-ready [data-rv="mask-up"][data-edge="top"]{transform:translate3d(0,-28px,0) scale(.985)}
+.pj.pj-ready [data-rv="mask-up"].is-in{opacity:1;filter:blur(0);transform:none}
+
+/* 2. Directional drift (subtitles, copy, feature columns) */
+.pj.pj-ready [data-rv="rise"]{opacity:0;transform:translate3d(0,22px,0)}
+.pj.pj-ready [data-rv="rise"][data-edge="top"]{transform:translate3d(0,-22px,0)}
+.pj.pj-ready [data-rv="rise"].is-in{transform:none}
+
+/* 3. Symmetrical 3D card glides */
+.pj.pj-ready [data-rv="slide-l"]{opacity:0;transform:perspective(1000px) translate3d(-32px,14px,0) rotateY(4deg)}
+.pj.pj-ready [data-rv="slide-l"][data-edge="top"]{transform:perspective(1000px) translate3d(-32px,-14px,0) rotateY(4deg)}
+.pj.pj-ready [data-rv="slide-l"].is-in{transform:perspective(1000px) translate3d(0,0,0) rotateY(0deg)}
+
+.pj.pj-ready [data-rv="slide-r"]{opacity:0;transform:perspective(1000px) translate3d(32px,14px,0) rotateY(-4deg)}
+.pj.pj-ready [data-rv="slide-r"][data-edge="top"]{transform:perspective(1000px) translate3d(32px,-14px,0) rotateY(-4deg)}
+.pj.pj-ready [data-rv="slide-r"].is-in{transform:perspective(1000px) translate3d(0,0,0) rotateY(0deg)}
+
+/* 4. Card lift + scale settle */
+.pj.pj-ready [data-rv="card-up"]{opacity:0;transform:translate3d(0,28px,0) scale(.955)}
+.pj.pj-ready [data-rv="card-up"][data-edge="top"]{transform:translate3d(0,-28px,0) scale(.955)}
+.pj.pj-ready [data-rv="card-up"].is-in{transform:none}
+
+/* 5. Cinematic blur-to-sharp quote */
+.pj.pj-ready [data-rv="blur-quote"]{opacity:0;filter:blur(10px);transform:translate3d(0,20px,0)}
+.pj.pj-ready [data-rv="blur-quote"][data-edge="top"]{transform:translate3d(0,-20px,0)}
+.pj.pj-ready [data-rv="blur-quote"].is-in{transform:none;transition-duration:1.05s}
+
+/* 6. CTA pill spring pop */
+.pj.pj-ready [data-rv="pill-pop"]{opacity:0;transform:translate3d(0,16px,0) scale(.93);transition-timing-function:var(--pj-spring)}
+.pj.pj-ready [data-rv="pill-pop"][data-edge="top"]{transform:translate3d(0,-16px,0) scale(.93)}
+.pj.pj-ready [data-rv="pill-pop"].is-in{transform:none;transition-duration:.7s}
+
+/* 7. Checklist rows cascade */
+.pj.pj-ready [data-rv="list-row"]{opacity:0;transform:translate3d(20px,12px,0)}
+.pj.pj-ready [data-rv="list-row"][data-edge="top"]{transform:translate3d(20px,-12px,0)}
+.pj.pj-ready [data-rv="list-row"].is-in{transform:none;transition-duration:.66s}
+.pj.pj-ready [data-rv="list-row"] i{transform:scale(.5);opacity:0;transition:transform .58s var(--pj-spring) calc(var(--d,0ms) + 80ms),opacity .45s var(--pj-ease) calc(var(--d,0ms) + 80ms)}
+.pj.pj-ready [data-rv="list-row"].is-in i{transform:scale(1);opacity:1}
+
+/* 8. iPhone mockup wrapper (preserves .uph scale(.82) on desktop & flow on mobile) */
+.pj .uph-rv{position:absolute;inset:0;pointer-events:none;z-index:2}
+.pj .uph-rv .uph{pointer-events:auto}
+.pj.pj-ready [data-rv="phone-3d"]{opacity:0;transform:perspective(1100px) translate3d(0,44px,0) scale(.94) rotateX(6deg)}
+.pj.pj-ready [data-rv="phone-3d"][data-edge="top"]{transform:perspective(1100px) translate3d(0,-44px,0) scale(.94) rotateX(-6deg)}
+.pj.pj-ready [data-rv="phone-3d"].is-in{transform:perspective(1100px) translate3d(0,0,0) scale(1) rotateX(0deg);transition-duration:.98s}
+
+/* Graphic choreography: Employee rows + horizontal progress bars + floating summary pill */
+.pj.pj-ready .pzc1 .pzr{opacity:0;transform:translate3d(-14px,0,0);transition:opacity .48s var(--pj-ease),transform .55s var(--pj-ease)}
+.pj.pj-ready .pzc1.is-in .pzr{opacity:1;transform:none;transition-delay:calc(var(--i,0) * 75ms + 160ms)}
+.pj.pj-ready .pzc1 .pzn i:after{transform-origin:left center;transform:scaleX(0);transition:transform .4s var(--pj-ease)}
+.pj.pj-ready .pzc1.is-in .pzn i:after{transform:scaleX(1);transition-duration:.95s;transition-delay:calc(var(--i,0) * 85ms + 220ms)}
+.pj.pj-ready .pzc1 .pzs{opacity:0;transform:translate3d(0,18px,0) scale(.88);transition:opacity .45s var(--pj-ease),transform .68s var(--pj-spring)}
+.pj.pj-ready .pzc1.is-in .pzs{opacity:1;transform:none;transition-delay:420ms}
+
+/* Graphic choreography: Week schedule shift pills wave pop */
+.pj.pj-ready .pzc-cal .pgr i.sa,.pj.pj-ready .pzc-cal .pgr i.sb,.pj.pj-ready .pzc-cal .pgr i.sc{opacity:0;transform:scale(.68);transition:opacity .38s var(--pj-ease),transform .58s var(--pj-spring)}
+.pj.pj-ready .pzc-cal.is-in .pgr i.sa,.pj.pj-ready .pzc-cal.is-in .pgr i.sb,.pj.pj-ready .pzc-cal.is-in .pgr i.sc{opacity:1;transform:none;transition-delay:calc(var(--r,0) * 85ms + 220ms)}
+
+/* Graphic choreography: Monthly labor cost chart wave growth + December badge */
+.pj.pj-ready .pqc .pqb i{transform-origin:bottom center;transform:scaleY(0);transition:transform .38s var(--pj-ease)}
+.pj.pj-ready .pqc.is-in .pqb i{transform:scaleY(1);transition-duration:.82s;transition-timing-function:var(--pj-spring);transition-delay:calc(var(--bi,0) * 42ms + 160ms)}
+.pj.pj-ready .pqc .pqb.on:before{opacity:0;transform:translate3d(0,10px,0) scale(.86);transition:opacity .4s var(--pj-ease),transform .62s var(--pj-spring)}
+.pj.pj-ready .pqc.is-in .pqb.on:before{opacity:1;transform:none;transition-delay:680ms}
+
+/* Graphic choreography: Shift board chips & iPhone screen items */
+.pj.pj-ready .ub .uch span{opacity:0;transform:translate3d(0,10px,0) scale(.86);transition:opacity .38s var(--pj-ease),transform .56s var(--pj-spring)}
+.pj.pj-ready .ub.is-in .uch span{opacity:1;transform:none;transition-delay:calc(var(--ci,0) * 55ms + 220ms)}
+.pj.pj-ready .uph-rv .unx{opacity:0;transform:translate3d(0,14px,0) scale(.94);transition:opacity .5s var(--pj-ease),transform .68s var(--pj-spring)}
+.pj.pj-ready .uph-rv.is-in .unx{opacity:1;transform:none;transition-delay:280ms}
+.pj.pj-ready .uph-rv .udy div{opacity:0;transform:translate3d(-10px,0,0);transition:opacity .42s var(--pj-ease),transform .5s var(--pj-ease)}
+.pj.pj-ready .uph-rv.is-in .udy div{opacity:1;transform:none;transition-delay:calc(var(--di,0) * 60ms + 360ms)}
+
+/* Tab switch smooth reveal inside #prilagoditev */
+.pj #vt1:checked ~ .vpns .vp1,.pj #vt2:checked ~ .vpns .vp2,.pj #vt3:checked ~ .vpns .vp3{animation:pj-vp-in .48s var(--pj-ease) both}
+@keyframes pj-vp-in{from{opacity:0;transform:translate3d(0,12px,0) scale(.985)}to{opacity:1;transform:none}}
+.pj.pj-ready .vpns:not(.is-in) .vrb{animation:none;transform:scaleX(0)}
+
+/* Luxury hover micro-interactions (desktop pointer devices only) */
+@media(hover:hover){
+  .pj .dl{transition:transform .28s var(--pj-ease),box-shadow .28s var(--pj-ease),background .28s var(--pj-ease)}
+  .pj .dl:hover,.pj.pj-h-in #odpri .dl:hover,.pj.pj-ready [data-rv="pill-pop"].is-in:hover{transform:translateY(-2px)!important;transition-delay:0ms!important;transition-duration:.26s!important;box-shadow:0 12px 28px rgba(127,190,245,.30),0 2px 6px rgba(0,0,0,.35)}
+  .pj .dl .ar svg{transition:transform .28s var(--pj-ease)}
+  .pj .dl:hover .ar svg{transform:translate(2px,-2px)}
+  .pj .pqbtn{transition:transform .26s var(--pj-ease),box-shadow .26s var(--pj-ease)}
+  .pj .pqbtn:hover{transform:translateY(-2px);box-shadow:0 0 48px rgba(214,234,255,.48),0 14px 30px rgba(0,0,0,.45)}
+  .pj.pj-ready [data-rv].pj-hover-card:hover,.pj .pj-hover-card:hover{border-color:rgba(214,234,255,.38);box-shadow:0 0 0 1px rgba(5,10,20,.4),0 0 110px rgba(78,134,181,.32),0 60px 110px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.22);transition-delay:0ms!important;transition-duration:.3s!important}
+  .pj .vtb:hover{transform:translateY(-2px);transition:background .25s var(--pj-ease),border-color .25s var(--pj-ease),box-shadow .25s var(--pj-ease),transform .25s var(--pj-ease)}
+}
+
+/* Mobile-tuned travel distances & wrapper flow */
+@media(max-width:700px){
+  .pj .uph-rv{position:relative;inset:auto;width:100%;height:auto;pointer-events:auto}
+  .pj.pj-ready [data-rv="slide-l"]{transform:translate3d(-16px,12px,0)}
+  .pj.pj-ready [data-rv="slide-l"][data-edge="top"]{transform:translate3d(-16px,-12px,0)}
+  .pj.pj-ready [data-rv="slide-r"]{transform:translate3d(16px,12px,0)}
+  .pj.pj-ready [data-rv="slide-r"][data-edge="top"]{transform:translate3d(16px,-12px,0)}
+  .pj.pj-ready [data-rv="phone-3d"]{transform:translate3d(0,26px,0) scale(.95)}
+  .pj.pj-ready [data-rv="phone-3d"][data-edge="top"]{transform:translate3d(0,-26px,0) scale(.95)}
+}
+
+/* Reduced motion safety */
+@media(prefers-reduced-motion:reduce){
+  .pj.pj-ready [data-rv],.pj.pj-ready header .glass,.pj.pj-ready .hh .a,.pj.pj-ready .hh .b,.pj.pj-ready .tx .sub,.pj.pj-ready #odpri .dl,.pj.pj-ready .pn,.pj.pj-ready .pzc1 .pzr,.pj.pj-ready .pzc1 .pzn i:after,.pj.pj-ready .pzc1 .pzs,.pj.pj-ready .pzc-cal .pgr i,.pj.pj-ready .pqc .pqb i,.pj.pj-ready .pqc .pqb.on:before,.pj.pj-ready .ub .uch span,.pj.pj-ready .uph-rv .unx,.pj.pj-ready .uph-rv .udy div{opacity:1!important;transform:none!important;filter:none!important;transition:none!important;animation:none!important}
+}
