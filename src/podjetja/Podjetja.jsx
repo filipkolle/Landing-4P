@@ -14,8 +14,16 @@ export default function Podjetja() {
   useEffect(() => startCompare(document), []);
   useEffect(() => {
     const prev = document.title;
+    const prevHtmlBg = document.documentElement.style.backgroundColor;
+    const prevBodyBg = document.body.style.backgroundColor;
     document.title = 'Za podjetja | Finance 4P';
-    return () => { document.title = prev; };
+    document.documentElement.style.backgroundColor = '#050A14';
+    document.body.style.backgroundColor = '#050A14';
+    return () => {
+      document.title = prev;
+      document.documentElement.style.backgroundColor = prevHtmlBg;
+      document.body.style.backgroundColor = prevBodyBg;
+    };
   }, []);
   return (
 <div id="vrh" ref={rootRef} className="pj" style={{ width: "100%", overflow: "clip", background: "#050A14" }}>
@@ -113,6 +121,32 @@ export default function Podjetja() {
 <div data-rv="slide-r" style={{ "--d": "150ms" }} className="vpns"><div className="pzc vp vp1 pj-hover-card"><div className="vph"><div className="vpt">Gostinstvo</div><div className="vpv">Pogled: oddelki</div></div><div className="vps"><div><div className="vsk">Ure meseca</div><div className="vsv g">1.240 h</div></div><div><div className="vsk">Strošek dela</div><div className="vsv r">14.880 €</div></div><div><div className="vsk">Oddelki</div><div className="vsv b">3</div></div></div><div className="vlh">Ure po oddelkih</div><div className="vrw"><div className="vrn">Kuhinja</div><div className="vrt"><div className="vrb" style={{ "--w": "100", "--i": "0" }}></div></div><div className="vrh">520 h</div></div><div className="vrw"><div className="vrn">Strežba</div><div className="vrt"><div className="vrb" style={{ "--w": "92.3", "--i": "1" }}></div></div><div className="vrh">480 h</div></div><div className="vrw"><div className="vrn">Bar</div><div className="vrt"><div className="vrb" style={{ "--w": "46.2", "--i": "2" }}></div></div><div className="vrh">240 h</div></div><div className="vchs"><span>Prilagojeno:</span><i>Oddelki</i><i>Izmene</i><i>Strošek po oddelku</i></div></div><div className="pzc vp vp2 pj-hover-card"><div className="vph"><div className="vpt">Salon in storitve</div><div className="vpv">Pogled: storitve</div></div><div className="vps"><div><div className="vsk">Ure meseca</div><div className="vsv g">620 h</div></div><div><div className="vsk">Strošek dela</div><div className="vsv r">8.060 €</div></div><div><div className="vsk">Storitve</div><div className="vsv b">3</div></div></div><div className="vlh">Ure po storitvah</div><div className="vrw"><div className="vrn">Striženje</div><div className="vrt"><div className="vrb" style={{ "--w": "100", "--i": "0" }}></div></div><div className="vrh">260 h</div></div><div className="vrw"><div className="vrn">Barvanje</div><div className="vrt"><div className="vrb" style={{ "--w": "84.6", "--i": "1" }}></div></div><div className="vrh">220 h</div></div><div className="vrw"><div className="vrn">Nega</div><div className="vrt"><div className="vrb" style={{ "--w": "53.8", "--i": "2" }}></div></div><div className="vrh">140 h</div></div><div className="vchs"><span>Prilagojeno:</span><i>Storitve</i><i>Termini</i><i>Strošek po storitvi</i></div></div><div className="pzc vp vp3 pj-hover-card"><div className="vph"><div className="vpt">Trgovina</div><div className="vpv">Pogled: poslovalnice</div></div><div className="vps"><div><div className="vsk">Ure meseca</div><div className="vsv g">1.800 h</div></div><div><div className="vsk">Strošek dela</div><div className="vsv r">19.800 €</div></div><div><div className="vsk">Poslovalnice</div><div className="vsv b">3</div></div></div><div className="vlh">Ure po poslovalnicah</div><div className="vrw"><div className="vrn">Center</div><div className="vrt"><div className="vrb" style={{ "--w": "100", "--i": "0" }}></div></div><div className="vrh">720 h</div></div><div className="vrw"><div className="vrn">Vič</div><div className="vrt"><div className="vrb" style={{ "--w": "88.9", "--i": "1" }}></div></div><div className="vrh">640 h</div></div><div className="vrw"><div className="vrn">Šiška</div><div className="vrt"><div className="vrb" style={{ "--w": "61.1", "--i": "2" }}></div></div><div className="vrh">440 h</div></div><div className="vchs"><span>Prilagojeno:</span><i>Poslovalnice</i><i>Izmene</i><i>Strošek po poslovalnici</i></div></div></div></div>
 <div className="vcta"><a data-rv="pill-pop" style={{ "--d": "180ms" }} href="mailto:info@finance4p.com" className="dl">Povej nam, kaj potrebuješ<span className="ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a></div>
 </section>
+<footer className="pj-ft" style={{ position: "relative" }}><div style={{ position: "absolute", left: "50%", top: "-160px", width: "900px", height: "360px", marginLeft: "-450px", background: "radial-gradient(closest-side,rgba(95,160,220,.12),rgba(5,10,20,0))", pointerEvents: "none" }} />
+<div style={{ position: "relative", maxWidth: "1020px", margin: "0 auto", padding: "60px 28px 0" }} className="pj-ftw"><div className="pj-ftg" style={{ display: "flex", flexWrap: "wrap", gap: "36px 40px" }}><div data-rv="rise" style={{ "--d": "0ms", flex: "1.7 1 240px", maxWidth: "320px" }}><a href="#vrh" style={{ display: "inline-flex" }}><img src={logoImg} alt="Finance 4P" style={{ height: "32px" }} />
+</a>
+<p style={{ margin: "14px 0 0", fontSize: "14.5px", lineHeight: "1.6", fontWeight: "500", color: "rgba(255,255,255,.66)" }}>Delovni čas in osebne finance na enem mestu.</p>
+</div>
+<div data-rv="rise" style={{ "--d": "130ms", flex: "1 1 190px" }}><h4>Pravno</h4>
+<div className="pj-lg"><Link to="/pogojiposlovanja">Pogoji poslovanja</Link>
+<Link to="/politikazasebnosti">Politika zasebnosti</Link>
+</div>
+</div>
+<div data-rv="rise" style={{ "--d": "190ms", flex: "1 1 190px" }}><h4>Kontakt</h4>
+<div className="pj-lg"><a href="mailto:info@finance4p.com">info@finance4p.com</a>
+<a href="tel:070736947">070 736 947</a>
+</div>
+</div>
+<div data-rv="rise" style={{ "--d": "250ms", flex: "1 1 150px" }}><h4>Prenesi</h4>
+<div className="pj-lg"><a href="https://apps.apple.com/si/app/finance-4p/id6762084663">App Store</a>
+<a href="https://play.google.com/store/apps/details?id=com.finance4p.app&hl=en">Google Play</a>
+</div>
+</div>
+</div>
+<div data-rv="rise" style={{ "--d": "160ms", marginTop: "48px", borderTop: "1px solid rgba(214,234,255,.12)", padding: "20px 0", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px 24px", fontSize: "13.5px", fontWeight: "500", color: "rgba(255,255,255,.55)" }} className="pj-ftb"><span>© {new Date().getFullYear()} Finance 4P. Vse pravice pridržane.</span>
+<span style={{ fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontSize: "17px", color: "rgba(214,234,255,.7)" }}>Tvoj čas. Tvoj denar.</span>
+</div>
+</div>
+</footer>
 </div>
   );
 }

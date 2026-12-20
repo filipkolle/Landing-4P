@@ -69,7 +69,7 @@
 .nh .nh-mfl{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:2;padding:0 20px;margin-top:-4px}
 .nh .nh-mfl .nh-glass{border-radius:20px;padding:14px 16px;background:rgba(10,24,44,.66);border-color:rgba(214,234,255,.28)}
 .nh .nh-mfl .nh-wide{grid-column:1/-1}
-.nh .nh-hdr{padding:14px 14px 0!important}
+.nh .nh-hdr{padding:calc(14px + env(safe-area-inset-top)) 14px 0!important}
 .nh .nh-hdr img{height:30px!important}
 .nh .nh-hdr .nh-glass{padding:8px 8px 8px 16px!important}
 .nh .nh-navl{display:none!important}
