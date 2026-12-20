@@ -22,7 +22,7 @@ export default function Home() {
 <Link to="/za-podjetja" className="nh-dl nh-hdr-biz" style={{ minHeight: "40px", fontSize: "14px" }}>Za podjetja<span className="nh-ar" style={{ width: "28px", height: "28px", borderRadius: "14px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></Link>
-<a href={v.downloadHref} className="nh-dl nh-hdr-dl" style={{ minHeight: "40px", fontSize: "14px" }}>Prenesi<span className="nh-ar" style={{ width: "28px", height: "28px", borderRadius: "14px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
+<a href={v.downloadHref} className="nh-dl nh-hdr-dl" style={{ minHeight: "40px", fontSize: "14px", whiteSpace: "nowrap" }}>Prenesi aplikacijo<span className="nh-ar" style={{ width: "28px", height: "28px", borderRadius: "14px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></a>
 </div>
@@ -63,7 +63,7 @@ export default function Home() {
 <div id="prenos-m" className="pm nh-hcta" style={{ flexWrap: "wrap", gap: "14px", justifyContent: "center", marginTop: "38px" }}><Link to="/za-podjetja" className="nh-dl nh-dl-biz">Za podjetja<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></Link>
-<a href={v.downloadHref} className="nh-dl">Prenesi<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
+<a href={v.downloadHref} className="nh-dl">Prenesi aplikacijo<span className="nh-ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" />
 </svg>
 </span></a>
 </div>

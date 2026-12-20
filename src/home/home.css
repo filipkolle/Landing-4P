@@ -27,7 +27,7 @@
 .nh .nh-fqc{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(214,234,255,.28);display:flex;align-items:center;justify-content:center;transition:transform .3s ease,background .3s ease}
 .nh .nh-fqa{display:grid;transition:grid-template-rows .3s ease}
 .nh .nh-fqa>div{overflow:hidden}
-.nh .nh-hdr .nh-dl{background:#4E86B5;color:#fff}
+.nh .nh-hdr .nh-dl{background:linear-gradient(135deg,#6FA5D4 0%,#4E86B5 55%,#356791 100%);color:#fff;box-shadow:0 10px 28px rgba(78,134,181,.36),inset 0 1px 0 rgba(255,255,255,.32)}
 .nh .nh-hdr .nh-dl .nh-ar{background:#13213A}
 .nh .nh-hdr .nh-hdr-dl{display:none}
 .nh .nh-dl.nh-dl-biz{background:linear-gradient(135deg,#6FA5D4 0%,#4E86B5 55%,#356791 100%);color:#fff;box-shadow:0 10px 28px rgba(78,134,181,.36),inset 0 1px 0 rgba(255,255,255,.32)}
