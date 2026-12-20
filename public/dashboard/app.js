@@ -32,7 +32,7 @@ const DEFAULT_SHIFT_PRESETS = [
 
 function getInitialView() {
   const hash = (window.location.hash || "").replace(/^#/, "").trim();
-  const validViews = ["overview", "sectors", "employees", "schedule", "tasks", "settings"];
+  const validViews = ["overview", "sectors", "employees", "schedule", "tasks", "exports", "settings"];
   if (validViews.includes(hash)) {
     return hash;
   }
@@ -83,6 +83,19 @@ const state = {
   supabaseConnected: false,
 };
 
+const SLO_WEEKDAYS_FULL = ["Nedelja", "Ponedeljek", "Torek", "Sreda", "Četrtek", "Petek", "Sobota"];
+const exportState = {
+  preset: "current_month",
+  startDate: "",
+  endDate: "",
+  sectorId: "all",
+  employeeScope: "active",
+  includeEmpty: true,
+  includeDailyLog: true,
+  initialized: false,
+  previewEmployeeId: null,
+};
+
 function clearUserState() {
   state.currentUser = null;
   state.companyName = "";
@@ -112,6 +125,11 @@ function clearUserState() {
   state.showExternalEvents = true;
   state.customStatuses = ["Zaposlen", "Študent", "Pogodbenik", "Poskusno delo"];
   state.userProfiles.clear();
+  if (typeof exportState !== "undefined") {
+    exportState.initialized = false;
+    exportState.sectorId = "all";
+    exportState.previewEmployeeId = null;
+  }
 
   if ($("#sidebarCompany")) $("#sidebarCompany").textContent = "";
   if ($("#sidebarUserEmail")) $("#sidebarUserEmail").textContent = "";
@@ -10167,6 +10185,7 @@ function renderAll() {
   renderEmployees();
   renderSchedule();
   renderTasks();
+  renderExportsView();
   renderSettings();
   renderPendingRequestsNotification();
   updateExternalCalStatusUI();
@@ -10178,7 +10197,7 @@ window.changeActiveMonth = function (offset) {
 };
 
 function switchView(view, updateHash = true) {
-  const validViews = ["overview", "sectors", "employees", "schedule", "tasks", "settings"];
+  const validViews = ["overview", "sectors", "employees", "schedule", "tasks", "exports", "settings"];
   if (!validViews.includes(view)) view = "overview";
 
   state.activeView = view;
@@ -10201,6 +10220,7 @@ function switchView(view, updateHash = true) {
     employees: "Zaposleni",
     schedule: "Urnik BETA",
     tasks: "Naloge in zadolžitve",
+    exports: "Izvoz delovnih ur",
     settings: "Nastavitve",
   };
   const selectedSec = (view === "sectors" && state.selectedSectorId) ? state.sectors.find((s) => s.id === state.selectedSectorId) : null;
@@ -10226,7 +10246,7 @@ function switchView(view, updateHash = true) {
     setTopbarSwitcherVisibility(yearSwitcher, false);
     setTopbarSwitcherVisibility(monthSwitcher, false);
     setTopbarSwitcherVisibility(scheduleNavGroup, true);
-  } else if (view === "tasks" || view === "settings") {
+  } else if (view === "tasks" || view === "exports" || view === "settings") {
     setTopbarSwitcherVisibility(yearSwitcher, false);
     setTopbarSwitcherVisibility(monthSwitcher, false);
     setTopbarSwitcherVisibility(scheduleNavGroup, false);
@@ -10269,6 +10289,13 @@ function switchView(view, updateHash = true) {
       pageDesc.style.display = "block";
     }
     renderTasks();
+  } else if (view === "exports") {
+    if (addSectorBtn) addSectorBtn.style.display = "none";
+    if (pageDesc) {
+      pageDesc.textContent = "Računovodski izvoz opravljenih ur, nadur, nedelj, praznikov, nočnega dela in odsotnosti (ZDR-1 / ZEPDSV-A).";
+      pageDesc.style.display = "block";
+    }
+    renderExportsView();
   } else if (view === "settings") {
     if (addSectorBtn) addSectorBtn.style.display = "none";
     if (state.selectedSettingsCategory) {
@@ -11836,8 +11863,887 @@ setTimeout(hideLoadingScreen, 3000);
 
 window.addEventListener("hashchange", () => {
   const hash = (window.location.hash || "").replace(/^#/, "").trim();
-  const validViews = ["overview", "sectors", "employees", "schedule", "settings"];
+  const validViews = ["overview", "sectors", "employees", "schedule", "tasks", "exports", "settings"];
   if (validViews.includes(hash) && state.activeView !== hash) {
     switchView(hash, false);
   }
 });
+
+// ============================================================================
+// SEKCIJA: IZVOZ DELOVNIH UR (RAČUNOVODSTVO — ZDR-1 / ZEPDSV-A)
+// ============================================================================
+
+function expRound2(val) {
+  return Math.round((Number(val) || 0) * 100) / 100;
+}
+
+function expFmtNum(val, decimals = 2) {
+  return expRound2(val).toLocaleString("sl-SI", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
+function expFmtHours(val) {
+  return `${expFmtNum(val, 2)} h`;
+}
+
+function expFmtCsvNum(val) {
+  return expRound2(val).toFixed(2).replace(".", ",");
+}
+
+function expParseLocalDate(dateStr) {
+  if (!dateStr || typeof dateStr !== "string") return null;
+  const parts = dateStr.slice(0, 10).split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => isNaN(n))) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function expFormatIsoLocal(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function expFormatSloDate(dateStr) {
+  const dt = expParseLocalDate(dateStr);
+  if (!dt) return dateStr || "-";
+  return `${String(dt.getDate()).padStart(2, "0")}. ${String(dt.getMonth() + 1).padStart(2, "0")}. ${dt.getFullYear()}`;
+}
+
+function expWeekdayName(dateStr) {
+  const dt = expParseLocalDate(dateStr);
+  if (!dt) return "";
+  return SLO_WEEKDAYS_FULL[dt.getDay()] || "";
+}
+
+function expParseTimeToMinutes(timeStr) {
+  if (!timeStr || typeof timeStr !== "string") return null;
+  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return null;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (isNaN(h) || isNaN(m) || h < 0 || h > 24 || m < 0 || m > 59) return null;
+  return h * 60 + m;
+}
+
+// Zakonski nočni čas po 150. členu ZDR-1 (RS): 23:00 – 06:00
+function expCalculateNightHours(startTime, endTime) {
+  const startMin = expParseTimeToMinutes(startTime);
+  const endMin = expParseTimeToMinutes(endTime);
+  if (startMin === null || endMin === null) return null;
+  if (startMin === endMin) return 0;
+
+  const endAdjusted = endMin <= startMin ? endMin + 1440 : endMin;
+  const nightWindows = [
+    [0, 360],      // 00:00 – 06:00
+    [1380, 1800],  // 23:00 – 06:00 (+1 dan)
+    [2820, 3240],  // 23:00 (+1) – 06:00 (+2)
+  ];
+
+  let overlapMinutes = 0;
+  for (const [wStart, wEnd] of nightWindows) {
+    const start = Math.max(startMin, wStart);
+    const end = Math.min(endAdjusted, wEnd);
+    if (end > start) overlapMinutes += (end - start);
+  }
+  return expRound2(overlapMinutes / 60);
+}
+
+function expSplitRangeIntoMonths(startStr, endStr) {
+  const start = expParseLocalDate(startStr);
+  const end = expParseLocalDate(endStr);
+  if (!start || !end || start > end) return [];
+
+  const chunks = [];
+  let cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (cursor <= end) {
+    const y = cursor.getFullYear();
+    const m = cursor.getMonth();
+    const monthStart = new Date(y, m, 1);
+    const monthEnd = new Date(y, m + 1, 0);
+    const chunkStart = monthStart < start ? start : monthStart;
+    const chunkEnd = monthEnd > end ? end : monthEnd;
+    chunks.push({
+      year: y,
+      month: m,
+      monthKey: `${y}-${String(m + 1).padStart(2, "0")}`,
+      startDate: expFormatIsoLocal(chunkStart),
+      endDate: expFormatIsoLocal(chunkEnd),
+      isFullMonth: chunkStart.getDate() === 1 && chunkEnd.getDate() === monthEnd.getDate(),
+    });
+    cursor = new Date(y, m + 1, 1);
+  }
+  return chunks;
+}
+
+function expAnalyzeCalendarRange(startStr, endStr) {
+  const start = expParseLocalDate(startStr);
+  const end = expParseLocalDate(endStr);
+  const result = {
+    workingDays: 0,
+    holidaysOnWorkdays: [],
+  };
+  if (!start || !end || start > end) return result;
+
+  const cur = new Date(start);
+  while (cur <= end) {
+    const dow = cur.getDay();
+    const dateStr = expFormatIsoLocal(cur);
+    const holidayName = getSlovenianHolidayName(dateStr);
+    if (dow >= 1 && dow <= 5) {
+      if (holidayName) {
+        result.holidaysOnWorkdays.push({ date: dateStr, name: holidayName });
+      } else {
+        result.workingDays++;
+      }
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  return result;
+}
+
+function expGetEmployeeAbsencesInRange(userId, startStr, endStr) {
+  if (!userId || !startStr || !endStr) return [];
+  return (state.absences || []).filter(
+    (a) => a.userId === userId && a.startDate <= endStr && a.endDate >= startStr
+  );
+}
+
+function expGetAbsenceDatesInRange(absence, startStr, endStr, defaultDailyHours = 8) {
+  const days = [];
+  if (!absence || !absence.startDate || !absence.endDate) return days;
+  const effStart = absence.startDate < startStr ? startStr : absence.startDate;
+  const effEnd = absence.endDate > endStr ? endStr : absence.endDate;
+  const start = expParseLocalDate(effStart);
+  const end = expParseLocalDate(effEnd);
+  if (!start || !end || start > end) return days;
+
+  const dailyH = Number(absence.hoursPerDay) > 0 ? Number(absence.hoursPerDay) : defaultDailyHours;
+  const cur = new Date(start);
+  while (cur <= end) {
+    const dow = cur.getDay();
+    const dateStr = expFormatIsoLocal(cur);
+    const holidayName = getSlovenianHolidayName(dateStr);
+    // Odsotnost (dopust/bolniška) se po ZDR-1 ne šteje na vikende in dela proste praznike
+    if (dow >= 1 && dow <= 5 && !holidayName) {
+      days.push({
+        date: dateStr,
+        type: absence.type || "other",
+        hours: dailyH,
+        payRatePercent: Number(absence.payRatePercent) || (absence.type === "sick_leave" ? 80 : 100),
+        note: absence.note || "",
+      });
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  return days;
+}
+
+function initExportDefaultsIfNeeded() {
+  if (exportState.initialized && exportState.startDate && exportState.endDate) return;
+  exportState.initialized = true;
+  applyExportPresetDates("current_month");
+}
+
+function applyExportPresetDates(preset) {
+  const now = currentDate || new Date();
+  let start;
+  let end;
+
+  if (preset === "current_month") {
+    start = new Date(now.getFullYear(), now.getMonth(), 1);
+    end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  } else if (preset === "prev_month") {
+    start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    end = new Date(now.getFullYear(), now.getMonth(), 0);
+  } else if (preset === "quarter") {
+    const qStartMonth = Math.floor(now.getMonth() / 3) * 3;
+    start = new Date(now.getFullYear(), qStartMonth, 1);
+    end = new Date(now.getFullYear(), qStartMonth + 3, 0);
+  } else if (preset === "year") {
+    start = new Date(now.getFullYear(), 0, 1);
+    end = new Date(now.getFullYear(), 11, 31);
+  } else {
+    exportState.preset = "custom";
+    return;
+  }
+
+  exportState.preset = preset;
+  exportState.startDate = expFormatIsoLocal(start);
+  exportState.endDate = expFormatIsoLocal(end);
+}
+
+window.setExportPreset = function (preset) {
+  applyExportPresetDates(preset);
+  const startInput = $("#exportStartDate");
+  const endInput = $("#exportEndDate");
+  if (startInput) startInput.value = exportState.startDate;
+  if (endInput) endInput.value = exportState.endDate;
+  renderExportsView();
+};
+
+function expGetEmployeeSectorNames(emp) {
+  const names = Object.values(emp.sectors || {})
+    .map((s) => s.sectorName || sectorName(s.sectorId))
+    .filter(Boolean);
+  return Array.from(new Set(names));
+}
+
+function buildExportReport(targetEmployeeId = null) {
+  initExportDefaultsIfNeeded();
+
+  let startDate = exportState.startDate;
+  let endDate = exportState.endDate;
+  if (!startDate || !endDate || startDate > endDate) {
+    applyExportPresetDates("current_month");
+    startDate = exportState.startDate;
+    endDate = exportState.endDate;
+  }
+
+  const sectorFilter = exportState.sectorId || "all";
+  const scope = targetEmployeeId ? "all" : (exportState.employeeScope || "active");
+  const includeEmpty = targetEmployeeId ? true : Boolean(exportState.includeEmpty);
+  const includeDailyLog = Boolean(exportState.includeDailyLog);
+  const monthChunks = expSplitRangeIntoMonths(startDate, endDate);
+  const periodCalendar = expAnalyzeCalendarRange(startDate, endDate);
+
+  let candidates = (state.employees || []).slice();
+  if (targetEmployeeId) {
+    candidates = candidates.filter((e) => e.id === targetEmployeeId);
+  } else if (scope === "active") {
+    candidates = candidates.filter((e) => !e.isDisconnected && !e.isResigned && !e.isDismissed && !e.isInvited);
+  }
+
+  if (!targetEmployeeId && sectorFilter !== "all") {
+    candidates = candidates.filter((emp) => {
+      const hasSector = Boolean(emp.sectors && emp.sectors[sectorFilter]);
+      const hasLogInSector = (state.rawLogs || []).some(
+        (l) => l.userId === emp.id && l.sectorId === sectorFilter && l.date >= startDate && l.date <= endDate
+      );
+      return hasSector || hasLogInSector;
+    });
+  }
+
+  candidates.sort((a, b) => (a.name || "").localeCompare(b.name || "", "sl"));
+
+  const rows = [];
+  for (const emp of candidates) {
+    const workType = state.employeeWorkTypes?.[emp.id] || "full_time";
+    const dailyHours = workType === "part_time" ? 4 : 8;
+    const workTypeLabel = workType === "part_time" ? "Polovični čas (20h/teden)" : "Polni čas (40h/teden)";
+
+    const empLogs = (state.rawLogs || []).filter((l) => {
+      if (l.userId !== emp.id) return false;
+      if (!l.date || l.date < startDate || l.date > endDate) return false;
+      if (sectorFilter !== "all" && l.sectorId !== sectorFilter) return false;
+      return true;
+    }).sort((a, b) => {
+      const cmp = (a.date || "").localeCompare(b.date || "");
+      if (cmp !== 0) return cmp;
+      return (a.startTime || "").localeCompare(b.startTime || "");
+    });
+
+    const empAbsences = expGetEmployeeAbsencesInRange(emp.id, startDate, endDate);
+    const absenceDayList = [];
+    const absenceDateSet = new Set();
+    for (const ab of empAbsences) {
+      const abDays = expGetAbsenceDatesInRange(ab, startDate, endDate, dailyHours);
+      for (const d of abDays) {
+        if (!absenceDateSet.has(d.date)) {
+          absenceDateSet.add(d.date);
+          absenceDayList.push(d);
+        }
+      }
+    }
+
+    const vacationEntries = absenceDayList.filter((d) => d.type === "vacation");
+    const sickEntries = absenceDayList.filter((d) => d.type === "sick_leave");
+    const otherAbsenceEntries = absenceDayList.filter((d) => d.type !== "vacation" && d.type !== "sick_leave");
+
+    const vacationDays = vacationEntries.length;
+    const vacationHours = expRound2(vacationEntries.reduce((s, d) => s + d.hours, 0));
+    const sickDays = sickEntries.length;
+    const sickHours = expRound2(sickEntries.reduce((s, d) => s + d.hours, 0));
+    const otherAbsenceDays = otherAbsenceEntries.length;
+    const otherAbsenceHours = expRound2(otherAbsenceEntries.reduce((s, d) => s + d.hours, 0));
+    const totalAbsenceHours = expRound2(vacationHours + sickHours + otherAbsenceHours);
+
+    if (!includeEmpty && empLogs.length === 0 && absenceDayList.length === 0) {
+      continue;
+    }
+
+    // Mesečni izračun zakonske norme in nadur (upoštevaje odsotnosti!)
+    let normHours = 0;
+    let totalOvertime = 0;
+    const logOvertimeMap = new Map();
+
+    for (const chunk of monthChunks) {
+      const cal = expAnalyzeCalendarRange(chunk.startDate, chunk.endDate);
+      const chunkNorm = cal.workingDays * dailyHours;
+      normHours += chunkNorm;
+
+      const chunkLogs = empLogs.filter((l) => l.date >= chunk.startDate && l.date <= chunk.endDate);
+      const chunkAbsenceH = absenceDayList
+        .filter((d) => d.date >= chunk.startDate && d.date <= chunk.endDate)
+        .reduce((s, d) => s + d.hours, 0);
+
+      const effectiveTarget = Math.max(0, chunkNorm - chunkAbsenceH);
+      const chunkOtMap = calculateEmployeeMonthlyOvertime(chunkLogs, effectiveTarget);
+      chunkOtMap.forEach((val, key) => {
+        logOvertimeMap.set(key, val);
+        totalOvertime += val;
+      });
+    }
+
+    normHours = expRound2(normHours);
+    totalOvertime = expRound2(totalOvertime);
+
+    let totalHours = 0;
+    let nightHours = 0;
+    let missingTimesCount = 0;
+    let travelExpenses = 0;
+    let totalEarnings = 0;
+    let unpaidCount = 0;
+
+    const hoursByDate = new Map();
+    const sundayDates = new Set();
+    let sundayHours = 0;
+    const holidayDates = new Set();
+    const holidayNamesSet = new Set();
+    let holidayHours = 0;
+    const saturdayDates = new Set();
+    let saturdayHours = 0;
+    const workedDatesAll = new Set();
+    const dailyRows = [];
+
+    for (const log of empLogs) {
+      const h = expRound2(log.hours);
+      const travel = expRound2(log.travelExpenses);
+      const earn = expRound2(log.earnings);
+      const otH = expRound2(logOvertimeMap.get(log.id) || 0);
+      const regH = Math.max(0, expRound2(h - otH));
+      const dt = expParseLocalDate(log.date);
+      const dow = dt ? dt.getDay() : -1;
+      const holidayName = getSlovenianHolidayName(log.date);
+      const isSun = dow === 0;
+      const isSat = dow === 6;
+      const isHol = Boolean(holidayName);
+
+      let nH = null;
+      if (log.startTime && log.endTime) {
+        nH = expCalculateNightHours(log.startTime, log.endTime);
+        if (nH !== null) nightHours += nH;
+      } else if (h > 0) {
+        missingTimesCount++;
+      }
+
+      totalHours += h;
+      travelExpenses += travel;
+      totalEarnings += earn;
+      if (!log.isPaid) unpaidCount++;
+
+      if (h > 0) {
+        workedDatesAll.add(log.date);
+        hoursByDate.set(log.date, expRound2((hoursByDate.get(log.date) || 0) + h));
+      }
+
+      if (isSun && h > 0) {
+        sundayDates.add(log.date);
+        sundayHours += h;
+      }
+      if (isSat && h > 0) {
+        saturdayDates.add(log.date);
+        saturdayHours += h;
+      }
+      if (isHol && h > 0) {
+        holidayDates.add(log.date);
+        holidayNamesSet.add(holidayName);
+        holidayHours += h;
+      }
+
+      dailyRows.push({
+        rowType: "work",
+        date: log.date,
+        weekday: expWeekdayName(log.date),
+        sectorName: log.sectorName || "Brez sektorja",
+        startTime: log.startTime || "",
+        endTime: log.endTime || "",
+        totalHours: h,
+        regularHours: regH,
+        overtimeHours: otH,
+        nightHours: nH,
+        sundayHours: isSun ? h : 0,
+        holidayHours: isHol ? h : 0,
+        saturdayHours: isSat ? h : 0,
+        holidayName: holidayName || "",
+        absenceType: "",
+        absenceHours: 0,
+        payRatePercent: null,
+        travelExpenses: travel,
+        earnings: earn,
+        isPaid: log.isPaid,
+        note: log.note || "",
+      });
+    }
+
+    // Dodaj dneve odsotnosti v dnevno ZEPDSV evidenco
+    for (const ab of absenceDayList) {
+      dailyRows.push({
+        rowType: "absence",
+        date: ab.date,
+        weekday: expWeekdayName(ab.date),
+        sectorName: "-",
+        startTime: "",
+        endTime: "",
+        totalHours: 0,
+        regularHours: 0,
+        overtimeHours: 0,
+        nightHours: 0,
+        sundayHours: 0,
+        holidayHours: 0,
+        saturdayHours: 0,
+        holidayName: "",
+        absenceType: getAbsenceTypeLabel(ab.type),
+        absenceHours: expRound2(ab.hours),
+        payRatePercent: ab.payRatePercent,
+        travelExpenses: 0,
+        earnings: 0,
+        isPaid: true,
+        note: ab.note || "",
+      });
+    }
+
+    // Dela prosti prazniki na delovni dan (PON-PET), ko zaposleni ni delal -> nadomestilo za praznik
+    const holidayNotWorked = periodCalendar.holidaysOnWorkdays.filter(
+      (hol) => !workedDatesAll.has(hol.date)
+    );
+    const holidayNotWorkedDays = holidayNotWorked.length;
+    const holidayNotWorkedHours = expRound2(holidayNotWorkedDays * dailyHours);
+
+    for (const hol of holidayNotWorked) {
+      dailyRows.push({
+        rowType: "holiday_comp",
+        date: hol.date,
+        weekday: expWeekdayName(hol.date),
+        sectorName: "-",
+        startTime: "",
+        endTime: "",
+        totalHours: 0,
+        regularHours: 0,
+        overtimeHours: 0,
+        nightHours: 0,
+        sundayHours: 0,
+        holidayHours: 0,
+        saturdayHours: 0,
+        holidayName: hol.name,
+        absenceType: "Praznik (nadomestilo)",
+        absenceHours: dailyHours,
+        payRatePercent: 100,
+        travelExpenses: 0,
+        earnings: 0,
+        isPaid: true,
+        note: `Dela prost dan: ${hol.name}`,
+      });
+    }
+
+    dailyRows.sort((a, b) => {
+      const cmp = (a.date || "").localeCompare(b.date || "");
+      if (cmp !== 0) return cmp;
+      return (a.startTime || "").localeCompare(b.startTime || "");
+    });
+
+    // Dnevi za malico (4+ h/dan po ZDR-1 / Uredbi) in prevoz (vsi dnevi z opravljenim delom)
+    let mealDays = 0;
+    hoursByDate.forEach((dayHours) => {
+      if (dayHours >= 4) mealDays++;
+    });
+
+    totalHours = expRound2(totalHours);
+    const regularHours = Math.max(0, expRound2(totalHours - totalOvertime));
+    sundayHours = expRound2(sundayHours);
+    holidayHours = expRound2(holidayHours);
+    saturdayHours = expRound2(saturdayHours);
+    nightHours = expRound2(nightHours);
+    travelExpenses = expRound2(travelExpenses);
+    totalEarnings = expRound2(totalEarnings);
+
+    // Če ima zaposleni fiksno plačo v izbranem sektorju, upoštevaj mesečno fiksno osnovo samo informativno
+    const sectorsList = expGetEmployeeSectorNames(emp);
+    const avgRate = empLogs.length > 0 && totalHours > 0
+      ? expRound2((totalEarnings - travelExpenses) / totalHours)
+      : 0;
+
+    rows.push({
+      employee: emp,
+      employeeId: emp.id,
+      name: emp.name || "Zaposleni",
+      status: emp.status || "Zaposlen",
+      workType,
+      workTypeLabel,
+      dailyHours,
+      sectorsText: sectorsList.join(", ") || "Brez sektorja",
+      normHours,
+      accountedHours: expRound2(totalHours + totalAbsenceHours),
+      totalHours,
+      regularHours,
+      overtimeHours: totalOvertime,
+      sundayDays: sundayDates.size,
+      sundayHours,
+      holidayDays: holidayDates.size,
+      holidayHours,
+      holidayNames: Array.from(holidayNamesSet).join(", "),
+      holidayNotWorkedDays,
+      holidayNotWorkedHours,
+      saturdayDays: saturdayDates.size,
+      saturdayHours,
+      nightHours,
+      missingTimesCount,
+      vacationDays,
+      vacationHours,
+      sickDays,
+      sickHours,
+      otherAbsenceDays,
+      otherAbsenceHours,
+      totalAbsenceHours,
+      workedDays: workedDatesAll.size,
+      mealDays,
+      travelExpenses,
+      totalEarnings,
+      avgRate,
+      unpaidCount,
+      logsCount: empLogs.length,
+      dailyRows,
+    });
+  }
+
+  const totals = rows.reduce((acc, r) => {
+    acc.employeesCount += 1;
+    acc.normHours += r.normHours;
+    acc.totalHours += r.totalHours;
+    acc.regularHours += r.regularHours;
+    acc.overtimeHours += r.overtimeHours;
+    acc.sundayDays += r.sundayDays;
+    acc.sundayHours += r.sundayHours;
+    acc.holidayDays += r.holidayDays;
+    acc.holidayHours += r.holidayHours;
+    acc.holidayNotWorkedDays += r.holidayNotWorkedDays;
+    acc.holidayNotWorkedHours += r.holidayNotWorkedHours;
+    acc.saturdayDays += r.saturdayDays;
+    acc.saturdayHours += r.saturdayHours;
+    acc.nightHours += r.nightHours;
+    acc.vacationDays += r.vacationDays;
+    acc.vacationHours += r.vacationHours;
+    acc.sickDays += r.sickDays;
+    acc.sickHours += r.sickHours;
+    acc.otherAbsenceDays += r.otherAbsenceDays;
+    acc.otherAbsenceHours += r.otherAbsenceHours;
+    acc.workedDays += r.workedDays;
+    acc.mealDays += r.mealDays;
+    acc.travelExpenses += r.travelExpenses;
+    acc.totalEarnings += r.totalEarnings;
+    acc.missingTimesCount += r.missingTimesCount;
+    return acc;
+  }, {
+    employeesCount: 0,
+    normHours: 0,
+    totalHours: 0,
+    regularHours: 0,
+    overtimeHours: 0,
+    sundayDays: 0,
+    sundayHours: 0,
+    holidayDays: 0,
+    holidayHours: 0,
+    holidayNotWorkedDays: 0,
+    holidayNotWorkedHours: 0,
+    saturdayDays: 0,
+    saturdayHours: 0,
+    nightHours: 0,
+    vacationDays: 0,
+    vacationHours: 0,
+    sickDays: 0,
+    sickHours: 0,
+    otherAbsenceDays: 0,
+    otherAbsenceHours: 0,
+    workedDays: 0,
+    mealDays: 0,
+    travelExpenses: 0,
+    totalEarnings: 0,
+    missingTimesCount: 0,
+  });
+
+  Object.keys(totals).forEach((k) => {
+    if (typeof totals[k] === "number") totals[k] = expRound2(totals[k]);
+  });
+
+  const sectorLabel = sectorFilter === "all" ? "Vsi sektorji" : sectorName(sectorFilter);
+
+  return {
+    companyName: state.companyName || "Moje podjetje",
+    startDate,
+    endDate,
+    periodLabel: `${expFormatSloDate(startDate)} – ${expFormatSloDate(endDate)}`,
+    sectorFilter,
+    sectorLabel,
+    workingDaysInPeriod: periodCalendar.workingDays,
+    holidaysOnWorkdays: periodCalendar.holidaysOnWorkdays,
+    includeDailyLog,
+    rows,
+    totals,
+    generatedAt: new Date(),
+  };
+}
+
+function renderExportsView() {
+  const view = $("#exportsView");
+  if (!view) return;
+  initExportDefaultsIfNeeded();
+
+  const startInput = $("#exportStartDate");
+  const endInput = $("#exportEndDate");
+  const sectorSelect = $("#exportSectorFilter");
+  const empSelect = $("#exportEmployeeFilter");
+  const includeEmptyEl = $("#exportIncludeEmpty");
+  const includeDailyEl = $("#exportIncludeDailyLog");
+
+  if (startInput && startInput.value !== exportState.startDate) startInput.value = exportState.startDate;
+  if (endInput && endInput.value !== exportState.endDate) endInput.value = exportState.endDate;
+  if (includeEmptyEl) includeEmptyEl.checked = Boolean(exportState.includeEmpty);
+  if (includeDailyEl) includeDailyEl.checked = Boolean(exportState.includeDailyLog);
+
+  document.querySelectorAll(".exports-preset-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.exportPreset === exportState.preset);
+  });
+
+  if (sectorSelect) {
+    const prevSector = exportState.sectorId || "all";
+    sectorSelect.innerHTML = `<option value="all">Vsi sektorji</option>` +
+      (state.sectors || []).map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
+    sectorSelect.value = (prevSector === "all" || (state.sectors || []).some((s) => s.id === prevSector)) ? prevSector : "all";
+    exportState.sectorId = sectorSelect.value;
+  }
+
+  if (empSelect) {
+    const prevScope = exportState.employeeScope || "active";
+    empSelect.value = prevScope;
+  }
+
+  const report = buildExportReport(null);
+  const badge = $("#exportPeriodBadge");
+  if (badge) {
+    const holText = report.holidaysOnWorkdays.length > 0
+      ? ` · ${formatHolidayCount(report.holidaysOnWorkdays.length)} na delovni dan`
+      : "";
+    badge.textContent = `${report.periodLabel} · ${report.workingDaysInPeriod} del. dni${holText}`;
+  }
+
+  const t = report.totals;
+  const kpiGrid = $("#exportsKpiGrid");
+  if (kpiGrid) {
+    kpiGrid.innerHTML = `
+      <div class="exports-kpi-card">
+        <span class="exports-kpi-label">Zaposlenih</span>
+        <span class="exports-kpi-value">${t.employeesCount}</span>
+        <span class="exports-kpi-sub">${escapeHtml(report.sectorLabel)}</span>
+      </div>
+      <div class="exports-kpi-card is-accent">
+        <span class="exports-kpi-label">Skupaj ur</span>
+        <span class="exports-kpi-value">${expFmtNum(t.totalHours)} h</span>
+        <span class="exports-kpi-sub">Redne: ${expFmtNum(t.regularHours)} h</span>
+      </div>
+      <div class="exports-kpi-card is-warning">
+        <span class="exports-kpi-label">Nadure</span>
+        <span class="exports-kpi-value">${expFmtNum(t.overtimeHours)} h</span>
+        <span class="exports-kpi-sub">Norma: ${expFmtNum(t.normHours)} h</span>
+      </div>
+      <div class="exports-kpi-card">
+        <span class="exports-kpi-label">Nedelje &amp; Prazniki</span>
+        <span class="exports-kpi-value">${expFmtNum(t.sundayHours + t.holidayHours)} h</span>
+        <span class="exports-kpi-sub">Ned: ${expFmtNum(t.sundayHours)} h · Praz: ${expFmtNum(t.holidayHours)} h</span>
+      </div>
+      <div class="exports-kpi-card is-purple">
+        <span class="exports-kpi-label">Nočno delo (23–06)</span>
+        <span class="exports-kpi-value">${expFmtNum(t.nightHours)} h</span>
+        <span class="exports-kpi-sub">${t.missingTimesCount > 0 ? `⚠ ${t.missingTimesCount} vnosov brez ure` : `Sobote: ${expFmtNum(t.saturdayHours)} h`}</span>
+      </div>
+      <div class="exports-kpi-card">
+        <span class="exports-kpi-label">Odsotnosti</span>
+        <span class="exports-kpi-value">${t.vacationDays + t.sickDays + t.otherAbsenceDays} dni</span>
+        <span class="exports-kpi-sub">Dop: ${t.vacationDays} · Boln: ${t.sickDays}</span>
+      </div>
+    `;
+  }
+
+  const subtitle = $("#exportsTableSubtitle");
+  if (subtitle) {
+    subtitle.textContent = `Obdobje: ${report.periodLabel} · ${formatEmployeeCount(report.rows.length)} za izvoz računovodstvu.`;
+  }
+
+  const tbody = $("#exportsEmployeeTableBody");
+  const tfoot = $("#exportsEmployeeTableFoot");
+  if (!tbody) return;
+
+  if (report.rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="13" class="empty-cell" style="padding: 36px 16px; text-align: center; color: var(--muted);">Ni zaposlenih ali zapisov za izbrano obdobje in filtre.</td></tr>`;
+    if (tfoot) tfoot.innerHTML = "";
+    return;
+  }
+
+  tbody.innerHTML = report.rows.map((r) => `
+    <tr>
+      <td>
+        <div class="exports-emp-cell">
+          <span class="exports-emp-name">${escapeHtml(r.name)}</span>
+          <span class="exports-emp-meta">${escapeHtml(r.status)} · ${r.dailyHours === 4 ? "20h/teden" : "40h/teden"}</span>
+        </div>
+      </td>
+      <td class="num">${expFmtNum(r.normHours)} h</td>
+      <td class="num"><strong>${expFmtNum(r.totalHours)} h</strong></td>
+      <td class="num">${expFmtNum(r.regularHours)} h</td>
+      <td class="num" style="${r.overtimeHours > 0 ? "color:#b45309;font-weight:700;" : ""}">${expFmtNum(r.overtimeHours)} h</td>
+      <td class="num">${expFmtNum(r.sundayHours)} h<span class="exports-sub-detail">${formatSundayCount(r.sundayDays)}</span></td>
+      <td class="num">${expFmtNum(r.holidayHours)} h<span class="exports-sub-detail">${formatHolidayCount(r.holidayDays)}${r.holidayNotWorkedDays > 0 ? ` · nadom.: ${r.holidayNotWorkedDays}d` : ""}</span></td>
+      <td class="num" style="${r.nightHours > 0 ? "color:#6d28d9;font-weight:700;" : ""}">
+        ${expFmtNum(r.nightHours)} h${r.missingTimesCount > 0 ? `<span class="exports-row-warn" title="${r.missingTimesCount} vnosov nima vpisanega časa prihoda/odhoda">⚠</span>` : ""}
+      </td>
+      <td class="num">${expFmtNum(r.saturdayHours)} h<span class="exports-sub-detail">${r.saturdayDays} dni</span></td>
+      <td class="num">${r.vacationDays + r.sickDays + r.otherAbsenceDays} d<span class="exports-sub-detail">D:${r.vacationDays} (${expFmtNum(r.vacationHours)}h) · B:${r.sickDays} (${expFmtNum(r.sickHours)}h)</span></td>
+      <td class="num">${r.mealDays} / ${r.workedDays}<span class="exports-sub-detail">4+h / vseh dni</span></td>
+      <td class="num">${expFmtNum(r.travelExpenses)} €</td>
+      <td class="actions-col">
+        <div class="exports-row-actions">
+          <button type="button" class="exports-row-btn" onclick="openExportPreviewModal('${escapeHtml(r.employeeId)}')" title="Predogled celotne evidence">Predogled</button>
+          <button type="button" class="exports-row-btn is-primary" onclick="exportHoursPdf('${escapeHtml(r.employeeId)}')" title="Izvozi PDF / Natisni za zaposlenega">PDF</button>
+          <button type="button" class="exports-row-btn" onclick="exportHoursExcel('${escapeHtml(r.employeeId)}')" title="Izvozi Excel (.xls) za zaposlenega">Excel</button>
+          <button type="button" class="exports-row-btn" onclick="exportHoursCsvSummary('${escapeHtml(r.employeeId)}')" title="Izvozi CSV za zaposlenega">CSV</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+
+  if (tfoot) {
+    tfoot.innerHTML = `
+      <tr>
+        <td>SKUPAJ PODJETJE (${t.employeesCount})</td>
+        <td class="num">${expFmtNum(t.normHours)} h</td>
+        <td class="num">${expFmtNum(t.totalHours)} h</td>
+        <td class="num">${expFmtNum(t.regularHours)} h</td>
+        <td class="num">${expFmtNum(t.overtimeHours)} h</td>
+        <td class="num">${expFmtNum(t.sundayHours)} h</td>
+        <td class="num">${expFmtNum(t.holidayHours)} h</td>
+        <td class="num">${expFmtNum(t.nightHours)} h</td>
+        <td class="num">${expFmtNum(t.saturdayHours)} h</td>
+        <td class="num">${t.vacationDays + t.sickDays + t.otherAbsenceDays} d</td>
+        <td class="num">${t.mealDays} / ${t.workedDays}</td>
+        <td class="num">${expFmtNum(t.travelExpenses)} €</td>
+        <td class="actions-col"></td>
+      </tr>
+    `;
+  }
+}
+
+// Event listeners for Export filters
+$("#exportStartDate")?.addEventListener("change", (e) => {
+  exportState.startDate = e.target.value;
+  exportState.preset = "custom";
+  renderExportsView();
+});
+
+$("#exportEndDate")?.addEventListener("change", (e) => {
+  exportState.endDate = e.target.value;
+  exportState.preset = "custom";
+  renderExportsView();
+});
+
+$("#exportSectorFilter")?.addEventListener("change", (e) => {
+  exportState.sectorId = e.target.value;
+  renderExportsView();
+});
+
+$("#exportEmployeeFilter")?.addEventListener("change", (e) => {
+  exportState.employeeScope = e.target.value;
+  renderExportsView();
+});
+
+$("#exportIncludeEmpty")?.addEventListener("change", (e) => {
+  exportState.includeEmpty = e.target.checked;
+  renderExportsView();
+});
+
+$("#exportIncludeDailyLog")?.addEventListener("change", (e) => {
+  exportState.includeDailyLog = e.target.checked;
+  renderExportsView();
+});
+
+// Preview modal for single employee
+window.openExportPreviewModal = function (employeeId) {
+  const report = buildExportReport(employeeId);
+  const row = report.rows[0];
+  if (!row) {
+    showToast("Ni podatkov za izbranega zaposlenega.", "error");
+    return;
+  }
+
+  exportState.previewEmployeeId = employeeId;
+  const modal = $("#exportPreviewModal");
+  if (!modal) return;
+
+  if ($("#exportPreviewTitle")) $("#exportPreviewTitle").textContent = `Predogled: ${row.name}`;
+  if ($("#exportPreviewSubtitle")) {
+    $("#exportPreviewSubtitle").textContent = `${report.companyName} · ${report.periodLabel} · ${row.workTypeLabel} · ${row.sectorsText}`;
+  }
+
+  const dailyRowsHtml = row.dailyRows.length === 0
+    ? `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">Ni vnosov delovnih ur ali odsotnosti v izbranem obdobju.</td></tr>`
+    : row.dailyRows.map((d) => {
+        const tags = [];
+        if (d.holidayName) tags.push(`<span class="exports-tag holiday">${escapeHtml(d.holidayName)}</span>`);
+        if (d.rowType === "work" && d.sundayHours > 0) tags.push(`<span class="exports-tag sunday">Nedelja</span>`);
+        if (d.rowType === "work" && d.nightHours > 0) tags.push(`<span class="exports-tag night">Nočno</span>`);
+        if (d.rowType === "work" && d.overtimeHours > 0) tags.push(`<span class="exports-tag overtime">Nadura</span>`);
+        if (d.absenceType) tags.push(`<span class="exports-tag absence">${escapeHtml(d.absenceType)}${d.payRatePercent ? ` (${d.payRatePercent}%)` : ""}</span>`);
+        return `
+          <tr>
+            <td style="white-space:nowrap;"><strong>${expFormatSloDate(d.date)}</strong><br><span style="font-size:10.5px;color:var(--muted);">${escapeHtml(d.weekday)}</span></td>
+            <td>${escapeHtml(d.sectorName)}</td>
+            <td style="white-space:nowrap;">${d.startTime && d.endTime ? `${escapeHtml(d.startTime)}–${escapeHtml(d.endTime)}` : (d.rowType === "work" ? "—" : "")}</td>
+            <td class="num">${d.totalHours > 0 ? expFmtNum(d.totalHours) : "—"}</td>
+            <td class="num">${d.regularHours > 0 ? expFmtNum(d.regularHours) : "—"}</td>
+            <td class="num">${d.overtimeHours > 0 ? expFmtNum(d.overtimeHours) : "—"}</td>
+            <td class="num">${d.nightHours === null ? "⚠" : (d.nightHours > 0 ? expFmtNum(d.nightHours) : "—")}</td>
+            <td class="num">${d.sundayHours > 0 ? expFmtNum(d.sundayHours) : "—"}</td>
+            <td class="num">${d.holidayHours > 0 ? expFmtNum(d.holidayHours) : "—"}</td>
+            <td class="num">${d.absenceHours > 0 ? expFmtNum(d.absenceHours) : "—"}</td>
+            <td class="num">${d.travelExpenses > 0 ? `${expFmtNum(d.travelExpenses)} €` : "—"}</td>
+            <td>${tags.join("")}${d.note ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(d.note)}</div>` : ""}</td>
+          </tr>
+        `;
+      }).join("");
+
+  const content = $("#exportPreviewContent");
+  if (content) {
+    content.innerHTML = `
+      <div class="exports-preview-summary-grid">
+        <div class="exports-preview-stat">
+          <div class="exports-preview-stat-label">Skupaj / Norma</div>
+          <div class="exports-preview-stat-val">${expFmtNum(row.totalHours)} / ${expFmtNum(row.normHours)} h</div>
+          <div class="exports-preview-stat-sub">Redne: ${expFmtNum(row.regularHours)} h · Obračunano z odsot.: ${expFmtNum(row.accountedHours)} h</div>
+        </div>
+        <div class="exports-preview-stat">
+          <div class="exports-preview-stat-label">Nadure &amp; Nočno</div>
+          <div class="exports-preview-stat-val">${expFmtNum(row.overtimeHours)} h / ${expFmtNum(row.nightHours)} h</div>
+          <div class="exports-preview-stat-sub">Nadure (ZDR-1 144) · Nočno 23–06 (ZDR-1 150)</div>
+        </div>
+        <div class="exports-preview-stat">
+          <div class="exports-preview-stat-label">Nedelje &amp; Prazniki</div>
+          <div class="exports-preview-stat-val">${expFmtNum(row.sundayHours)} h / ${expFmtNum(row.holidayHours)} h</div>
+          <div class="exports-preview-stat-sub">${formatSundayCount(row.sundayDays)} · ${formatHolidayCount(row.holidayDays)}${row.holidayNotWorkedDays > 0 ? ` · Nadom. praznik: ${row.holidayNotWorkedDays}d (${expFmtNum(row.holidayNotWorkedHours)}h)` : ""}</div>
+        </div>
+        <div class="exports-preview-stat">
+          <div class="exports-preview-stat-label">Odsotnosti &amp; Povračila</div>
+          <div class="exports-preview-stat-val">D:${row.vacationDays} · B:${row.sickDays} d</div>
+          <div class="exports-preview-stat-sub">Malica (4+h): ${row.mealDays} dni · Prevoz: ${row.workedDays} dni · Potni: ${expFmtNum(row.travelExpenses)} €</div>
+        </div>
+      </div>
+... [truncated for diff preview]
