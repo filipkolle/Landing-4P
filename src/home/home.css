@@ -609,3 +609,6 @@
 .nh .nh-bk{font-size:10px}.nh .nh-bn{font-size:26px}.nh .nh-bu{font-size:12px}.nh .nh-bv2{font-size:21px}.nh .nh-bv3{font-size:22px}.nh .nh-bs{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.nh .nh-bb{animation:none!important}.nh .nh-bb1{left:calc(50% - 373px);top:calc(100% - 134px)}.nh .nh-bb2{left:calc(50% - 95px);top:calc(100% - 144px)}.nh .nh-bb3{left:calc(50% + 143px);top:calc(100% - 132px)}}
+
+/* Blue-to-ice-white gradient for Instrument Serif accent text */
+.nh .nh-serif-g{background:linear-gradient(100deg,#E8F4FF 0%,#8EC3F0 45%,#5A96C8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-right:.08em}
