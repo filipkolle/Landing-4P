@@ -3439,6 +3439,7 @@ function employeeMonth(employee, specificSectorId = null, specificMonthKey = nul
   const sectorList = Object.values(employee.sectors || {});
 
   let earnings = 0;
+  let totalUnpaid = 0;
   let allPaid = true;
   if (sectorList.length > 0) {
     earnings = sectorList.reduce((sum, sec) => {
@@ -3452,17 +3453,34 @@ function employeeMonth(employee, specificSectorId = null, specificMonthKey = nul
           ? (isJoined ? (Number(sec.netSalary) + sTravel) : sTravel)
           : (sHours * (sec.rate || 0) + sTravel));
       const sEarnings = sec.earnings?.[monthKey] ?? baseSecEarnings;
-      const sPaid = sec.paid?.[monthKey] ?? (((sHours === 0 && sTravel === 0 && (!sec.isFixed || !isJoined)) ? true : false));
+      const { unpaid: secUnpaid, isPaid: sPaid } = getEmployeeSectorUnpaid(
+        employee,
+        sec,
+        monthKey,
+        sEarnings,
+        sHours,
+        sTravel,
+        isJoined
+      );
+      totalUnpaid += secUnpaid;
       if (!sPaid && sEarnings > 0) allPaid = false;
       return sum + sEarnings;
     }, 0);
   } else {
+    const empLogs = (state.rawLogs || []).filter((l) => l.userId === employee.id && l.date.startsWith(monthKey));
     earnings = employee.earnings?.[monthKey] ?? (hours * (sectorList[0]?.rate || 0) + travelExpenses);
-    allPaid = employee.paid?.[monthKey] ?? ((hours === 0 && travelExpenses === 0) ? true : false);
+    if (empLogs.length > 0) {
+      totalUnpaid = Math.round(empLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + (Number(l.earnings) || 0), 0) * 100) / 100;
+      allPaid = totalUnpaid === 0;
+    } else {
+      allPaid = employee.paid?.[monthKey] ?? ((hours === 0 && travelExpenses === 0) ? true : false);
+      totalUnpaid = allPaid ? 0 : earnings;
+    }
   }
 
-  if (employee.paid?.[monthKey] !== undefined) {
-    allPaid = employee.paid[monthKey];
+  if (sectorList.length === 0 && employee.paid?.[monthKey] !== undefined) {
+    allPaid = Boolean(employee.paid[monthKey]);
+    totalUnpaid = allPaid ? 0 : earnings;
   }
 
   const defaultRate = sectorList.length > 0 ? (sectorList[0].rate || 0) : 0;
@@ -3477,7 +3495,7 @@ function employeeMonth(employee, specificSectorId = null, specificMonthKey = nul
     netSalary: s.netSalary || 0,
   }));
 
-  return { hours, travelExpenses, earnings, paid: allPaid, rate: defaultRate, rates, isFixed, isProject };
+  return { hours, travelExpenses, earnings, unpaid: totalUnpaid, paid: allPaid, rate: defaultRate, rates, isFixed, isProject };
 }
 
 function formatHourlyRate(month, employee) {
@@ -3507,6 +3525,23 @@ function formatHourlyRate(month, employee) {
   return month.rate > 0 ? `${currency.format(month.rate)}/h` : `<span style="color: var(--muted);">-</span>`;
 }
 
+function getEmployeeSectorUnpaid(employee, sec, monthKey, earnings, hours, travel, isJoined) {
+  const secLogs = (state.rawLogs || []).filter(
+    (l) => l.userId === employee.id && l.sectorId === sec.sectorId && l.date.startsWith(monthKey)
+  );
+  if (secLogs.length > 0 && !sec.isFixed) {
+    const unpaid = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + (Number(l.earnings) || 0), 0);
+    const rounded = Math.round(unpaid * 100) / 100;
+    return { unpaid: rounded, isPaid: rounded === 0 };
+  }
+  if (sec.paid?.[monthKey] !== undefined) {
+    const isPaid = Boolean(sec.paid[monthKey]);
+    return { unpaid: isPaid ? 0 : Math.max(0, Number(earnings) || 0), isPaid };
+  }
+  const isPaid = (hours === 0 && travel === 0 && (!sec.isFixed || !isJoined)) ? true : false;
+  return { unpaid: isPaid ? 0 : Math.max(0, Number(earnings) || 0), isPaid };
+}
+
 function currentTotals() {
   return state.employees.reduce(
     (totals, employee) => {
@@ -3514,7 +3549,7 @@ function currentTotals() {
       totals.hours += month.hours;
       totals.travelExpenses += month.travelExpenses;
       totals.earnings += month.earnings;
-      if (!month.paid) totals.unpaid += month.earnings;
+      totals.unpaid += month.unpaid ?? (month.paid ? 0 : month.earnings);
       return totals;
     },
     { hours: 0, travelExpenses: 0, earnings: 0, unpaid: 0 }
@@ -3540,9 +3575,7 @@ function getAnnualTotals(year) {
       totalHours += m.hours;
       totalTravel += m.travelExpenses;
       totalEarnings += m.earnings;
-      if (!m.paid && m.earnings > 0) {
-        totalUnpaid += m.earnings;
-      }
+      totalUnpaid += m.unpaid ?? (!m.paid && m.earnings > 0 ? m.earnings : 0);
       if (m.hours > 0 || m.earnings > 0) {
         activeEmployeeIds.add(emp.id);
         activeMonthsWithData.add(mKey);
@@ -3863,25 +3896,22 @@ function annualSectorStats(sectorId, year) {
           : (hours * (sec.rate || 0) + travel));
       const earnings = sec.earnings?.[mKey] ?? baseEarnings;
 
-      const secLogs = state.rawLogs.filter(
-        (l) => l.userId === employee.id && l.sectorId === sectorId && l.date.startsWith(mKey)
+      const { unpaid: secUnpaidAmt, isPaid } = getEmployeeSectorUnpaid(
+        employee,
+        sec,
+        mKey,
+        earnings,
+        hours,
+        travel,
+        isJoined
       );
-      let isPaid = false;
-      if (sec.paid?.[mKey] !== undefined) {
-        isPaid = Boolean(sec.paid[mKey]);
-      } else if (secLogs.length > 0 && !sec.isFixed) {
-        const secUnpaid = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + l.earnings, 0);
-        isPaid = secUnpaid === 0;
-      } else {
-        isPaid = sec.paid?.[mKey] ?? ((hours === 0 && travel === 0 && (!sec.isFixed || !isJoined)) ? true : false);
-      }
 
       totalHours += hours;
       totalTravel += travel;
       totalEarnings += earnings;
-      if (!isPaid && earnings > 0) {
-        empSecUnpaid += earnings;
-        totalUnpaid += earnings;
+      if (!isPaid && secUnpaidAmt > 0) {
+        empSecUnpaid += secUnpaidAmt;
+        totalUnpaid += secUnpaidAmt;
       }
     });
 
@@ -5266,18 +5296,17 @@ function renderEmployeeDetail(employeeId) {
               ? (isJoined ? (Number(sec.netSalary) + secTravel) : secTravel)
               : secLogEarnings);
 
-          let isPaid = false;
-          if (sec.paid?.[monthKey] !== undefined) {
-            isPaid = Boolean(sec.paid[monthKey]);
-          } else if (secLogs.length > 0 && !sec.isFixed) {
-            const secUnpaid = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + l.earnings, 0);
-            isPaid = secUnpaid === 0;
-          } else {
-            isPaid = sec.paid?.[monthKey] ?? ((secHours === 0 && secTravel === 0 && (!sec.isFixed || !isJoined)) ? true : false);
-          }
+          const { unpaid: secUnpaid, isPaid } = getEmployeeSectorUnpaid(
+            employee,
+            sec,
+            monthKey,
+            effectiveSecEarnings,
+            secHours,
+            secTravel,
+            isJoined
+          );
 
-          const secPaid = isPaid ? effectiveSecEarnings : 0;
-          const secUnpaid = isPaid ? 0 : effectiveSecEarnings;
+          const secPaid = Math.max(0, Math.round((effectiveSecEarnings - secUnpaid) * 100) / 100);
 
           let paidPct = 100;
           if (effectiveSecEarnings > 0) {
@@ -6231,15 +6260,7 @@ function renderSectorEmployeeRow(employee, sectorId, monthKey) {
       : (hours * (sec.rate || 0) + travel));
   const earnings = sec.earnings?.[monthKey] !== undefined ? sec.earnings[monthKey] : baseEarnings;
 
-  let isPaid = false;
-  if (sec.paid?.[monthKey] !== undefined) {
-    isPaid = Boolean(sec.paid[monthKey]);
-  } else if (secLogs.length > 0 && !sec.isFixed) {
-    const secUnpaid = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + l.earnings, 0);
-    isPaid = secUnpaid === 0;
-  } else {
-    isPaid = sec.paid?.[monthKey] ?? ((hours === 0 && travel === 0 && (!sec.isFixed || !isJoined)) ? true : false);
-  }
+  const { isPaid } = getEmployeeSectorUnpaid(employee, sec, monthKey, earnings, hours, travel, isJoined);
 
   const effectiveRate = sec.rate || secLogs.find((l) => l.rate > 0)?.rate || (hours > 0 ? Math.round(((earnings - travel) / hours) * 100) / 100 : 0);
 
@@ -6383,20 +6404,20 @@ function renderSectorDetail(sectorId) {
           : (dispHours * (sec.rate || 0) + dispTravel));
       dispEarnings = sec.earnings?.[monthKey] !== undefined ? sec.earnings[monthKey] : baseEarnings;
 
-      let isPaid = false;
-      if (sec.paid?.[monthKey] !== undefined) {
-        isPaid = Boolean(sec.paid[monthKey]);
-      } else if (secLogs.length > 0 && !sec.isFixed) {
-        const secUnpaid = secLogs.filter((l) => !l.isPaid).reduce((sum, l) => sum + l.earnings, 0);
-        isPaid = secUnpaid === 0;
-      } else {
-        isPaid = sec.paid?.[monthKey] ?? ((dispHours === 0 && dispTravel === 0 && (!sec.isFixed || !isJoined)) ? true : false);
-      }
-      dispUnpaid = isPaid ? 0 : dispEarnings;
+      const { unpaid: empSecUnpaid, isPaid } = getEmployeeSectorUnpaid(
+        singleEmp,
+        sec,
+        monthKey,
+        dispEarnings,
+        dispHours,
+        dispTravel,
+        isJoined
+      );
+      dispUnpaid = empSecUnpaid;
       dispEmpCount = 1;
       hoursSub = `${monthObj.label} · ${singleEmp.name}`;
       earningsSub = dispTravel > 0 ? `Vključuje ${currency.format(dispTravel)} potnih str.` : `${monthObj.label} · ${singleEmp.name}`;
-      unpaidSub = isPaid ? `Izplačano` : `Neoznačeno kot plačano`;
+      unpaidSub = isPaid ? `Izplačano` : (dispUnpaid < dispEarnings ? `Delno izplačano` : `Neoznačeno kot plačano`);
       empCountSub = `Izbrani zaposleni`;
     }
   }
@@ -10422,11 +10443,14 @@ window.setEmployeeMonthPaid = async function (empId, isPaid, monthKeyOverride = 
   saveSectorPayoutStatus(savedPayouts);
 
   renderAll();
+  if (state.selectedSectorId && typeof renderSectorDetail === "function") {
+    renderSectorDetail(state.selectedSectorId);
+  }
   if (state.selectedEmployeeId === empId && typeof renderEmployeeDetail === "function") {
     renderEmployeeDetail(empId);
   }
 
-  if (supabaseClient && empMonthLogs.length > 0) {
+  if (supabaseClient && !window.isDemoUser?.() && empMonthLogs.length > 0) {
     try {
       const logIds = empMonthLogs.map((l) => l.id);
       const { error } = await supabaseClient
@@ -10474,6 +10498,9 @@ document.addEventListener("change", async (event) => {
     }
 
     renderAll();
+    if (state.selectedSectorId && typeof renderSectorDetail === "function") {
+      renderSectorDetail(state.selectedSectorId);
+    }
     if (state.selectedEmployeeId && typeof renderEmployeeDetail === "function") {
       renderEmployeeDetail(state.selectedEmployeeId);
     }
@@ -10523,6 +10550,8 @@ document.addEventListener("change", async (event) => {
       );
       secMonthLogs.forEach((l) => {
         l.isPaid = isPaid;
+        const srcLog = (state.workLogs || []).find((w) => w.id === l.id);
+        if (srcLog) srcLog.is_paid = isPaid;
       });
 
       const savedPayouts = loadSectorPayoutStatus();
@@ -10530,8 +10559,14 @@ document.addEventListener("change", async (event) => {
       saveSectorPayoutStatus(savedPayouts);
 
       renderAll();
+      if (state.selectedSectorId && typeof renderSectorDetail === "function") {
+        renderSectorDetail(state.selectedSectorId);
+      }
+      if (state.selectedEmployeeId === empId && typeof renderEmployeeDetail === "function") {
+        renderEmployeeDetail(empId);
+      }
 
-      if (supabaseClient && secMonthLogs.length > 0) {
+      if (supabaseClient && !window.isDemoUser?.() && secMonthLogs.length > 0) {
         try {
           const logIds = secMonthLogs.map((l) => l.id);
           await supabaseClient.from("work_logs").update({ is_paid: isPaid }).in("id", logIds);
