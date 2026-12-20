@@ -2896,8 +2896,8 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
 
 .cal-week-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(170px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
   width: 100%;
 }
 
@@ -5399,77 +5399,77 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
   border-top: 1px dashed rgba(148, 163, 184, 0.35);
 }
 
-/* Absence calendar styling - Red for Employer Dashboard */
-.schedule-month-cell.has-absence {
-  background: #fef2f2 !important;
-  border-color: #fca5a5 !important;
-}
-
-.schedule-month-cell.has-absence:hover {
-  background: #fee2e2 !important;
-  border-color: #f87171 !important;
-}
-
-.schedule-month-cell.has-absence .cal-day-num {
-  color: #b91c1c;
-  font-weight: 800;
-}
-
-.cal-week-col.has-absence {
-  background: #fef2f2 !important;
-  border-color: #fca5a5 !important;
-}
-
-.cal-week-col.has-absence .cal-week-header {
-  background: #fee2e2 !important;
-  border-bottom: 1px solid #fca5a5 !important;
-}
-
-.cal-week-col.has-absence .cal-week-date-num {
-  color: #b91c1c;
-}
-
+/* Semantično barvanje odsotnosti (Dopust = smaragdna, Bolniška = jantarjeva, Drugo = skrilasta) */
 .schedule-absence-chip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  padding: 3px 6px;
+  gap: 5px;
+  padding: 4px 7px;
   border-radius: 6px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 700;
   cursor: pointer;
   transition: all 140ms ease;
-  box-shadow: 0 1px 2px rgba(239, 68, 68, 0.05);
   overflow: hidden;
-  background: #fef2f2 !important;
-  border: 1px solid #fecaca !important;
-  color: #b91c1c !important;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-left: 3.5px solid #10b981;
+  color: #065f46;
 }
 
 .schedule-absence-chip:hover {
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(239, 68, 68, 0.15);
-  background: #fee2e2 !important;
-  border-color: #fca5a5 !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
 }
 
-.schedule-absence-chip.vacation,
-.schedule-absence-chip.sick_leave,
+.schedule-absence-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.schedule-absence-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid currentColor;
+}
+
+.schedule-absence-chip.vacation {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  border-left-color: #10b981;
+  color: #065f46;
+}
+
+.schedule-absence-chip.sick_leave {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  border-left-color: #f97316;
+  color: #9a3412;
+}
+
 .schedule-absence-chip.other {
-  background: #fef2f2 !important;
-  border: 1px solid #fecaca !important;
-  color: #b91c1c !important;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  border-left-color: #64748b;
+  color: #334155;
 }
 
 .schedule-week-absences-section {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   margin-top: auto !important;
-  margin-bottom: 0px;
+  margin-bottom: 0;
   padding-top: 8px;
-  border-top: 1px dashed rgba(239, 68, 68, 0.35);
+  border-top: 1px dashed #cbd5e1;
 }
 
 .schedule-week-absences-section + .schedule-week-add-btn {
@@ -5478,36 +5478,71 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
 
 .schedule-week-absence-card {
   border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 11.5px;
+  padding: 7px 9px;
+  font-size: 11px;
   cursor: pointer;
   transition: all 140ms ease;
-  box-shadow: 0 1px 3px rgba(239, 68, 68, 0.06);
-  background: #fef2f2 !important;
-  border: 1px solid #fecaca !important;
-  color: #b91c1c !important;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-left: 3.5px solid #10b981;
+  color: #065f46;
 }
 
 .schedule-week-absence-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.18);
-  background: #fee2e2 !important;
-  border-color: #fca5a5 !important;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
 }
 
-.schedule-week-absence-card.vacation,
-.schedule-week-absence-card.sick_leave,
+.schedule-week-absence-card.vacation {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  border-left-color: #10b981;
+  color: #065f46;
+}
+
+.schedule-week-absence-card.sick_leave {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  border-left-color: #f97316;
+  color: #9a3412;
+}
+
 .schedule-week-absence-card.other {
-  background: #fef2f2 !important;
-  border: 1px solid #fecaca !important;
-  color: #b91c1c !important;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  border-left-color: #64748b;
+  color: #334155;
+}
+
+.schedule-week-absence-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.schedule-week-absence-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-week-absence-sub {
+  font-size: 10px;
+  opacity: 0.85;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .absence-type-option {
   background: #ffffff;
-  border: 2px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: 10px;
-  padding: 10px 8px;
+  padding: 9px 10px;
   cursor: pointer;
   transition: all 0.15s ease;
   text-align: center;
@@ -5519,9 +5554,9 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
 }
 
 .absence-type-option.active {
-  border-color: #ef4444 !important;
-  background: #fef2f2 !important;
-  box-shadow: 0 0 0 1px #ef4444;
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 2px rgba(86, 130, 157, 0.16);
 }
 
 .absence-existing-card {
@@ -5538,28 +5573,38 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
 }
 
 .absence-existing-card:hover {
-  background: #fef2f2;
+  background: #f8fafc;
 }
 
 .absence-badge-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
-  border-radius: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
   font-size: 10.5px;
-  font-weight: 700;
-  background: #fee2e2 !important;
-  color: #b91c1c !important;
-  border: 1px solid #fecaca !important;
+  font-weight: 800;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
 }
 
-.absence-badge-pill.vacation,
-.absence-badge-pill.sick_leave,
+.absence-badge-pill.vacation {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.absence-badge-pill.sick_leave {
+  background: #fff7ed;
+  color: #9a3412;
+  border-color: #fed7aa;
+}
+
 .absence-badge-pill.other {
-  background: #fee2e2 !important;
-  color: #b91c1c !important;
-  border: 1px solid #fecaca !important;
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
 }
 
 /* ==========================================================================
@@ -6233,5 +6278,1315 @@ dialog.modal::-webkit-scrollbar-thumb:hover {
   .exports-filters-grid,
   .exports-preview-summary-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   SEKCIJA: URNIK — PRENOVLJENA NADZORNA PLOŠČA, KOLEDAR IN OBRAZCI BREZ DRSENJA
+   ========================================================================== */
+
+/* Zgornja nadzorna plošča urnika */
+.schedule-top-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+
+.schedule-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.schedule-controls-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.schedule-top-shell .cal-mode-toggle {
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.schedule-top-shell .cal-toggle-btn {
+  height: 32px;
+  padding: 0 13px;
+  font-size: 12.5px;
+  gap: 6px;
+}
+
+.schedule-top-shell .cal-select {
+  min-height: 38px;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.schedule-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sched-action-btn {
+  height: 38px;
+  padding: 0 13px !important;
+  border-radius: 9px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line) !important;
+  background: #ffffff !important;
+  color: var(--ink) !important;
+  transition: all 140ms ease;
+  white-space: nowrap;
+}
+
+.sched-action-btn:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary-dark) !important;
+  background: #f8fafc !important;
+}
+
+.sched-action-btn.is-open-shift-btn {
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+}
+
+.sched-action-btn.is-open-shift-btn:hover {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+
+.sched-primary-btn {
+  height: 38px;
+  padding: 0 16px !important;
+  border-radius: 9px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* KPI povzetek in hitri barvni filtri */
+.schedule-summary-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eef2f6;
+  flex-wrap: wrap;
+}
+
+.schedule-kpi-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sched-kpi-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  line-height: 1.2;
+}
+
+.sched-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.sched-kpi-pill strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sched-kpi-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sched-kpi-pill.is-amber {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.sched-kpi-pill.is-amber strong {
+  color: #b45309;
+}
+
+.sched-kpi-pill.is-emerald {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.sched-kpi-pill.is-emerald strong {
+  color: #15803d;
+}
+
+.schedule-top-shell .schedule-sector-pill {
+  padding: 5px 11px;
+  font-size: 11.5px;
+}
+
+/* Izboljšane celice in kartice v mesečnem pogledu */
+#scheduleMainPanel {
+  padding: 16px;
+}
+
+#scheduleView .cal-month-grid {
+  gap: 8px;
+}
+
+.schedule-cell-day-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.schedule-cell-day-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+#scheduleView .schedule-month-cell {
+  min-height: 134px;
+  padding: 9px 9px 10px;
+  border-radius: 12px;
+  border-color: #e2e8f0;
+  gap: 5px;
+}
+
+#scheduleView .schedule-shift-chip {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid var(--shift-accent, var(--primary));
+  border-radius: 7px;
+  padding: 5px 7px;
+  gap: 2px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+#scheduleView .schedule-shift-chip:hover {
+  border-color: #cbd5e1;
+  border-left-color: var(--shift-accent, var(--primary));
+  background: #f8fafc;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+}
+
+.schedule-shift-chip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+#scheduleView .schedule-shift-chip-emp {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  min-width: 0;
+}
+
+#scheduleView .schedule-shift-chip-hours {
+  font-size: 10px;
+  font-weight: 800;
+  color: #334155;
+  background: #f1f5f9;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+#scheduleView .schedule-shift-chip-meta {
+  margin-top: 1px;
+  gap: 6px;
+}
+
+#scheduleView .schedule-shift-chip-time {
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+#scheduleView .schedule-shift-chip-sector {
+  font-size: 10px;
+  font-weight: 700;
+  text-align: right;
+}
+
+#scheduleView .schedule-shift-chip.is-open-shift {
+  background: #fffbeb;
+  border: 1px dashed #fbbf24;
+  border-left: 3.5px solid var(--shift-accent, #d97706);
+}
+
+#scheduleView .schedule-shift-chip.is-open-shift.is-full {
+  background: #ecfdf5 !important;
+  border: 1px solid #6ee7b7 !important;
+  border-left: 3.5px solid #10b981 !important;
+}
+
+.schedule-shift-chip-open-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.schedule-shift-chip-open-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #b45309;
+  white-space: nowrap;
+}
+
+.schedule-shift-chip.is-open-shift.is-full .schedule-shift-chip-open-tag {
+  color: #047857;
+}
+
+.schedule-open-spots-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-open-spots-pill.is-full {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.cal-personal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8b5cf6;
+  flex-shrink: 0;
+}
+
+.cal-personal-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.schedule-more-items-btn {
+  width: 100%;
+  margin-top: 2px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  color: var(--primary-dark);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 130ms ease;
+  font-family: inherit;
+}
+
+.schedule-more-items-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+
+/* Izboljšane kartice v tedenskem pogledu */
+#scheduleView .cal-week-col {
+  min-width: 0;
+  min-height: 470px;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.cal-week-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.cal-week-date-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#scheduleView .cal-week-header {
+  padding: 10px 11px;
+  gap: 4px;
+}
+
+#scheduleView .cal-week-body {
+  padding: 8px;
+  gap: 7px;
+}
+
+#scheduleView .schedule-week-shift-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid var(--shift-accent, var(--primary));
+  border-radius: 9px;
+  padding: 8px 9px;
+  gap: 5px;
+  min-width: 0;
+}
+
+#scheduleView .schedule-week-shift-card:hover {
+  border-color: #cbd5e1;
+  border-left-color: var(--shift-accent, var(--primary));
+}
+
+#scheduleView .schedule-week-shift-card.is-open-shift {
+  background: #fffbeb;
+  border: 1px dashed #fbbf24;
+  border-left: 3.5px solid var(--shift-accent, #d97706);
+}
+
+#scheduleView .schedule-week-shift-card.is-open-shift.is-full {
+  background: #ecfdf5 !important;
+  border: 1px solid #6ee7b7 !important;
+  border-left: 3.5px solid #10b981 !important;
+}
+
+.schedule-week-shift-emp {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.schedule-week-avatar {
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  flex-shrink: 0;
+}
+
+.schedule-week-emp-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-week-hours-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  color: #334155;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-week-card-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.schedule-week-time-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-week-hours-text {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.schedule-week-sector-text {
+  font-size: 10.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.schedule-week-open-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.schedule-week-open-foot {
+  font-size: 10px;
+  font-weight: 700;
+  color: #b45309;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(217, 119, 6, 0.28);
+}
+
+.schedule-week-open-foot.is-full {
+  color: #047857;
+  border-top-color: rgba(16, 185, 129, 0.3);
+}
+
+.cal-personal-event-chip.is-week-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  margin: 0;
+  border-radius: 8px;
+}
+
+.cal-personal-week-head {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #7c3aed;
+}
+
+.cal-personal-week-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4c1d95;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-personal-week-time {
+  font-size: 10px;
+  color: #6d28d9;
+}
+
+/* ==========================================================================
+   OBRAZCI ZA VNOS NA URNIKU BREZ DRSENJA (#shiftModal & #absenceModal)
+   ========================================================================== */
+dialog.sched-shift-modal {
+  max-width: 850px;
+  width: min(850px, 95vw);
+  border-radius: 18px;
+}
+
+dialog.sched-absence-modal {
+  max-width: 720px;
+  width: min(720px, 95vw);
+  border-radius: 18px;
+}
+
+.sched-form-modal .sched-form-box {
+  padding: 20px 24px;
+  gap: 14px;
+}
+
+@media (min-width: 781px) and (min-height: 610px) {
+  dialog.sched-form-modal {
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .sched-form-modal .sched-form-box {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.sched-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 0;
+}
+
+.sched-form-title-wrap h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.sched-form-title-wrap p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.sched-form-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Preklopnik Dodeljena vs. Odprta izmena v glavi obrazca */
+.shift-type-selector {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  gap: 3px;
+}
+
+.shift-type-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 140ms ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.shift-type-btn:hover {
+  color: var(--ink);
+}
+
+.shift-type-btn.active {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+#shiftTypeOpen.active {
+  color: #b45309;
+  background: #fffbeb;
+  box-shadow: 0 1px 3px rgba(180, 83, 9, 0.14);
+}
+
+/* Enotni kompaktni vnosni elementi */
+.sched-form-modal .modal-form {
+  gap: 13px;
+}
+
+.sched-form-modal .form-group {
+  gap: 5px;
+  margin: 0;
+}
+
+.sched-form-modal .form-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.sched-opt-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.sched-mini-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.sched-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.sched-field {
+  width: 100%;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 11px !important;
+  border-radius: 9px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sched-field:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(86, 130, 157, 0.18) !important;
+}
+
+.sched-field.is-compact {
+  height: 34px !important;
+  min-height: 34px !important;
+  font-size: 12.5px !important;
+  padding: 0 10px !important;
+}
+
+/* 2-stolpčna mreža za dodajanje izmene */
+.sched-shift-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.sched-shift-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sched-shift-col.is-right {
+  padding-left: 18px;
+  border-left: 1px solid #eef2f6;
+}
+
+.sched-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+}
+
+/* Stepper za število mest pri odprti izmeni */
+.sched-spots-stepper {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.sched-step-btn {
+  width: 36px;
+  height: 100%;
+  border: none;
+  background: #f8fafc;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.sched-step-btn:hover {
+  background: #e2e8f0;
+}
+
+.sched-spots-stepper input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  outline: none;
+  background: #ffffff;
+  -moz-appearance: textfield;
+}
+
+.sched-spots-stepper input::-webkit-outer-spin-button,
+.sched-spots-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Preklopnik En dan / Več dni */
+.shift-recurrence-toggle {
+  display: inline-flex;
+  padding: 2px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  gap: 2px;
+}
+
+.sched-form-modal .shift-mode-btn {
+  padding: 3px 9px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.sched-repeat-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sched-repeat-days-wrap {
+  margin-top: 2px;
+}
+
+.sched-quick-days-group {
+  display: flex;
+  gap: 4px;
+}
+
+.sched-form-modal .shift-quick-days-btn {
+  padding: 2px 7px;
+  font-size: 10.5px;
+}
+
+.shift-days-pills-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sched-form-modal .shift-day-pill {
+  padding: 5px 0;
+  font-size: 11.5px;
+  border-radius: 7px;
+}
+
+.shift-repeat-summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--primary-light);
+  border: 1px solid #cbdbe4;
+  color: var(--primary-dark);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+/* Inline oznaka trajanja in hitri prednastavljeni termini */
+.shift-calc-preview.is-inline {
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  gap: 5px;
+  background: var(--primary-light);
+  border: 1px solid #cbdbe4;
+}
+
+.shift-calc-preview.is-inline strong {
+  font-size: 12px;
+}
+
+.sched-presets-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sched-form-modal .shift-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: var(--ink);
+}
+
+.sched-form-modal .shift-preset-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.sched-form-modal .shift-preset-btn small {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: rgba(86, 130, 157, 0.12);
+  padding: 0.5px 4px;
+  border-radius: 4px;
+}
+
+.sched-preset-scope {
+  font-size: 9.5px;
+  font-weight: 800;
+  background: rgba(86, 130, 157, 0.18);
+  color: var(--primary-dark);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.sched-preset-name {
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+/* Desni stolpec: Prijave in Zadolžitve na izmeni */
+.sched-signups-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  max-height: 68px;
+  overflow-y: auto;
+}
+
+.sched-signup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.sched-signup-chip button {
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.sched-tasks-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sched-tasks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sched-tasks-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sched-tasks-title svg {
+  color: var(--primary);
+}
+
+.sched-tasks-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: var(--primary-dark);
+}
+
+.sched-task-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sched-task-input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.sched-task-add-btn {
+  height: 34px;
+  padding: 0 11px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sched-tasks-list {
+  max-height: 112px;
+  overflow-y: auto;
+  gap: 4px;
+}
+
+.sched-tasks-list .shift-task-item {
+  padding: 5px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.sched-empty-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Obrazec za odsotnost (#absenceModal) — postavitve brez drsenja */
+.sched-abs-top-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.sched-abs-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.sched-abs-types .absence-type-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.sched-abs-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #94a3b8;
+}
+
+.absence-type-option.is-vacation .sched-abs-dot {
+  background: #10b981;
+}
+
+.absence-type-option.is-sick .sched-abs-dot {
+  background: #f97316;
+}
+
+.absence-type-option.is-other .sched-abs-dot {
+  background: #64748b;
+}
+
+.sched-abs-txt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.sched-abs-txt strong {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sched-abs-txt small {
+  font-size: 9.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.absence-type-option.is-vacation.active {
+  background: #ecfdf5;
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+}
+
+.absence-type-option.is-sick.active {
+  background: #fff7ed;
+  border-color: #f97316;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16);
+}
+
+.absence-type-option.is-other.active {
+  background: #f1f5f9;
+  border-color: #64748b;
+  box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.16);
+}
+
+.sched-abs-four-col {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 0.85fr 0.85fr;
+  gap: 10px;
+}
+
+.sched-input-suffix {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.sched-abs-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.sched-abs-summary {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sched-abs-summary[data-type="vacation"] {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.sched-abs-summary[data-type="sick_leave"] {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.sched-abs-sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sched-abs-sum-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.sched-abs-sum-metrics strong {
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sched-abs-existing {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.sched-abs-existing-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 62px;
+  overflow-y: auto;
+}
+
+.sched-abs-existing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.sched-abs-existing-chip.sick_leave {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+
+.sched-abs-existing-chip.other {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.sched-abs-chip-type {
+  font-weight: 800;
+}
+
+.sched-abs-chip-meta {
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.sched-abs-chip-del {
+  background: none;
+  border: none;
+  color: currentColor;
+  opacity: 0.65;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.sched-abs-chip-del:hover {
+  opacity: 1;
+  color: #dc2626;
+}
+
+/* Enotno podnožje vnosnih obrazcev */
+.sched-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 13px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.sched-absence-form .sched-form-footer {
+  justify-content: flex-end;
+}
+
+.sched-form-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.sched-form-footer button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Prilagoditev za tablice in mobilne naprave */
+@media (max-width: 780px) {
+  .sched-shift-grid,
+  .sched-abs-top-grid,
+  .sched-abs-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sched-shift-col.is-right {
+    padding-left: 0;
+    border-left: none;
+    padding-top: 12px;
+    border-top: 1px solid #eef2f6;
+  }
+
+  .sched-abs-four-col {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sched-form-header {
+    flex-wrap: wrap;
   }
 }

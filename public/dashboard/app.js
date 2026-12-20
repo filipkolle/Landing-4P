@@ -6565,8 +6565,9 @@ function renderSchedule() {
     btn.classList.toggle("active", btn.dataset.scheduleMode === activeMode);
   });
 
-  // Populate Sector Filter Dropdown
+  // Populate Sector Filter Dropdown & Quick Sector Pills
   renderScheduleSectorDropdown();
+  renderScheduleQuickSectorBar();
 
   if (typeof updateCalendarSyncUI === "function") {
     updateCalendarSyncUI();
@@ -6594,11 +6595,16 @@ function renderSchedule() {
   }
 
   let periodShifts = [];
+  let periodStart = "";
+  let periodEnd = "";
 
   if (activeMode === "month") {
     const year = schedDate.getFullYear();
     const month = schedDate.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
     const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+    periodStart = `${monthKey}-01`;
+    periodEnd = `${monthKey}-${String(daysInMonth).padStart(2, "0")}`;
     const periodLabel = `${SLO_MONTH_NAMES[month]} ${year}`;
     if ($("#schedulePeriodTitle")) $("#schedulePeriodTitle").textContent = periodLabel;
     renderScheduleMonthView(container, schedDate, filteredShifts);
@@ -6611,19 +6617,131 @@ function renderSchedule() {
     if ($("#schedulePeriodTitle")) $("#schedulePeriodTitle").textContent = periodLabel;
     renderScheduleWeekView(container, days, filteredShifts);
 
-    const monDateStr = formatLocalDate(monday);
-    const sunDateStr = formatLocalDate(sunday);
-    periodShifts = filteredShifts.filter((s) => s.date >= monDateStr && s.date <= sunDateStr);
+    periodStart = formatLocalDate(monday);
+    periodEnd = formatLocalDate(sunday);
+    periodShifts = filteredShifts.filter((s) => s.date >= periodStart && s.date <= periodEnd);
   }
 
+  // Enriched open shifts in current period (respecting active filters)
+  const enrichedOpenShifts = getEnrichedOpenShifts();
+  const periodOpenShifts = enrichedOpenShifts.filter((os) => {
+    if (os.date < periodStart || os.date > periodEnd) return false;
+    if (state.scheduleSectorFilter && state.scheduleSectorFilter !== "all" && os.sectorId !== state.scheduleSectorFilter) return false;
+    if (state.scheduleEmployeeFilter && state.scheduleEmployeeFilter !== "all") {
+      const isSignedUp = (os.signups || []).some((su) => su.userId === state.scheduleEmployeeFilter);
+      if (!isSignedUp) return false;
+    }
+    return true;
+  });
+
+  const openShiftsByDate = new Map();
+  periodOpenShifts.forEach((os) => {
+    if (!openShiftsByDate.has(os.date)) openShiftsByDate.set(os.date, []);
+    openShiftsByDate.get(os.date).push(os);
+  });
+
+  const regularPeriodShifts = periodShifts.filter(
+    (s) => !isShiftFromOpenShift(s, openShiftsByDate.get(s.date) || [])
+  );
+
   // Update Summary Stats
-  const totalHours = periodShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
-  const totalShiftsCount = periodShifts.length;
-  const uniqueEmps = new Set(periodShifts.map((s) => s.userId)).size;
+  const regularHours = regularPeriodShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
+  const openFilledHours = periodOpenShifts.reduce(
+    (sum, os) => sum + ((os.signups ? os.signups.length : 0) * (Number(os.hours) || 0)),
+    0
+  );
+  const totalHours = regularHours + openFilledHours;
+  const filledOpenSpotsCount = periodOpenShifts.reduce(
+    (sum, os) => sum + (os.signups ? os.signups.length : 0),
+    0
+  );
+  const totalShiftsCount = regularPeriodShifts.length + filledOpenSpotsCount;
+
+  const uniqueEmpsSet = new Set(regularPeriodShifts.map((s) => s.userId).filter(Boolean));
+  periodOpenShifts.forEach((os) => {
+    (os.signups || []).forEach((su) => {
+      if (su.userId) uniqueEmpsSet.add(su.userId);
+    });
+  });
+
+  const freeOpenSpots = periodOpenShifts.reduce(
+    (sum, os) => sum + Math.max(0, (Number(os.requiredSpots) || 1) - (os.signups ? os.signups.length : 0)),
+    0
+  );
+
+  // Count working absence days inside the viewed period
+  let absenceDaysCount = 0;
+  if (periodStart && periodEnd) {
+    let allowedSectorUserIds = null;
+    if (state.scheduleSectorFilter && state.scheduleSectorFilter !== "all" && typeof window.getAssignedSectorsForEmployee === "function") {
+      allowedSectorUserIds = new Set(
+        (state.employees || [])
+          .filter((emp) => window.getAssignedSectorsForEmployee(emp.id).some((sec) => String(sec.id) === String(state.scheduleSectorFilter)))
+          .map((emp) => emp.id)
+      );
+    }
+    const [sy, sm, sd] = periodStart.split("-").map(Number);
+    const [ey, em, ed] = periodEnd.split("-").map(Number);
+    const cur = new Date(sy, sm - 1, sd);
+    const endDt = new Date(ey, em - 1, ed);
+    while (cur <= endDt) {
+      const dow = cur.getDay();
+      if (dow !== 0 && dow !== 6) {
+        const dStr = formatLocalDate(cur);
+        let dayAbs = getAbsencesForDate(dStr);
+        if (allowedSectorUserIds) {
+          dayAbs = dayAbs.filter((ab) => allowedSectorUserIds.has(ab.userId));
+        }
+        absenceDaysCount += dayAbs.length;
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+  }
 
   if ($("#scheduleTotalHours")) $("#scheduleTotalHours").textContent = `${number.format(totalHours)} h`;
   if ($("#scheduleTotalShifts")) $("#scheduleTotalShifts").textContent = totalShiftsCount;
-  if ($("#scheduleActiveEmployees")) $("#scheduleActiveEmployees").textContent = uniqueEmps;
+  if ($("#scheduleActiveEmployees")) $("#scheduleActiveEmployees").textContent = uniqueEmpsSet.size;
+  if ($("#scheduleOpenShiftsStat")) {
+    if (periodOpenShifts.length === 0) {
+      $("#scheduleOpenShiftsStat").textContent = "0";
+    } else if (freeOpenSpots > 0) {
+      $("#scheduleOpenShiftsStat").textContent = `${periodOpenShifts.length} (${freeOpenSpots} prosto)`;
+    } else {
+      $("#scheduleOpenShiftsStat").textContent = `${periodOpenShifts.length} (zasedeno)`;
+    }
+  }
+  if ($("#scheduleAbsencesStat")) {
+    const dayWord = absenceDaysCount === 1 ? "dan" : (absenceDaysCount === 2 ? "dneva" : "dni");
+    $("#scheduleAbsencesStat").textContent = `${absenceDaysCount} ${dayWord}`;
+  }
+}
+
+function renderScheduleQuickSectorBar() {
+  const bar = $("#scheduleQuickSectorBar");
+  if (!bar) return;
+  const sectors = state.sectors || [];
+  if (sectors.length === 0) {
+    bar.innerHTML = "";
+    return;
+  }
+  const activeVal = state.scheduleSectorFilter || "all";
+  bar.innerHTML = `
+    <button type="button" class="schedule-sector-pill ${activeVal === "all" ? "active" : ""}" onclick="setScheduleSectorFilter('all')">
+      Vsa mesta
+    </button>
+    ${sectors
+      .map((s) => {
+        const isActive = String(activeVal) === String(s.id);
+        const color = s.color || "#56829d";
+        return `
+          <button type="button" class="schedule-sector-pill ${isActive ? "active" : ""}" onclick="setScheduleSectorFilter('${s.id}')">
+            <span class="schedule-sector-pill-dot" style="background: ${isActive ? "#ffffff" : color};"></span>
+            <span>${escapeHtml(s.name)}</span>
+          </button>
+        `;
+      })
+      .join("")}
+  `;
 }
 
 function renderScheduleSectorDropdown() {
@@ -6760,102 +6878,101 @@ function renderScheduleMonthView(container, dateObj, shifts) {
     const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const holidayName = getSlovenianHolidayName(dateStr);
     const dayShifts = shiftsByDate.get(dateStr) || [];
-    const dayOpenShifts = openShiftsByDate.get(dateStr) || [];
-    const regularDayShifts = dayShifts.filter((s) => !isShiftFromOpenShift(s, dayOpenShifts));
-    const totalDayHours = regularDayShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0) +
+    const dayOpenShifts = [...(openShiftsByDate.get(dateStr) || [])].sort((a, b) =>
+      (a.startTime || "").localeCompare(b.startTime || "")
+    );
+    const regularDayShifts = dayShifts
+      .filter((s) => !isShiftFromOpenShift(s, dayOpenShifts))
+      .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+    const totalDayHours =
+      regularDayShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0) +
       dayOpenShifts.reduce((sum, os) => sum + ((os.signups ? os.signups.length : 0) * (Number(os.hours) || 0)), 0);
     const isToday = dateStr === todayStr;
 
     const dayExtEvents = (state.showExternalEvents !== false && state.externalEvents)
-      ? state.externalEvents.filter((e) => e.date === dateStr)
-      : [];
-    let extEventsHtml = "";
-    if (dayExtEvents.length > 0) {
-      extEventsHtml = dayExtEvents
-        .map(
-          (ev) => `
-            <div class="cal-personal-event-chip" onclick="event.stopPropagation();" title="Osebni dogodek: ${escapeHtml(ev.title)}${ev.startTime ? ` (${ev.startTime}–${ev.endTime})` : ''}">
-              <span style="font-size: 11px;">📅</span>
-              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">${ev.startTime ? `<strong style="font-weight: 700; margin-right: 2px;">${ev.startTime}</strong> ` : ''}${escapeHtml(ev.title)}</span>
-            </div>
-          `
+      ? [...state.externalEvents.filter((e) => e.date === dateStr)].sort((a, b) =>
+          (a.startTime || "").localeCompare(b.startTime || "")
         )
-        .join("");
-    }
+      : [];
 
-    let openShiftsHtml = "";
-    if (dayOpenShifts.length > 0) {
-      openShiftsHtml = dayOpenShifts
-        .map((s) => {
-          const color = s.color || "#f59e0b";
-          const signupsCount = s.signups ? s.signups.length : 0;
-          const isFull = signupsCount >= s.requiredSpots;
-          return `
-            <div class="schedule-shift-chip is-open-shift ${isFull ? 'is-full' : ''}" style="border: 1px ${isFull ? 'solid #10b981' : 'dashed ' + color}; background: ${isFull ? '#ecfdf5' : 'rgba(245, 158, 11, 0.09)'};" onclick="event.stopPropagation(); openOpenShiftDetailsModal('${s.id}')" title="Odprta izmena: ${signupsCount}/${s.requiredSpots} prijavljenih. Kliknite za podrobnosti.">
-              <div class="schedule-shift-chip-top">
-                <span class="schedule-shift-chip-emp" style="color: ${isFull ? '#10b981' : color}; font-weight: 800; font-size: 10.5px;">Odprta izmena</span>
-                <span style="font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: ${isFull ? '#dcfce7; color: #15803d;' : '#fef3c7; color: #b45309;'}">${signupsCount}/${s.requiredSpots}</span>
-              </div>
-              <div class="schedule-shift-chip-main" style="margin-top: 2px;">
-                <div class="schedule-shift-chip-sector" style="font-size: 11px; font-weight: 700; color: var(--ink);">● ${escapeHtml(s.sectorName)}</div>
-                <div class="schedule-shift-chip-time" style="font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 1px;"><span class="shift-time-icon">🕒</span> ${s.startTime}–${s.endTime} (${number.format(s.hours)}h)</div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
+    const cellItems = [];
 
-    let shiftsHtml = "";
-    if (regularDayShifts.length > 0) {
-      shiftsHtml = regularDayShifts
-        .map((s) => {
-          const color = s.color || "#56829d";
-          return `
-            <div class="schedule-shift-chip" style="border: 1px solid ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="Kliknite za urejanje izmene">
-              <div class="schedule-shift-chip-main">
-                <strong class="schedule-shift-chip-emp">${escapeHtml(s.userName)}</strong>
-                <span class="schedule-shift-chip-time"><span class="shift-time-icon">🕒</span> ${s.startTime}–${s.endTime}</span>
-              </div>
-              <div class="schedule-shift-chip-meta">
-                <span class="schedule-shift-chip-sector" style="color: ${color};">● ${escapeHtml(s.sectorName)}</span>
-                <span class="schedule-shift-chip-hours">${number.format(s.hours)}h</span>
-              </div>
-              ${s.note ? `<span class="schedule-shift-chip-note">${formatShiftNoteChip(s.note)}</span>` : ""}
-            </div>
-          `;
-        })
-        .join("");
-    }
+    dayExtEvents.forEach((ev) => {
+      cellItems.push(`
+        <div class="cal-personal-event-chip" onclick="event.stopPropagation();" title="Osebni dogodek: ${escapeHtml(ev.title)}${ev.startTime ? ` (${ev.startTime}–${ev.endTime})` : ""}">
+          <span class="cal-personal-dot"></span>
+          <span class="cal-personal-text">${ev.startTime ? `<strong>${ev.startTime}</strong> ` : ""}${escapeHtml(ev.title)}</span>
+        </div>
+      `);
+    });
+
+    dayOpenShifts.forEach((s) => {
+      const color = s.color || "#d97706";
+      const signupsCount = s.signups ? s.signups.length : 0;
+      const isFull = signupsCount >= s.requiredSpots;
+      cellItems.push(`
+        <div class="schedule-shift-chip is-open-shift ${isFull ? "is-full" : ""}" style="--shift-accent: ${isFull ? "#10b981" : color};" onclick="event.stopPropagation(); openOpenShiftDetailsModal('${s.id}')" title="Odprta izmena (${escapeHtml(s.sectorName)}): ${signupsCount}/${s.requiredSpots} prijavljenih. Kliknite za podrobnosti.">
+          <div class="schedule-shift-chip-row">
+            <span class="schedule-shift-chip-open-title">${escapeHtml(s.sectorName || "Odprta izmena")}</span>
+            <span class="schedule-open-spots-pill ${isFull ? "is-full" : ""}">${signupsCount}/${s.requiredSpots}</span>
+          </div>
+          <div class="schedule-shift-chip-meta">
+            <span class="schedule-shift-chip-time">${s.startTime}–${s.endTime}</span>
+            <span class="schedule-shift-chip-open-tag">${isFull ? "Zasedeno" : "Odprta"} · ${number.format(s.hours)}h</span>
+          </div>
+        </div>
+      `);
+    });
+
+    regularDayShifts.forEach((s) => {
+      const color = s.color || "#56829d";
+      const noteText = s.note ? formatShiftNoteChip(s.note) : "";
+      cellItems.push(`
+        <div class="schedule-shift-chip" style="--shift-accent: ${color}; border-left-color: ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="${escapeHtml(s.userName)} · ${escapeHtml(s.sectorName)} (${s.startTime}–${s.endTime})">
+          <div class="schedule-shift-chip-row">
+            <strong class="schedule-shift-chip-emp">${escapeHtml(s.userName)}</strong>
+            <span class="schedule-shift-chip-hours">${number.format(s.hours)}h</span>
+          </div>
+          <div class="schedule-shift-chip-meta">
+            <span class="schedule-shift-chip-time">${s.startTime}–${s.endTime}</span>
+            <span class="schedule-shift-chip-sector" style="color: ${color};">${escapeHtml(s.sectorName)}</span>
+          </div>
+          ${noteText ? `<span class="schedule-shift-chip-note">${noteText}</span>` : ""}
+        </div>
+      `);
+    });
 
     const dayAbsences = getAbsencesForDate(dateStr);
     const hasAbsence = dayAbsences.length > 0;
-    let absencesHtml = "";
-    if (hasAbsence) {
-      absencesHtml = `
-        <div class="schedule-cell-absences-wrap">
-          ${dayAbsences.map((ab) => `
-            <div class="schedule-absence-chip ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${escapeHtml(ab.userName)} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za podrobnosti.">
-              <div style="display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;">
-                <span style="font-size: 10px;">${ab.type === 'vacation' ? '🌴' : (ab.type === 'sick_leave' ? '🩺' : '📋')}</span>
-                <span style="font-size: 10px; font-weight: 700; color: #b91c1c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Odsoten: ${escapeHtml(ab.userName)}</span>
-              </div>
-              <span style="font-size: 9px; font-weight: 800; flex-shrink: 0; padding: 1px 4px; border-radius: 3px; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;">${getAbsenceTypeShortLabel(ab.type)}</span>
-            </div>
-          `).join("")}
+    dayAbsences.forEach((ab) => {
+      cellItems.push(`
+        <div class="schedule-absence-chip ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${escapeHtml(ab.userName)} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za urejanje.">
+          <span class="schedule-absence-name">${escapeHtml(ab.userName)}</span>
+          <span class="schedule-absence-tag">${getAbsenceTypeShortLabel(ab.type)}</span>
         </div>
-      `;
+      `);
+    });
+
+    const MAX_VISIBLE_ITEMS = 4;
+    let visibleItemsHtml = "";
+    if (cellItems.length <= MAX_VISIBLE_ITEMS) {
+      visibleItemsHtml = cellItems.join("");
+    } else {
+      const extraCount = cellItems.length - 3;
+      visibleItemsHtml =
+        cellItems.slice(0, 3).join("") +
+        `<button type="button" class="schedule-more-items-btn" onclick="event.stopPropagation(); openDayDetailsModal('${dateStr}')">+${extraCount} več vnosov</button>`;
     }
 
     html += `
       <div class="schedule-month-cell ${hasAbsence ? "has-absence" : ""} ${isToday ? "is-today" : ""} ${holidayName ? "is-holiday" : ""}" onclick="openDayDetailsModal('${dateStr}')">
         <div class="schedule-cell-top">
-          <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden;">
+          <div class="schedule-cell-day-left">
             <span class="cal-day-num ${isToday ? "is-today-badge" : ""}">${d}</span>
             ${isToday ? `<span class="today-indicator-pill">Danes</span>` : ""}
             ${holidayName ? `<span class="cal-holiday-badge" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</span>` : ""}
           </div>
-          <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
+          <div class="schedule-cell-day-right">
             ${totalDayHours > 0 ? `<span class="cal-day-hours-badge" title="${number.format(totalDayHours)} načrtovanih ur">${number.format(totalDayHours)} h</span>` : ""}
             <button type="button" class="schedule-quick-add-btn" onclick="event.stopPropagation(); openShiftModal(null, '${dateStr}')" title="Dodaj izmeno za ta dan">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -6863,10 +6980,7 @@ function renderScheduleMonthView(container, dateObj, shifts) {
           </div>
         </div>
         <div class="schedule-cell-shifts-wrap">
-          ${extEventsHtml}
-          ${openShiftsHtml}
-          ${shiftsHtml}
-          ${absencesHtml}
+          ${visibleItemsHtml}
         </div>
       </div>
     `;
@@ -6897,6 +7011,7 @@ function renderScheduleMonthView(container, dateObj, shifts) {
 
 function renderScheduleWeekView(container, days, shifts) {
   const todayStr = formatLocalDate(new Date());
+  const enrichedOpenShifts = getEnrichedOpenShifts();
 
   const shiftsByDate = new Map();
   shifts.forEach((shift) => {
@@ -6914,50 +7029,46 @@ function renderScheduleWeekView(container, days, shifts) {
     const dayShifts = shiftsByDate.get(dateStr) || [];
     const isToday = dateStr === todayStr;
 
-    const enrichedOpenShifts = getEnrichedOpenShifts();
-    const openShiftsForDay = enrichedOpenShifts.filter((os) => {
-      if (os.date !== dateStr) return false;
-      if (state.scheduleSectorFilter && state.scheduleSectorFilter !== "all" && os.sectorId !== state.scheduleSectorFilter) return false;
-      if (state.scheduleEmployeeFilter && state.scheduleEmployeeFilter !== "all") {
-        const isSignedUp = (os.signups || []).some((su) => su.userId === state.scheduleEmployeeFilter);
-        if (!isSignedUp) return false;
-      }
-      return true;
-    });
+    const openShiftsForDay = enrichedOpenShifts
+      .filter((os) => {
+        if (os.date !== dateStr) return false;
+        if (state.scheduleSectorFilter && state.scheduleSectorFilter !== "all" && os.sectorId !== state.scheduleSectorFilter) return false;
+        if (state.scheduleEmployeeFilter && state.scheduleEmployeeFilter !== "all") {
+          const isSignedUp = (os.signups || []).some((su) => su.userId === state.scheduleEmployeeFilter);
+          if (!isSignedUp) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
 
-    const regularDayShifts = dayShifts.filter((s) => !isShiftFromOpenShift(s, openShiftsForDay));
-    const totalDayHours = regularDayShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0) +
+    const regularDayShifts = dayShifts
+      .filter((s) => !isShiftFromOpenShift(s, openShiftsForDay))
+      .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+
+    const totalDayHours =
+      regularDayShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0) +
       openShiftsForDay.reduce((sum, os) => sum + ((os.signups ? os.signups.length : 0) * (Number(os.hours) || 0)), 0);
 
     let openShiftsHtml = "";
     if (openShiftsForDay.length > 0) {
       openShiftsHtml = openShiftsForDay
         .map((s) => {
-          const color = s.color || "#f59e0b";
+          const color = s.color || "#d97706";
           const signupsCount = s.signups ? s.signups.length : 0;
           const isFull = signupsCount >= s.requiredSpots;
+          const freeSpots = Math.max(0, s.requiredSpots - signupsCount);
           return `
-            <article class="schedule-week-shift-card is-open-shift ${isFull ? 'is-full' : ''}" style="border: 1px ${isFull ? 'solid #10b981' : 'dashed ' + color}; background: ${isFull ? '#ecfdf5' : 'rgba(245, 158, 11, 0.08)'};" onclick="event.stopPropagation(); openOpenShiftDetailsModal('${s.id}')">
-              <div class="schedule-week-shift-emp-row" style="margin-bottom: 2px;">
-                <span style="font-size: 11px; font-weight: 800; color: ${isFull ? '#10b981' : color}; text-transform: uppercase;">Odprta izmena</span>
-                <span style="font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 100px; background: ${isFull ? '#dcfce7; color: #15803d;' : '#fef3c7; color: #b45309;'}">
-                  ${signupsCount}/${s.requiredSpots} mest
-                </span>
+            <article class="schedule-week-shift-card is-open-shift ${isFull ? "is-full" : ""}" style="--shift-accent: ${isFull ? "#10b981" : color};" onclick="event.stopPropagation(); openOpenShiftDetailsModal('${s.id}')">
+              <div class="schedule-week-shift-emp-row">
+                <span class="schedule-week-open-label">${escapeHtml(s.sectorName || "Odprta izmena")}</span>
+                <span class="schedule-open-spots-pill ${isFull ? "is-full" : ""}">${signupsCount}/${s.requiredSpots}</span>
               </div>
-
-              <div style="display: flex; flex-direction: column; gap: 3px; margin-top: 4px;">
-                <div style="display: flex; align-items: center; gap: 5px;">
-                  <span class="sector-color-dot" style="background-color: ${color}; width: 7px; height: 7px;"></span>
-                  <strong style="font-size: 12px; color: var(--ink);">${escapeHtml(s.sectorName)}</strong>
-                </div>
-                <div style="font-size: 11px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 4px;">
-                  <span>🕒</span>
-                  <span>${s.startTime} – ${s.endTime} (${number.format(s.hours)} ur)</span>
-                </div>
+              <div class="schedule-week-card-mid">
+                <span class="schedule-week-time-text">${s.startTime} – ${s.endTime}</span>
+                <span class="schedule-week-hours-text">${number.format(s.hours)} h</span>
               </div>
-
-              <div style="margin-top: 6px; padding-top: 5px; border-top: 1px dashed ${isFull ? '#10b98140' : color + '40'}; display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: ${isFull ? '#15803d' : '#b45309'}; font-weight: 700;">
-                <span>${isFull ? '✓ Zasedeno' : `➕ Še ${s.requiredSpots - signupsCount} ${getSpotsLabel(s.requiredSpots - signupsCount)}`}</span>
+              <div class="schedule-week-open-foot ${isFull ? "is-full" : ""}">
+                ${isFull ? "Zasedeno" : `Odprta · še ${freeSpots} ${getSpotsLabel(freeSpots)}`}
               </div>
             </article>
           `;
@@ -6966,20 +7077,19 @@ function renderScheduleWeekView(container, days, shifts) {
     }
 
     const dayExtEvents = (state.showExternalEvents !== false && state.externalEvents)
-      ? state.externalEvents.filter((e) => e.date === dateStr)
+      ? [...state.externalEvents.filter((e) => e.date === dateStr)].sort((a, b) =>
+          (a.startTime || "").localeCompare(b.startTime || "")
+        )
       : [];
     let extEventsHtml = "";
     if (dayExtEvents.length > 0) {
       extEventsHtml = dayExtEvents
         .map(
           (ev) => `
-            <div class="cal-personal-event-chip" style="margin-bottom: 6px; padding: 6px 9px; border-left: 3.5px solid #8b5cf6; background: #f5f3ff; border: 1px solid #ddd6fe; border-left-width: 3.5px; border-radius: 7px;" title="Osebni dogodek: ${escapeHtml(ev.title)}">
-              <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 2px;">
-                <span style="font-size: 10px;">📅</span>
-                <span style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #7c3aed;">Osebni dogodek</span>
-              </div>
-              <div style="font-weight: 700; color: #4c1d95; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(ev.title)}</div>
-              <div style="font-size: 10px; color: #6d28d9; margin-top: 1px;">${ev.startTime ? `${ev.startTime}${ev.endTime ? ' – ' + ev.endTime : ''}` : 'Celodnevno'}</div>
+            <div class="cal-personal-event-chip is-week-card" onclick="event.stopPropagation();" title="Osebni dogodek: ${escapeHtml(ev.title)}">
+              <div class="cal-personal-week-head">Osebni dogodek</div>
+              <div class="cal-personal-week-title">${escapeHtml(ev.title)}</div>
+              <div class="cal-personal-week-time">${ev.startTime ? `${ev.startTime}${ev.endTime ? " – " + ev.endTime : ""}` : "Celodnevno"}</div>
             </div>
           `
         )
@@ -6992,76 +7102,75 @@ function renderScheduleWeekView(container, days, shifts) {
     if (hasAbsence) {
       absencesWeekHtml = `
         <div class="schedule-week-absences-section">
-          ${dayAbsences.map((ab) => `
-            <div class="schedule-week-absence-card ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${escapeHtml(ab.userName)} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za podrobnosti.">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <span style="font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b91c1c;">
-                  <span>${ab.type === 'vacation' ? '🌴' : (ab.type === 'sick_leave' ? '🩺' : '📋')}</span>
-                  <span>Odsoten: <strong>${escapeHtml(ab.userName)}</strong></span>
-                </span>
-                <span style="font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;">
-                  ${getAbsenceTypeLabel(ab.type)}
-                </span>
+          ${dayAbsences
+            .map(
+              (ab) => `
+            <div class="schedule-week-absence-card ${ab.type}" onclick="event.stopPropagation(); openAbsenceModal('${ab.userId}', '${dateStr}')" title="Odsoten: ${escapeHtml(ab.userName)} (${getAbsenceTypeLabel(ab.type)}, ${ab.hoursPerDay}h). Kliknite za urejanje.">
+              <div class="schedule-week-absence-top">
+                <strong class="schedule-week-absence-name">${escapeHtml(ab.userName)}</strong>
+                <span class="schedule-absence-tag">${getAbsenceTypeShortLabel(ab.type)}</span>
               </div>
-              ${ab.note ? `<div style="font-size: 10px; color: #b91c1c; opacity: 0.85; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(ab.note)}</div>` : ""}
+              <div class="schedule-week-absence-sub">
+                ${ab.hoursPerDay} h · ${ab.payRatePercent} %${ab.note ? ` · ${escapeHtml(ab.note)}` : ""}
+              </div>
             </div>
-          `).join("")}
+          `
+            )
+            .join("")}
         </div>
       `;
     }
 
     let shiftsHtml = "";
-    if (regularDayShifts.length === 0 && openShiftsForDay.length === 0 && dayExtEvents.length === 0) {
-      shiftsHtml = `<div class="cal-empty-day-placeholder" style="padding: 18px 8px; font-size: 11px;">Ni načrtovanih izmen</div>`;
+    if (regularDayShifts.length === 0 && openShiftsForDay.length === 0 && dayExtEvents.length === 0 && !hasAbsence) {
+      shiftsHtml = `<div class="cal-empty-day-placeholder">Brez vnosov</div>`;
     } else {
-      shiftsHtml = extEventsHtml + openShiftsHtml + regularDayShifts
-        .map((s) => {
-          const color = s.color || "#56829d";
-          return `
-            <article class="schedule-week-shift-card" style="border: 1px solid ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="Kliknite za urejanje izmene">
-              <div class="schedule-week-shift-emp-stacked">
+      shiftsHtml =
+        extEventsHtml +
+        openShiftsHtml +
+        regularDayShifts
+          .map((s) => {
+            const color = s.color || "#56829d";
+            const noteHtml = s.note ? renderShiftNoteSummaryHtml(s.note) : "";
+            return `
+            <article class="schedule-week-shift-card" style="--shift-accent: ${color}; border-left-color: ${color};" onclick="event.stopPropagation(); openShiftModal('${s.id}')" title="Kliknite za urejanje izmene">
+              <div class="schedule-week-shift-emp-row">
                 <div class="schedule-week-shift-emp">
-                  <span class="avatar" style="width: 24px; height: 24px; font-size: 9.5px; flex-shrink: 0;">${initials(s.userName)}</span>
-                  <strong style="font-size: 13px; color: var(--ink); line-height: 1.2;">${escapeHtml(s.userName)}</strong>
+                  <span class="avatar schedule-week-avatar" style="background: ${color}18; color: ${color};">${initials(s.userName)}</span>
+                  <strong class="schedule-week-emp-name">${escapeHtml(s.userName)}</strong>
                 </div>
-                <div class="schedule-week-shift-time-stacked" style="margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 4px;">
-                  <span>🕒</span>
-                  <span>${s.startTime} – ${s.endTime}</span>
-                </div>
+                <span class="schedule-week-hours-pill">${number.format(s.hours)}h</span>
               </div>
 
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding-top: 5px; border-top: 1px solid var(--line);">
-                <span class="sector-code-badge" style="background-color: ${color}15; color: ${color}; border: 1px solid ${color}35; font-size: 10px; padding: 1px 6px;">
-                  <span class="sector-color-dot" style="background-color: ${color}; width: 6px; height: 6px;"></span>
-                  ${escapeHtml(s.sectorName)}
-                </span>
-                <strong style="font-size: 12px; color: var(--ink);">${number.format(s.hours)} ur</strong>
+              <div class="schedule-week-card-mid">
+                <span class="schedule-week-time-text">${s.startTime} – ${s.endTime}</span>
+                <span class="schedule-week-sector-text" style="color: ${color};">${escapeHtml(s.sectorName)}</span>
               </div>
 
-              ${s.note ? `<div class="cal-shift-note-box" style="margin-top: 4px; font-size: 11px;">${renderShiftNoteSummaryHtml(s.note)}</div>` : ""}
+              ${noteHtml ? `<div class="cal-shift-note-box">${noteHtml}</div>` : ""}
             </article>
           `;
-        })
-        .join("");
+          })
+          .join("");
     }
 
     const holidayName = getSlovenianHolidayName(dateStr);
     html += `
       <div class="cal-week-col ${hasAbsence ? "has-absence" : ""} ${isToday ? "is-today" : ""} ${holidayName ? "is-holiday" : ""}" onclick="openDayDetailsModal('${dateStr}')">
         <div class="cal-week-header ${isToday ? "is-today-header" : ""}">
-          <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+          <div class="cal-week-head-top">
             <span class="cal-week-day-name">${SLO_DAY_HEADERS[idx]}</span>
             ${isToday ? `<span class="today-indicator-pill">Danes</span>` : ""}
           </div>
-          <div class="cal-week-date-row" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-            <div style="display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;">
+          <div class="cal-week-date-row">
+            <div class="cal-week-date-left">
               <span class="cal-week-date-num ${isToday ? "is-today-badge" : ""}">${dayDate.getDate()}. ${SLO_MONTH_NAMES[dayDate.getMonth()].slice(0, 3)}</span>
               ${holidayName ? `<span class="cal-holiday-badge" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</span>` : ""}
             </div>
-            ${totalDayHours > 0 ? `<span class="cal-week-hours-badge" style="flex-shrink: 0;">${number.format(totalDayHours)} h</span>` : ""}
+            ${totalDayHours > 0 ? `<span class="cal-week-hours-badge">${number.format(totalDayHours)} h</span>` : ""}
           </div>
         </div>
-        <div class="cal-week-body" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="cal-week-body">
           ${shiftsHtml}
           ${absencesWeekHtml}
           <button type="button" class="schedule-week-add-btn" onclick="event.stopPropagation(); openShiftModal(null, '${dateStr}')">
@@ -7091,36 +7200,25 @@ window.setShiftModalType = function (type) {
   const saveBtn = $("#saveShiftBtn");
   const isEditing = Boolean($("#modalShiftId")?.value);
 
+  if (btnAssigned) {
+    btnAssigned.classList.toggle("active", type !== "open");
+    btnAssigned.removeAttribute("style");
+  }
+  if (btnOpen) {
+    btnOpen.classList.toggle("active", type === "open");
+    btnOpen.removeAttribute("style");
+  }
+
   if (type === "open") {
-    if (btnOpen) {
-      btnOpen.style.background = "#fff";
-      btnOpen.style.color = "var(--text-primary)";
-      btnOpen.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
-    }
-    if (btnAssigned) {
-      btnAssigned.style.background = "transparent";
-      btnAssigned.style.color = "#64748b";
-      btnAssigned.style.boxShadow = "none";
-    }
     if (empGroup) empGroup.style.display = "none";
-    if (spotsGroup) spotsGroup.style.display = "block";
+    if (spotsGroup) spotsGroup.style.display = "flex";
     if (empSelect) empSelect.removeAttribute("required");
     if (titleEl) {
       titleEl.textContent = isEditing ? "Uredi odprto izmeno" : "Objavi odprto izmeno";
     }
     if (saveBtn) saveBtn.textContent = isEditing ? "Shrani spremembe" : "Objavi odprto izmeno";
   } else {
-    if (btnAssigned) {
-      btnAssigned.style.background = "#fff";
-      btnAssigned.style.color = "var(--text-primary)";
-      btnAssigned.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
-    }
-    if (btnOpen) {
-      btnOpen.style.background = "transparent";
-      btnOpen.style.color = "#64748b";
-      btnOpen.style.boxShadow = "none";
-    }
-    if (empGroup) empGroup.style.display = "block";
+    if (empGroup) empGroup.style.display = "flex";
     if (spotsGroup) spotsGroup.style.display = "none";
     if (empSelect) empSelect.setAttribute("required", "required");
     if (titleEl) {
@@ -7560,17 +7658,17 @@ window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSec
 
     // Show signups
     if (signupsGroup && signupsList && signupsCount) {
-      signupsGroup.style.display = "block";
+      signupsGroup.style.display = "flex";
       const signups = openShift.signups || [];
       signupsCount.textContent = `${signups.length} / ${openShift.requiredSpots}`;
       if (signups.length === 0) {
-        signupsList.innerHTML = `<span style="font-size: 12px; color: var(--muted); font-style: italic;">Zaenkrat še ni prijavljenih zaposlenih.</span>`;
+        signupsList.innerHTML = `<span class="sched-empty-hint">Zaenkrat še ni prijavljenih zaposlenih.</span>`;
       } else {
         signupsList.innerHTML = signups.map((su) => `
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 4px 0; border-bottom: 1px solid #f1f5f9;">
-            <span><strong>${escapeHtml(su.userName)}</strong></span>
-            <button type="button" onclick="handleRemoveOpenShiftSignup('${openShift.id}', '${su.id || ''}', '${su.userId}')" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 11px; font-weight: 700;">Odstrani</button>
-          </div>
+          <span class="sched-signup-chip">
+            <strong>${escapeHtml(su.userName)}</strong>
+            <button type="button" onclick="handleRemoveOpenShiftSignup('${openShift.id}', '${su.id || ''}', '${su.userId}')" title="Odstrani prijavo">✕</button>
+          </span>
         `).join("");
       }
     }
@@ -7641,7 +7739,7 @@ window.openShiftModal = function (shiftId = null, defaultDate = null, defaultSec
     if (deleteBtn) deleteBtn.style.display = "none";
 
     // Recurrence setup for Add Mode
-    if (modeGroup) modeGroup.style.display = "block";
+    if (modeGroup) modeGroup.style.display = "inline-flex";
     window.setShiftDateMode("single");
 
     const startDateInput = $("#modalShiftStartDate");
@@ -8241,16 +8339,20 @@ window.calculateAbsencePreview = function () {
   const hoursEl = $("#absencePreviewHours");
   const rateEl = $("#absencePreviewRate");
   const badgeEl = $("#absencePreviewBadge");
+  const previewBox = $("#absenceCalcPreview");
 
-  if (daysEl) daysEl.textContent = `${daysCount} ${daysCount === 1 ? 'dan' : (daysCount === 2 ? 'dneva' : 'dni')} (pon-pet)`;
+  if (daysEl) daysEl.textContent = `${daysCount} ${daysCount === 1 ? "dan" : (daysCount === 2 ? "dneva" : "dni")}`;
   if (hoursEl) hoursEl.textContent = `${number.format(totalHours)} h`;
   if (rateEl) {
     rateEl.textContent = `${payPercent} %`;
-    rateEl.style.color = "#b91c1c";
+    rateEl.removeAttribute("style");
+  }
+  if (previewBox) {
+    previewBox.dataset.type = selectedType;
   }
   if (badgeEl) {
     badgeEl.className = `absence-badge-pill ${selectedType}`;
-    badgeEl.textContent = `${selectedType === 'vacation' ? '🌴 Dopust' : (selectedType === 'sick_leave' ? '🩺 Bolniška' : '📋 Drugo')}`;
+    badgeEl.textContent = selectedType === "vacation" ? "Dopust" : (selectedType === "sick_leave" ? "Bolniška" : "Drugo");
   }
 };
 
@@ -8270,37 +8372,29 @@ window.renderExistingAbsencesForEmployee = function (userId) {
     return;
   }
 
-  const empAbsences = (state.absences || []).filter((a) => a.userId === userId);
+  const empAbsences = [...(state.absences || [])]
+    .filter((a) => a.userId === userId)
+    .sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
   if (empAbsences.length === 0) {
     sec.style.display = "none";
     list.innerHTML = "";
     return;
   }
 
-  sec.style.display = "block";
+  sec.style.display = "flex";
   list.innerHTML = empAbsences
     .map((ab) => {
-      const typeLabel = getAbsenceTypeLabel(ab.type);
-      const icon = ab.type === "vacation" ? "🌴" : (ab.type === "sick_leave" ? "🩺" : "📋");
+      const typeLabel = getAbsenceTypeShortLabel(ab.type);
       const workDays = countWorkingDaysBetween(ab.startDate, ab.endDate);
       const totalHours = workDays * ab.hoursPerDay;
+      const dateRange = ab.startDate === ab.endDate
+        ? formatEuDateShort(ab.startDate)
+        : `${formatEuDateShort(ab.startDate)}–${formatEuDateShort(ab.endDate)}`;
       return `
-        <div class="absence-existing-card" style="border-left: 3px solid #ef4444;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 16px;">${icon}</span>
-            <div>
-              <div style="font-weight: 700; color: #b91c1c;">
-                ${typeLabel} (${ab.payRatePercent} %)
-              </div>
-              <div style="font-size: 11px; color: var(--muted); margin-top: 1px;">
-                ${formatEuDateShort(ab.startDate)} do ${formatEuDateShort(ab.endDate)} · ${workDays} dni (${number.format(totalHours)} h)
-                ${ab.note ? ` · <span style="font-style: italic;">${escapeHtml(ab.note)}</span>` : ""}
-              </div>
-            </div>
-          </div>
-          <button type="button" class="ghost-button" onclick="deleteAbsence('${ab.id}')" style="padding: 4px 8px; font-size: 11px; color: #ef4444; border-color: #fecaca; background: #fff;" title="Izbriši odsotnost">
-            🗑️ Izbriši
-          </button>
+        <div class="sched-abs-existing-chip ${ab.type}" title="${escapeHtml(typeLabel)} (${ab.payRatePercent} %)${ab.note ? " · " + escapeHtml(ab.note) : ""}">
+          <span class="sched-abs-chip-type">${escapeHtml(typeLabel)}</span>
+          <span class="sched-abs-chip-meta">${dateRange} · ${number.format(totalHours)}h</span>
+          <button type="button" class="sched-abs-chip-del" onclick="deleteAbsence('${ab.id}')" title="Izbriši odsotnost">✕</button>
         </div>
       `;
     })
@@ -8555,7 +8649,7 @@ function renderShiftModalPresets() {
     : DEFAULT_SHIFT_PRESETS;
 
   if (presets.length === 0) {
-    container.innerHTML = `<span style="font-size: 12px; color: var(--muted); font-style: italic;">Ni nastavljenih hitrih izbir. (Nastavite jih v Nastavitvah)</span>`;
+    container.innerHTML = `<span class="sched-empty-hint">Ni hitrih predlog (dodate jih v Nastavitvah).</span>`;
     return;
   }
 
@@ -8571,19 +8665,18 @@ function renderShiftModalPresets() {
         if (p.days.length === 5 && p.days.every((d) => [1, 2, 3, 4, 5].includes(d))) {
           scopeLabel = "Pon–Pet";
         } else if (p.days.length === 7) {
-          scopeLabel = "Cel teden";
+          scopeLabel = "Teden";
         } else {
-          scopeLabel = `${p.days.length} dni`;
+          scopeLabel = `${p.days.length}d`;
         }
       }
 
-      const labelPart = p.label ? `<span style="font-weight: 700; color: var(--primary-dark); margin-right: 4px;">${escapeHtml(p.label)}:</span>` : "";
-      const scopeIcon = isWeekly ? "📅 " : "";
-      const scopeBadge = isWeekly ? `<span style="font-size: 10px; background: rgba(86, 130, 157, 0.16); color: var(--primary-dark); padding: 1px 5px; border-radius: 4px; margin-right: 4px; font-weight: 700;">${scopeLabel}</span>` : "";
+      const scopeBadge = isWeekly ? `<span class="sched-preset-scope">${scopeLabel}</span>` : "";
+      const labelPart = p.label ? `<span class="sched-preset-name">${escapeHtml(p.label)}</span>` : "";
 
       return `
-        <button type="button" class="shift-preset-btn ${isWeekly ? 'is-weekly-preset' : ''}" onclick="applyShiftPreset('${p.id}')" title="${isWeekly ? `Hitri vnos za ${scopeLabel} (${p.startTime} – ${p.endTime})` : `Hitri vnos (${p.startTime} – ${p.endTime})`}">
-          ${scopeIcon}${scopeBadge}${labelPart}${p.startTime} – ${p.endTime} (${number.format(totalHours)}h)
+        <button type="button" class="shift-preset-btn ${isWeekly ? "is-weekly-preset" : ""}" onclick="applyShiftPreset('${p.id}')" title="${isWeekly ? `Hitri vnos za ${scopeLabel} (${p.startTime}–${p.endTime})` : `Hitri vnos (${p.startTime}–${p.endTime})`}">
+          ${scopeBadge}${labelPart}<span>${p.startTime}–${p.endTime}</span><small>${number.format(totalHours)}h</small>
         </button>
       `;
     })
@@ -13362,10 +13455,7 @@ function expBuildAccountingDocHtml(report, options = {}) {
         </table>
       ` : ""}
 
-      <div class="legal-footer">
-        Evidenca pripravljena v skladu z ZDR-1 in ZEPDSV-A. Dodatki za nočno, nedeljsko, praznično in nadurno delo se seštevajo.
-        ${r.missingTimesCount > 0 ? ` Opozorilo: pri ${r.missingTimesCount} vnosih manjka čas prihoda/odhoda.` : ""}
-      </div>
+      ${r.missingTimesCount > 0 ? `<div class="legal-footer">Opozorilo: pri ${r.missingTimesCount} vnosih manjka čas prihoda/odhoda.</div>` : ""}
 
       <div class="signature-row">
         <div class="sig-box">Delavec (${escapeHtml(r.name)}):<br><br>_______________________________</div>

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=93" />
+  <link rel="stylesheet" href="styles.css?v=94" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0/dist/umd/supabase.min.js"
     integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB"
     crossorigin="anonymous"></script>
@@ -755,65 +755,113 @@
 
       <!-- Urnik (Izmenski razpored / Načrtovalnik delovnega časa) -->
       <section class="view" id="scheduleView">
-        <!-- Zgornja vrstica z orodji in filtri -->
-        <div class="schedule-controls-bar panel">
-          <!-- Preklop med mesecem in tednom -->
-          <div class="cal-mode-toggle" id="scheduleModeToggle">
-            <button type="button" class="cal-toggle-btn active" data-schedule-mode="month">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              <span>Mesečni pogled</span>
-            </button>
-            <button type="button" class="cal-toggle-btn" data-schedule-mode="week">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-                <line x1="10" y1="4" x2="10" y2="22"></line>
-              </svg>
-              <span>Tedenski pogled</span>
-            </button>
+        <!-- Zgornja nadzorna plošča urnika: KPI pregled + preklopi, filtri in akcije -->
+        <div class="schedule-top-shell panel">
+          <!-- Vrstica 1: Filtri pogleda in primarne akcije -->
+          <div class="schedule-controls-row">
+            <div class="schedule-controls-left">
+              <!-- Preklop med mesecem in tednom -->
+              <div class="cal-mode-toggle" id="scheduleModeToggle">
+                <button type="button" class="cal-toggle-btn active" data-schedule-mode="month">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span>Mesec</span>
+                </button>
+                <button type="button" class="cal-toggle-btn" data-schedule-mode="week">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                    <line x1="10" y1="4" x2="10" y2="22"></line>
+                  </svg>
+                  <span>Teden</span>
+                </button>
+              </div>
+
+              <!-- Filtri (Sektorji & Zaposleni) -->
+              <div class="cal-filters-group">
+                <select id="scheduleSectorFilter" class="cal-select" aria-label="Izbira sektorja">
+                  <option value="all">Vsa delovna mesta</option>
+                </select>
+                <select id="scheduleEmployeeFilter" class="cal-select" aria-label="Izbira zaposlenega">
+                  <option value="all">Vsi zaposleni</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Gumbi za urnik -->
+            <div class="schedule-actions-group">
+              <button type="button" class="ghost-button sched-action-btn" id="openCalendarSyncBtn"
+                onclick="openCalendarSyncModal()" style="display: none;"
+                title="Prikaži osebne dogodke na 4P urniku">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Moji dogodki</span>
+              </button>
+              <button type="button" class="ghost-button sched-action-btn" id="openAbsenceBtn"
+                onclick="openAbsenceModal()" title="Vnesi dopust ali bolniško za delavca">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <line x1="17" y1="11" x2="22" y2="11"></line>
+                </svg>
+                <span>Odsotnost</span>
+              </button>
+              <button type="button" class="ghost-button sched-action-btn is-open-shift-btn"
+                onclick="openShiftModal(null, null, null, true)" title="Objavi odprto izmeno za prijavo zaposlenih">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <line x1="12" y1="8" x2="12" y2="16"></line>
+                  <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                <span>Odprta izmena</span>
+              </button>
+              <button type="button" class="primary-button sched-primary-btn" id="openAddShiftBtn"
+                onclick="openShiftModal()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Dodaj izmeno</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Filtri (Sektorji & Zaposleni) -->
-          <div class="cal-filters-group">
-            <select id="scheduleSectorFilter" class="cal-select" aria-label="Izbira sektorja">
-              <option value="all">Vsa delovna mesta</option>
-            </select>
-            <select id="scheduleEmployeeFilter" class="cal-select" aria-label="Izbira zaposlenega">
-              <option value="all">Vsi zaposleni</option>
-            </select>
-          </div>
+          <!-- Vrstica 2: KPI povzetek obdobja + hitri barvni filtri sektorjev -->
+          <div class="schedule-summary-strip">
+            <div class="schedule-kpi-row">
+              <div class="sched-kpi-pill">
+                <span class="sched-kpi-label">Načrtovane ure</span>
+                <strong id="scheduleTotalHours">0 h</strong>
+              </div>
+              <div class="sched-kpi-pill">
+                <span class="sched-kpi-label">Dodeljene izmene</span>
+                <strong><span id="scheduleTotalShifts">0</span> <small class="sched-kpi-sub">(<span id="scheduleActiveEmployees">0</span> os.)</small></strong>
+              </div>
+              <div class="sched-kpi-pill is-amber">
+                <span class="sched-kpi-label">Odprte izmene</span>
+                <strong id="scheduleOpenShiftsStat">0</strong>
+              </div>
+              <div class="sched-kpi-pill is-emerald">
+                <span class="sched-kpi-label">Odsotnosti</span>
+                <strong id="scheduleAbsencesStat">0 dni</strong>
+              </div>
+            </div>
 
-          <!-- Gumbi za urnik (odsotnosti, osebni dogodki in dodajanje izmene) -->
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button type="button" class="ghost-button" id="openAbsenceBtn" onclick="openAbsenceModal()"
-              style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 9px 14px; font-weight: 700; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);"
-              title="Vnesi dopust ali bolniško za delavca">
-              <span>🌴 / 🩺</span>
-              <span>Vnesi odsotnost</span>
-            </button>
-            <button type="button" class="ghost-button" id="openCalendarSyncBtn" onclick="openCalendarSyncModal()"
-              style="display: none; align-items: center; gap: 6px; font-size: 13px; padding: 9px 14px; font-weight: 700; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);"
-              title="Prikaži osebne dogodke na 4P urniku">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              <span>Moji dogodki na urniku</span>
-            </button>
-            <button type="button" class="primary-button" id="openAddShiftBtn" onclick="openShiftModal()"
-              style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 9px 16px;">
-              <span>+</span> Dodaj na urnik
-            </button>
+            <div class="schedule-sector-pills" id="scheduleQuickSectorBar" aria-label="Hitri filter delovnih mest"></div>
           </div>
         </div>
 
@@ -1474,241 +1522,222 @@
 
 
 
-  <!-- Modal za dodajanje / urejanje izmene na urniku -->
-  <dialog id="shiftModal" class="modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div>
+  <!-- Modal za dodajanje / urejanje izmene na urniku (Brez drsenja — 2-stolpčna postavitev) -->
+  <dialog id="shiftModal" class="modal sched-form-modal sched-shift-modal">
+    <div class="modal-box sched-form-box">
+      <div class="modal-header sched-form-header">
+        <div class="sched-form-title-wrap">
           <h2 id="shiftModalTitle">Dodaj zaposlenega na urnik</h2>
-          <p>Določite zaposlenega, sektor, datum in delovni čas.</p>
+          <p>Hitro določite osebo, delovno mesto, termin in morebitne naloge.</p>
         </div>
-        <button type="button" class="icon-button modal-close" id="closeShiftModal" onclick="closeShiftModal()"
-          aria-label="Zapri">✕</button>
+        <div class="sched-form-header-right">
+          <!-- Preklopnik: Dodeljena izmena vs. Odprta izmena -->
+          <div class="shift-type-selector">
+            <button type="button" class="shift-type-btn active" id="shiftTypeAssigned"
+              onclick="setShiftModalType('assigned')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span>Dodeljena</span>
+            </button>
+            <button type="button" class="shift-type-btn" id="shiftTypeOpen" onclick="setShiftModalType('open')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              <span>Odprta izmena</span>
+            </button>
+          </div>
+          <button type="button" class="icon-button modal-close" id="closeShiftModal" onclick="closeShiftModal()"
+            aria-label="Zapri">✕</button>
+        </div>
       </div>
-      <form id="shiftModalForm" class="modal-form">
+
+      <form id="shiftModalForm" class="modal-form sched-shift-form">
         <input type="hidden" id="modalShiftId" value="" />
         <input type="hidden" id="modalShiftType" value="assigned" />
 
-        <!-- Preklopnik: Dodeljena izmena vs. Odprta izmena -->
-        <div class="shift-type-selector"
-          style="display: flex; gap: 8px; margin-bottom: 16px; background: #f1f5f9; padding: 4px; border-radius: 10px;">
-          <button type="button" class="shift-type-btn active" id="shiftTypeAssigned"
-            onclick="setShiftModalType('assigned')"
-            style="flex: 1; padding: 8px 12px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; background: #fff; color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-            👤 Dodeljena izmena
-          </button>
-          <button type="button" class="shift-type-btn" id="shiftTypeOpen" onclick="setShiftModalType('open')"
-            style="flex: 1; padding: 8px 12px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; background: transparent; color: #64748b;">
-            Odprta izmena (prosta prijava)
-          </button>
-        </div>
-
-        <!-- Skupina za izbiro zaposlenega (samo pri dodeljeni izmeni) -->
-        <div class="form-group" id="shiftEmployeeGroup">
-          <label for="modalShiftEmployee">Zaposleni <span class="required">*</span></label>
-          <select id="modalShiftEmployee" required class="cal-select" style="width: 100%;">
-            <option value="">Izberite zaposlenega...</option>
-          </select>
-        </div>
-
-        <!-- Skupina za število potrebnih oseb (samo pri odprti izmeni) -->
-        <div class="form-group" id="shiftSpotsGroup" style="display: none;">
-          <label for="modalShiftRequiredSpots">Potrebno število oseb <span class="required">*</span></label>
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <button type="button" class="ghost-button" onclick="adjustShiftSpots(-1)"
-              style="width: 38px; height: 38px; padding: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center;">-</button>
-            <input type="number" id="modalShiftRequiredSpots" min="1" max="50" value="1"
-              style="width: 80px; text-align: center; font-weight: 800; font-size: 16px;" />
-            <button type="button" class="ghost-button" onclick="adjustShiftSpots(1)"
-              style="width: 38px; height: 38px; padding: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center;">+</button>
-            <span style="font-size: 13px; color: var(--muted);">zaposlenih se lahko prijavi</span>
-          </div>
-        </div>
-
-        <!-- Seznam prijavljenih zaposlenih (ob ogledu obstoječe odprte izmene) -->
-        <div class="form-group" id="shiftSignupsGroup" style="display: none;">
-          <label style="margin-bottom: 6px; display: block; font-weight: 700; font-size: 13px;">Prijavljeni zaposleni
-            (<span id="shiftSignupsCount">0</span>):</label>
-          <div id="shiftSignupsList"
-            style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="modalShiftSector">Delovno mesto / Sektor <span class="required">*</span></label>
-          <select id="modalShiftSector" required class="cal-select" style="width: 100%;">
-            <option value="">Izberite sektor...</option>
-          </select>
-        </div>
-
-        <!-- Način vnosa datuma: Enkratna izmena ali Več dni / Ponavljanje -->
-        <div class="form-group" id="shiftModeGroup" style="margin-bottom: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <label style="font-weight: 700; font-size: 13px; color: var(--text-primary); margin: 0;">Obseg datuma <span
-                class="required">*</span></label>
-            <div class="shift-recurrence-toggle"
-              style="display: inline-flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 8px;">
-              <button type="button" class="shift-mode-btn active" id="shiftModeSingle"
-                onclick="setShiftDateMode('single')">Enkratna izmena</button>
-              <button type="button" class="shift-mode-btn" id="shiftModeRepeat" onclick="setShiftDateMode('repeat')">📅
-                Več dni / Cel teden</button>
-            </div>
-          </div>
-
-          <!-- Enkratna izmena (Posamezen dan) -->
-          <div id="shiftSingleDateSection">
-            <input type="date" id="modalShiftDate" required style="width: 100%;" />
-          </div>
-
-          <!-- Večdnevna izmena / Ponavljanje po dnevih -->
-          <div id="shiftRepeatDateSection"
-            style="display: none; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
-            <!-- Obdobje: Od - Do -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
-              <div>
-                <label for="modalShiftStartDate"
-                  style="font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; text-transform: uppercase;">Od
-                  datuma</label>
-                <input type="date" id="modalShiftStartDate" style="width: 100%; font-size: 13px;" />
+        <div class="sched-shift-grid">
+          <!-- LEVI STOLPEC: Kdo, Kje in Kdaj -->
+          <div class="sched-shift-col">
+            <!-- Vrstica 1: Zaposleni / Št. oseb + Sektor -->
+            <div class="sched-two-col">
+              <!-- Skupina za izbiro zaposlenega (pri dodeljeni izmeni) -->
+              <div class="form-group" id="shiftEmployeeGroup">
+                <label for="modalShiftEmployee">Zaposleni <span class="required">*</span></label>
+                <select id="modalShiftEmployee" required class="cal-select sched-field">
+                  <option value="">Izberite zaposlenega...</option>
+                </select>
               </div>
-              <div>
-                <label for="modalShiftEndDate"
-                  style="font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; text-transform: uppercase;">Do
-                  datuma</label>
-                <input type="date" id="modalShiftEndDate" style="width: 100%; font-size: 13px;" />
-              </div>
-            </div>
 
-            <!-- Dnevi v tednu z gumbi -->
-            <div style="margin-bottom: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Dnevi v
-                  tednu:</span>
-                <div style="display: flex; gap: 4px;">
-                  <button type="button" class="shift-quick-days-btn" onclick="selectShiftDaysPreset('workweek')">Pon -
-                    Pet</button>
-                  <button type="button" class="shift-quick-days-btn" onclick="selectShiftDaysPreset('all')">Vsi
-                    dnevi</button>
-                  <button type="button" class="shift-quick-days-btn"
-                    onclick="selectShiftDaysPreset('weekend')">Vikend</button>
+              <!-- Skupina za število potrebnih oseb (pri odprti izmeni) -->
+              <div class="form-group" id="shiftSpotsGroup" style="display: none;">
+                <label for="modalShiftRequiredSpots">Število mest <span class="required">*</span></label>
+                <div class="sched-spots-stepper">
+                  <button type="button" class="sched-step-btn" onclick="adjustShiftSpots(-1)" aria-label="Zmanjšaj">−</button>
+                  <input type="number" id="modalShiftRequiredSpots" min="1" max="50" value="1" />
+                  <button type="button" class="sched-step-btn" onclick="adjustShiftSpots(1)" aria-label="Povečaj">+</button>
                 </div>
               </div>
 
-              <!-- Gumbi za posamezne dni v tednu (Pon do Ned) -->
-              <div class="shift-days-pills-row" id="shiftDaysPillsRow"
-                style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;">
-                <button type="button" class="shift-day-pill active" data-day="1"
-                  onclick="toggleShiftDayPill(1)">Pon</button>
-                <button type="button" class="shift-day-pill active" data-day="2"
-                  onclick="toggleShiftDayPill(2)">Tor</button>
-                <button type="button" class="shift-day-pill active" data-day="3"
-                  onclick="toggleShiftDayPill(3)">Sre</button>
-                <button type="button" class="shift-day-pill active" data-day="4"
-                  onclick="toggleShiftDayPill(4)">Čet</button>
-                <button type="button" class="shift-day-pill active" data-day="5"
-                  onclick="toggleShiftDayPill(5)">Pet</button>
-                <button type="button" class="shift-day-pill" data-day="6" onclick="toggleShiftDayPill(6)">Sob</button>
-                <button type="button" class="shift-day-pill" data-day="0" onclick="toggleShiftDayPill(0)">Ned</button>
+              <div class="form-group">
+                <label for="modalShiftSector">Delovno mesto / Sektor <span class="required">*</span></label>
+                <select id="modalShiftSector" required class="cal-select sched-field">
+                  <option value="">Izberite sektor...</option>
+                </select>
               </div>
             </div>
 
-            <!-- Živi dinamični predogled -->
-            <div class="shift-repeat-summary" id="shiftRepeatSummary"
-              style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--primary-dark); background: rgba(86, 130, 157, 0.12); padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(86, 130, 157, 0.25);">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span id="shiftRepeatSummaryText">Izberite obdobje in dneve.</span>
+            <!-- Vrstica 2: Obseg datuma (Enkratna ali Več dni) -->
+            <div class="form-group">
+              <div class="sched-label-row">
+                <label for="modalShiftDate" style="margin: 0;">Datum izmene <span class="required">*</span></label>
+                <div class="shift-recurrence-toggle" id="shiftModeGroup">
+                  <button type="button" class="shift-mode-btn active" id="shiftModeSingle"
+                    onclick="setShiftDateMode('single')">En dan</button>
+                  <button type="button" class="shift-mode-btn" id="shiftModeRepeat"
+                    onclick="setShiftDateMode('repeat')">Več dni / Teden</button>
+                </div>
+              </div>
+
+              <!-- Enkratna izmena -->
+              <div id="shiftSingleDateSection">
+                <input type="date" id="modalShiftDate" required class="sched-field" />
+              </div>
+
+              <!-- Večdnevna izmena / Ponavljanje -->
+              <div id="shiftRepeatDateSection" class="sched-repeat-box" style="display: none;">
+                <div class="sched-two-col">
+                  <div>
+                    <label for="modalShiftStartDate" class="sched-mini-label">Od datuma</label>
+                    <input type="date" id="modalShiftStartDate" class="sched-field is-compact" />
+                  </div>
+                  <div>
+                    <label for="modalShiftEndDate" class="sched-mini-label">Do datuma</label>
+                    <input type="date" id="modalShiftEndDate" class="sched-field is-compact" />
+                  </div>
+                </div>
+
+                <div class="sched-repeat-days-wrap">
+                  <div class="sched-label-row" style="margin-bottom: 5px;">
+                    <span class="sched-mini-label" style="margin: 0;">Dnevi v tednu</span>
+                    <div class="sched-quick-days-group">
+                      <button type="button" class="shift-quick-days-btn" onclick="selectShiftDaysPreset('workweek')">Pon–Pet</button>
+                      <button type="button" class="shift-quick-days-btn" onclick="selectShiftDaysPreset('weekend')">Vikend</button>
+                      <button type="button" class="shift-quick-days-btn" onclick="selectShiftDaysPreset('all')">Vsi</button>
+                    </div>
+                  </div>
+                  <div class="shift-days-pills-row" id="shiftDaysPillsRow">
+                    <button type="button" class="shift-day-pill active" data-day="1" onclick="toggleShiftDayPill(1)">Pon</button>
+                    <button type="button" class="shift-day-pill active" data-day="2" onclick="toggleShiftDayPill(2)">Tor</button>
+                    <button type="button" class="shift-day-pill active" data-day="3" onclick="toggleShiftDayPill(3)">Sre</button>
+                    <button type="button" class="shift-day-pill active" data-day="4" onclick="toggleShiftDayPill(4)">Čet</button>
+                    <button type="button" class="shift-day-pill active" data-day="5" onclick="toggleShiftDayPill(5)">Pet</button>
+                    <button type="button" class="shift-day-pill" data-day="6" onclick="toggleShiftDayPill(6)">Sob</button>
+                    <button type="button" class="shift-day-pill" data-day="0" onclick="toggleShiftDayPill(0)">Ned</button>
+                  </div>
+                </div>
+
+                <div class="shift-repeat-summary" id="shiftRepeatSummary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span id="shiftRepeatSummaryText">Izberite obdobje in dneve.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vrstica 3: Čas izmene + Trajanje -->
+            <div class="form-group">
+              <div class="sched-label-row">
+                <label style="margin: 0;">Ura izmene <span class="required">*</span></label>
+                <div class="shift-calc-preview is-inline" id="shiftCalcPreview">
+                  <span>Trajanje:</span>
+                  <strong id="shiftCalcDuration">8,0 ur</strong>
+                </div>
+              </div>
+              <div class="sched-two-col">
+                <div>
+                  <span class="sched-mini-label">Začetek (Od)</span>
+                  <input type="time" id="modalShiftStartTime" value="08:00" required class="sched-field" />
+                </div>
+                <div>
+                  <span class="sched-mini-label">Zaključek (Do)</span>
+                  <input type="time" id="modalShiftEndTime" value="16:00" required class="sched-field" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Vrstica 4: Hitri prednastavljeni časi -->
+            <div class="form-group" style="margin-bottom: 0;">
+              <span class="sched-mini-label">Hitra izbira termina</span>
+              <div id="shiftModalPresets" class="sched-presets-wrap"></div>
+            </div>
+          </div>
+
+          <!-- DESNI STOLPEC: Prijave, Opomba in Zadolžitve -->
+          <div class="sched-shift-col is-right">
+            <!-- Prijavljeni zaposleni (samo pri urejanju odprte izmene) -->
+            <div class="form-group" id="shiftSignupsGroup" style="display: none;">
+              <div class="sched-label-row">
+                <label style="margin: 0;">Prijavljeni (<span id="shiftSignupsCount">0</span>)</label>
+              </div>
+              <div id="shiftSignupsList" class="sched-signups-compact"></div>
+            </div>
+
+            <!-- Opomba -->
+            <div class="form-group">
+              <label for="modalShiftNote">Opomba izmene <span class="sched-opt-tag">(opcijsko)</span></label>
+              <input type="text" id="modalShiftNote" class="sched-field"
+                placeholder="npr. Dopoldanska izmena, Šank, Terasa..." />
+            </div>
+
+            <!-- Zadolžitve za to izmeno (To-Do seznam) -->
+            <div class="shift-tasks-section sched-tasks-card">
+              <div class="sched-tasks-head">
+                <div class="sched-tasks-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 11 12 14 22 4"></polyline>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                  </svg>
+                  <span>Zadolžitve na izmeni</span>
+                </div>
+                <span class="sched-tasks-badge" id="shiftTasksCounter">0 nalog</span>
+              </div>
+
+              <!-- 1-klik izbira iz predlog -->
+              <select id="shiftRecurringTaskSelect" class="cal-select sched-field is-compact"
+                onchange="addRecurringTaskToShift()">
+                <option value="">Izberi iz rednih nalog...</option>
+              </select>
+
+              <!-- Hiter vnos po meri -->
+              <div class="sched-task-input-row">
+                <input type="text" id="shiftCustomTaskInput" class="sched-field is-compact"
+                  placeholder="Dodaj nalogo po meri in pritisni Enter..."
+                  onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomTaskToShift(); }" />
+                <button type="button" class="primary-button sched-task-add-btn" onclick="addCustomTaskToShift()">
+                  + Dodaj
+                </button>
+              </div>
+
+              <!-- Seznam dodanih nalog -->
+              <div id="shiftTasksList" class="shift-tasks-list sched-tasks-list"></div>
             </div>
           </div>
         </div>
 
-        <!-- Čas izmene -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-          <div class="form-group">
-            <label for="modalShiftStartTime">Začetek (Od) <span class="required">*</span></label>
-            <input type="time" id="modalShiftStartTime" value="08:00" required />
-          </div>
-          <div class="form-group">
-            <label for="modalShiftEndTime">Zaključek (Do) <span class="required">*</span></label>
-            <input type="time" id="modalShiftEndTime" value="16:00" required />
-          </div>
-        </div>
-
-        <!-- Hitri prednastavljeni časi -->
-        <div class="form-group" style="margin-top: -6px;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Hitra
-              izbira izmene:</span>
-          </div>
-          <div id="shiftModalPresets" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;"></div>
-        </div>
-
-        <!-- Izračun ur -->
-        <div class="shift-calc-preview" id="shiftCalcPreview">
-          <span>Trajanje izmene:</span>
-          <strong id="shiftCalcDuration">8,0 ur</strong>
-        </div>
-
-        <div class="form-group">
-          <label for="modalShiftNote">Opomba izmene (splošno besedilo)</label>
-          <input type="text" id="modalShiftNote" placeholder="npr. Dopoldanska izmena, Šank, Terasa..." />
-        </div>
-
-        <!-- Zadolžitve za to izmeno (To-Do seznam za delavca) -->
-        <div class="form-group shift-tasks-section"
-          style="margin-top: -2px; padding: 12px 14px; background: #f8fafc; border: 1px solid var(--line); border-radius: 10px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <label
-              style="font-size: 12px; font-weight: 800; color: var(--ink); text-transform: uppercase; letter-spacing: 0.03em; margin: 0; display: flex; align-items: center; gap: 6px;">
-              <span>✓</span> Zadolžitve za to izmeno (To-Do seznam)
-            </label>
-            <span style="font-size: 11px; font-weight: 700; color: var(--primary);" id="shiftTasksCounter">0
-              nalog</span>
-          </div>
-          <p style="font-size: 11.5px; color: var(--muted); margin: 0 0 10px; line-height: 1.35;">
-            Naloge, ki jih delavec vidi v Finance 4P aplikaciji pod časom izmene in si jih lahko sproti označuje.
-          </p>
-
-          <!-- Hitro dodajanje iz seznama rednih nalog / predlog -->
-          <div class="shift-task-quick-add-row"
-            style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; width: 100%; box-sizing: border-box;">
-            <select id="shiftRecurringTaskSelect" class="cal-select"
-              style="flex: 1 1 0; min-width: 0; width: 0; font-size: 12px; height: 35px; padding: 0 10px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; box-sizing: border-box;">
-              <option value="">⚡ Izberi iz rednih nalog...</option>
-            </select>
-            <button type="button" class="ghost-button" onclick="addRecurringTaskToShift()"
-              style="font-size: 11.5px; height: 35px; padding: 0 14px; white-space: nowrap; font-weight: 700; flex-shrink: 0; box-sizing: border-box;">
-              + Dodaj
-            </button>
-          </div>
-
-          <!-- Vnos nove naloge za to izmeno -->
-          <div class="shift-task-quick-add-row"
-            style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; width: 100%; box-sizing: border-box;">
-            <input type="text" id="shiftCustomTaskInput" placeholder="Ali vpišite novo nalogo za to izmeno..."
-              style="flex: 1 1 0; min-width: 0; width: 0; font-size: 12.5px; height: 35px; padding: 0 12px; box-sizing: border-box;"
-              onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomTaskToShift(); }" />
-            <button type="button" class="primary-button" onclick="addCustomTaskToShift()"
-              style="font-size: 11.5px; height: 35px; padding: 0 14px; white-space: nowrap; font-weight: 700; flex-shrink: 0; box-sizing: border-box;">
-              + Dodaj
-            </button>
-          </div>
-
-          <!-- Seznam dodanih nalog za to izmeno -->
-          <div id="shiftTasksList" class="shift-tasks-list"
-            style="display: flex; flex-direction: column; gap: 5px; max-height: 160px; overflow-y: auto;">
-            <!-- Dinamično izrisano -->
-          </div>
-        </div>
-
-        <div class="modal-actions"
-          style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+        <div class="modal-actions sched-form-footer">
           <button type="button" class="delete-sector-btn" id="deleteShiftBtn" style="display: none;"
             onclick="handleDeleteShiftModal()">Izbriši izmeno</button>
-          <div style="display: flex; gap: 8px; margin-left: auto;">
+          <div class="sched-form-footer-right">
             <button type="button" class="ghost-button" onclick="closeShiftModal()">Prekliči</button>
             <button type="submit" class="primary-button" id="saveShiftBtn">Shrani na urnik</button>
           </div>
@@ -1791,136 +1820,122 @@
     </div>
   </dialog>
 
-  <!-- Modal za vnos in upravljanje odsotnosti (Dopust / Bolniška) -->
-  <dialog id="absenceModal" class="modal" style="max-width: 540px; width: 100%;">
-    <div class="modal-box" style="padding: 24px 26px; gap: 16px;">
-      <div class="modal-header" style="margin-bottom: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line);">
-        <div>
-          <h2 id="absenceModalTitle" style="margin: 0; font-size: 19px; font-weight: 800; color: var(--ink);">🌴 / 🩺
-            Vnos odsotnosti</h2>
-          <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">Zabeležite dopust ali bolniško odsotnost
-            delavca za urnik in obračun.</p>
+  <!-- Modal za vnos in upravljanje odsotnosti (Brez drsenja — kompaktna profesionalna postavitev) -->
+  <dialog id="absenceModal" class="modal sched-form-modal sched-absence-modal">
+    <div class="modal-box sched-form-box">
+      <div class="modal-header sched-form-header">
+        <div class="sched-form-title-wrap">
+          <h2 id="absenceModalTitle">Vnos odsotnosti</h2>
+          <p>Zabeležite dopust, bolniško ali drugo odsotnost za urnik in obračun ur.</p>
         </div>
         <button type="button" class="icon-button modal-close" onclick="closeAbsenceModal()"
           aria-label="Zapri">✕</button>
       </div>
 
-      <form id="absenceModalForm" class="modal-form" onsubmit="handleAbsenceFormSubmit(event)"
-        style="display: flex; flex-direction: column; gap: 14px;">
+      <form id="absenceModalForm" class="modal-form sched-absence-form" onsubmit="handleAbsenceFormSubmit(event)">
         <input type="hidden" id="absenceModalId" value="" />
 
-        <!-- Izbira zaposlenega -->
-        <div class="form-group">
-          <label for="absenceModalEmployee">Zaposleni <span class="required">*</span></label>
-          <select id="absenceModalEmployee" required class="cal-select" style="width: 100%;"
-            onchange="handleAbsenceEmployeeChange()">
-            <option value="">Izberite zaposlenega...</option>
-          </select>
-        </div>
+        <!-- Vrstica 1: Zaposleni + Tip odsotnosti -->
+        <div class="sched-abs-top-grid">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="absenceModalEmployee">Zaposleni <span class="required">*</span></label>
+            <select id="absenceModalEmployee" required class="cal-select sched-field"
+              onchange="handleAbsenceEmployeeChange()">
+              <option value="">Izberite zaposlenega...</option>
+            </select>
+          </div>
 
-        <!-- Tip odsotnosti -->
-        <div class="form-group">
-          <label>Tip odsotnosti <span class="required">*</span></label>
-          <div class="absence-type-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
-            <label class="absence-type-option active" id="optAbsenceVacation">
-              <input type="radio" name="absenceType" value="vacation" checked onchange="updateAbsenceTypeSelection()"
-                style="display: none;" />
-              <span style="font-size: 20px; display: block;">🌴</span>
-              <span
-                style="font-weight: 700; font-size: 12.5px; color: var(--ink); display: block; margin-top: 2px;">Dopust</span>
-              <span style="font-size: 10.5px; color: #b91c1c; font-weight: 600; display: block;">100 % osnova</span>
-            </label>
-            <label class="absence-type-option" id="optAbsenceSick">
-              <input type="radio" name="absenceType" value="sick_leave" onchange="updateAbsenceTypeSelection()"
-                style="display: none;" />
-              <span style="font-size: 20px; display: block;">🩺</span>
-              <span
-                style="font-weight: 700; font-size: 12.5px; color: var(--ink); display: block; margin-top: 2px;">Bolniška</span>
-              <span style="font-size: 10.5px; color: #b91c1c; font-weight: 600; display: block;">80 % osnova</span>
-            </label>
-            <label class="absence-type-option" id="optAbsenceOther">
-              <input type="radio" name="absenceType" value="other" onchange="updateAbsenceTypeSelection()"
-                style="display: none;" />
-              <span style="font-size: 20px; display: block;">📋</span>
-              <span
-                style="font-weight: 700; font-size: 12.5px; color: var(--ink); display: block; margin-top: 2px;">Drugo</span>
-              <span style="font-size: 10.5px; color: var(--muted); font-weight: 600; display: block;">Neplačano</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Datumi od - do -->
-        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-          <div class="form-group">
-            <label for="absenceModalStartDate">Datum začetka <span class="required">*</span></label>
-            <input type="date" id="absenceModalStartDate" required class="cal-input"
-              onchange="calculateAbsencePreview()" />
-          </div>
-          <div class="form-group">
-            <label for="absenceModalEndDate">Datum zaključka <span class="required">*</span></label>
-            <input type="date" id="absenceModalEndDate" required class="cal-input"
-              onchange="calculateAbsencePreview()" />
-          </div>
-        </div>
-
-        <!-- Ure na dan in % plačila -->
-        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-          <div class="form-group">
-            <label for="absenceModalHoursPerDay">Ure na delovni dan <span class="required">*</span></label>
-            <input type="number" id="absenceModalHoursPerDay" value="8" min="1" max="24" step="0.5" required
-              class="cal-input" oninput="calculateAbsencePreview()" />
-          </div>
-          <div class="form-group">
-            <label for="absenceModalPayPercent">% izplačila <span class="required">*</span></label>
-            <div style="position: relative;">
-              <input type="number" id="absenceModalPayPercent" value="100" min="0" max="200" step="1" required
-                class="cal-input" oninput="calculateAbsencePreview()" style="padding-right: 28px;" />
-              <span
-                style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--muted); pointer-events: none;">%</span>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Tip odsotnosti <span class="required">*</span></label>
+            <div class="absence-type-grid sched-abs-types">
+              <label class="absence-type-option is-vacation active" id="optAbsenceVacation">
+                <input type="radio" name="absenceType" value="vacation" checked onchange="updateAbsenceTypeSelection()"
+                  style="display: none;" />
+                <span class="sched-abs-dot"></span>
+                <span class="sched-abs-txt">
+                  <strong>Dopust</strong>
+                  <small>100 % osnova</small>
+                </span>
+              </label>
+              <label class="absence-type-option is-sick" id="optAbsenceSick">
+                <input type="radio" name="absenceType" value="sick_leave" onchange="updateAbsenceTypeSelection()"
+                  style="display: none;" />
+                <span class="sched-abs-dot"></span>
+                <span class="sched-abs-txt">
+                  <strong>Bolniška</strong>
+                  <small>80 % osnova</small>
+                </span>
+              </label>
+              <label class="absence-type-option is-other" id="optAbsenceOther">
+                <input type="radio" name="absenceType" value="other" onchange="updateAbsenceTypeSelection()"
+                  style="display: none;" />
+                <span class="sched-abs-dot"></span>
+                <span class="sched-abs-txt">
+                  <strong>Drugo</strong>
+                  <small>0 % / po izbiri</small>
+                </span>
+              </label>
             </div>
           </div>
         </div>
 
-        <!-- Opomba -->
-        <div class="form-group">
-          <label for="absenceModalNote">Opomba (opcijsko)</label>
-          <input type="text" id="absenceModalNote" class="cal-input"
-            placeholder="Npr. Odobren letni dopust, potrdilo zdravnika..." />
+        <!-- Vrstica 2: 4-stolpčni pas (Od datuma | Do datuma | Ure/dan | % izplačila) -->
+        <div class="sched-abs-four-col">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="absenceModalStartDate">Datum od <span class="required">*</span></label>
+            <input type="date" id="absenceModalStartDate" required class="cal-input sched-field"
+              onchange="calculateAbsencePreview()" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="absenceModalEndDate">Datum do <span class="required">*</span></label>
+            <input type="date" id="absenceModalEndDate" required class="cal-input sched-field"
+              onchange="calculateAbsencePreview()" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="absenceModalHoursPerDay">Ure / dan <span class="required">*</span></label>
+            <input type="number" id="absenceModalHoursPerDay" value="8" min="1" max="24" step="0.5" required
+              class="cal-input sched-field" oninput="calculateAbsencePreview()" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="absenceModalPayPercent">Nadomestilo <span class="required">*</span></label>
+            <div style="position: relative;">
+              <input type="number" id="absenceModalPayPercent" value="100" min="0" max="200" step="1" required
+                class="cal-input sched-field" oninput="calculateAbsencePreview()" style="padding-right: 28px;" />
+              <span class="sched-input-suffix">%</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Predogled izračuna -->
-        <div id="absenceCalcPreview"
-          style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: var(--ink);">
-          <div
-            style="font-weight: 700; color: var(--ink); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;">
-            <span>Povzetek odsotnosti</span>
-            <span id="absencePreviewBadge" class="absence-badge-pill vacation">🌴 Dopust</span>
+        <!-- Vrstica 3: Opomba + Obračunski povzetek -->
+        <div class="sched-abs-bottom-grid">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="absenceModalNote">Opomba <span class="sched-opt-tag">(opcijsko)</span></label>
+            <input type="text" id="absenceModalNote" class="cal-input sched-field"
+              placeholder="npr. Odobren letni dopust, potrdilo zdravnika..." />
           </div>
-          <div style="display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap; color: var(--muted);">
-            <div>Delovnih dni: <strong id="absencePreviewDays" style="color: var(--ink);">0 dni</strong></div>
-            <div>Skupaj ur: <strong id="absencePreviewHours" style="color: var(--ink);">0 h</strong></div>
-            <div>Obračun: <strong id="absencePreviewRate" style="color: #b91c1c;">100 %</strong></div>
+
+          <div id="absenceCalcPreview" class="sched-abs-summary">
+            <div class="sched-abs-sum-head">
+              <span>Povzetek obračuna</span>
+              <span id="absencePreviewBadge" class="absence-badge-pill vacation">Dopust</span>
+            </div>
+            <div class="sched-abs-sum-metrics">
+              <div><span>Dnevi:</span> <strong id="absencePreviewDays">0 dni</strong></div>
+              <div><span>Skupaj:</span> <strong id="absencePreviewHours">0 h</strong></div>
+              <div><span>Osnova:</span> <strong id="absencePreviewRate">100 %</strong></div>
+            </div>
           </div>
         </div>
 
-        <!-- Seznam obstoječih odsotnosti zaposlenega -->
-        <div id="absenceExistingSection" style="margin-top: 4px; display: none;">
-          <div
-            style="font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
-            Vpisane odsotnosti tega delavca
-          </div>
-          <div id="absenceExistingList"
-            style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto;"></div>
+        <!-- Obstoječe odsotnosti zaposlenega (kompaktni čipi brez drsenja obrazca) -->
+        <div id="absenceExistingSection" class="sched-abs-existing" style="display: none;">
+          <span class="sched-mini-label">Že zabeležene odsotnosti delavca</span>
+          <div id="absenceExistingList" class="sched-abs-existing-pills"></div>
         </div>
 
-        <div class="modal-actions"
-          style="margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
-          <button type="button" class="ghost-button" onclick="closeAbsenceModal()"
-            style="padding: 9px 18px; font-size: 13px; font-weight: 600;">Prekliči</button>
-          <button type="submit" class="primary-button" id="saveAbsenceBtn"
-            style="padding: 9px 20px; font-size: 13px; font-weight: 700;">
-            Shrani odsotnost
-          </button>
+        <div class="modal-actions sched-form-footer">
+          <button type="button" class="ghost-button" onclick="closeAbsenceModal()">Prekliči</button>
+          <button type="submit" class="primary-button" id="saveAbsenceBtn">Shrani odsotnost</button>
         </div>
       </form>
     </div>
@@ -2640,7 +2655,7 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=115"></script>
+  <script src="app.js?v=117"></script>
 </body>
 
 </html>
