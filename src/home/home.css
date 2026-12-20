@@ -418,12 +418,12 @@
 
 /* Mobile-tuned travel distances for buttery smoothness */
 @media(max-width:700px){
-  .nh.nh-ready [data-rv="slide-l"]{transform:translate3d(-16px,12px,0)}
-  .nh.nh-ready [data-rv="slide-l"][data-edge="top"]{transform:translate3d(-16px,-12px,0)}
-  .nh.nh-ready [data-rv="slide-r"]{transform:translate3d(16px,12px,0)}
-  .nh.nh-ready [data-rv="slide-r"][data-edge="top"]{transform:translate3d(16px,-12px,0)}
-  .nh.nh-ready [data-rv="faq-row"]{transform:translate3d(12px,8px,0)}
-  .nh.nh-ready [data-rv="faq-row"][data-edge="top"]{transform:translate3d(12px,-8px,0)}
+  .nh.nh-ready [data-rv="slide-l"]:not(.is-in){transform:translate3d(-16px,12px,0)}
+  .nh.nh-ready [data-rv="slide-l"][data-edge="top"]:not(.is-in){transform:translate3d(-16px,-12px,0)}
+  .nh.nh-ready [data-rv="slide-r"]:not(.is-in){transform:translate3d(16px,12px,0)}
+  .nh.nh-ready [data-rv="slide-r"][data-edge="top"]:not(.is-in){transform:translate3d(16px,-12px,0)}
+  .nh.nh-ready [data-rv="faq-row"]:not(.is-in){transform:translate3d(12px,8px,0)}
+  .nh.nh-ready [data-rv="faq-row"][data-edge="top"]:not(.is-in){transform:translate3d(12px,-8px,0)}
 }
 
 /* ============================================================
