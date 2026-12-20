@@ -1711,6 +1711,20 @@ function saveSectorPayoutStatus(statusObj) {
   } catch (e) { }
 }
 
+function loadLogPayoutStatus() {
+  try {
+    return JSON.parse(localStorage.getItem(getUserStorageKey("log_payout_status")) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLogPayoutStatus(statusObj) {
+  try {
+    localStorage.setItem(getUserStorageKey("log_payout_status"), JSON.stringify(statusObj));
+  } catch (e) { }
+}
+
 function getResignationAckKey(emp) {
   const employerId = state.currentUser?.id || "anon";
   const resignedSecIds = Object.values(emp?.sectors || {})
@@ -2873,6 +2887,7 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
   });
 
   // 3. Process work_logs: Strictly preserve all work logs belonging to this company's sectors
+  const savedLogPayouts = loadLogPayoutStatus();
   state.rawLogs = [];
   logs.forEach((log) => {
     const userId = log.user_id || log.manual_employee_id || (log.employee_name ? `archived-name-${encodeURIComponent(log.employee_name.trim())}` : null);
@@ -2984,7 +2999,11 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
     secEntry.earnings[monthKey] = (secEntry.earnings[monthKey] || 0) + totalLogEarnings;
     // secEntry.rate remains fixed from income_sources!
 
-    if (log.is_paid === false) {
+    const resolvedIsPaid = savedLogPayouts[log.id] !== undefined
+      ? Boolean(savedLogPayouts[log.id])
+      : log.is_paid !== false;
+
+    if (!resolvedIsPaid) {
       secEntry.paid[monthKey] = false;
     } else if (secEntry.paid[monthKey] === undefined) {
       secEntry.paid[monthKey] = true;
@@ -2994,7 +3013,7 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
     emp.hours[monthKey] = (emp.hours[monthKey] || 0) + h;
     emp.travelExpenses[monthKey] = (emp.travelExpenses[monthKey] || 0) + travel;
     emp.earnings[monthKey] = (emp.earnings[monthKey] || 0) + totalLogEarnings;
-    if (log.is_paid === false) {
+    if (!resolvedIsPaid) {
       emp.paid[monthKey] = false;
     } else if (emp.paid[monthKey] === undefined) {
       emp.paid[monthKey] = true;
@@ -3016,7 +3035,7 @@ function syncEmployeesAndLogs(approvedReqs, sources, logs) {
       startTime: log.start_time || "",
       endTime: log.end_time || "",
       note: log.note || "",
-      isPaid: log.is_paid !== false,
+      isPaid: resolvedIsPaid,
       isFixed: isFixed,
       isManual: Boolean(log.is_manual || log.manual_employee_id),
       payType: matchedSectorInfo.type || "hourly",
@@ -4212,8 +4231,9 @@ function renderOverview() {
     totalCost += month.earnings;
     if (month.earnings > 0) {
       payableCount += 1;
-      if (month.paid) paidCount += 1;
-      else openTotal += month.earnings;
+      const monthUnpaid = month.unpaid ?? (month.paid ? 0 : month.earnings);
+      if (monthUnpaid === 0) paidCount += 1;
+      else openTotal += monthUnpaid;
     }
   });
   const paidPct = totalCost > 0 ? Math.round(((totalCost - openTotal) / totalCost) * 100) : 0;
@@ -4565,12 +4585,15 @@ function renderEmployeeRowHTML(employee, monthKey) {
     .join("") + (pendingSectorBadgesHTML || "");
 
   let payStatusHTML = "";
+  const monthUnpaid = monthInfo.unpaid ?? (monthInfo.paid ? 0 : monthInfo.earnings);
   if (isInvited) {
     payStatusHTML = `<span class="v2-chip-open">Čaka</span>`;
   } else if (monthInfo.earnings <= 0) {
     payStatusHTML = `<span class="v2-chip-neutral">Brez ur</span>`;
-  } else if (monthInfo.paid) {
+  } else if (monthUnpaid === 0) {
     payStatusHTML = `<span class="v2-chip-paid">✓ Izplačano</span>`;
+  } else if (monthUnpaid < monthInfo.earnings) {
+    payStatusHTML = `<span class="v2-chip-open" title="Odprto: ${currency.format(monthUnpaid)}">Delno</span>`;
   } else {
     payStatusHTML = `<span class="v2-chip-open">Odprto</span>`;
   }
@@ -10434,6 +10457,11 @@ window.setEmployeeMonthPaid = async function (empId, isPaid, monthKeyOverride = 
   });
 
   const savedPayouts = loadSectorPayoutStatus();
+  const savedLogPayouts = loadLogPayoutStatus();
+  empMonthLogs.forEach((l) => {
+    savedLogPayouts[l.id] = isPaid;
+  });
+  saveLogPayoutStatus(savedLogPayouts);
   savedPayouts[`emp_${empId}_${monthKey}`] = isPaid;
   Object.values(employee.sectors || {}).forEach((sec) => {
     if (!sec.paid) sec.paid = {};
@@ -10497,6 +10525,10 @@ document.addEventListener("change", async (event) => {
       }
     }
 
+    const savedLogPayouts = loadLogPayoutStatus();
+    savedLogPayouts[logId] = isPaid;
+    saveLogPayoutStatus(savedLogPayouts);
+
     renderAll();
     if (state.selectedSectorId && typeof renderSectorDetail === "function") {
       renderSectorDetail(state.selectedSectorId);
@@ -10507,13 +10539,17 @@ document.addEventListener("change", async (event) => {
 
     if (supabaseClient && !window.isDemoUser?.()) {
       try {
-        const { error } = await supabaseClient
+        const { data: updatedRows, error } = await supabaseClient
           .from("work_logs")
           .update({ is_paid: isPaid })
-          .eq("id", logId);
+          .eq("id", logId)
+          .select("id");
 
         if (error) {
           console.error("Napaka pri shranjevanju statusa izplačila vnosa:", error);
+          showToast("Status izplačila je shranjen lokalno (Supabase je zavrnil posodobitev).", "warning");
+        } else if (!updatedRows || updatedRows.length === 0) {
+          console.warn("Supabase work_logs UPDATE ni posodobil nobene vrstice (preverite RLS politiko za is_paid):", logId);
         }
       } catch (err) {
         console.error("Exception pri posodobitvi is_paid:", err);
@@ -10555,6 +10591,11 @@ document.addEventListener("change", async (event) => {
       });
 
       const savedPayouts = loadSectorPayoutStatus();
+      const savedLogPayouts = loadLogPayoutStatus();
+      secMonthLogs.forEach((l) => {
+        savedLogPayouts[l.id] = isPaid;
+      });
+      saveLogPayoutStatus(savedLogPayouts);
       savedPayouts[getSectorPayoutKey(empId, secId, monthKey)] = isPaid;
       saveSectorPayoutStatus(savedPayouts);
 

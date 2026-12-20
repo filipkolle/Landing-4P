@@ -141,30 +141,30 @@ export default function Home() {
 </div>
 </section>
 <section className="nh-clarity" style={{ position: "relative" }}><div className="nh-cl-pin"><div aria-hidden="true" style={{ position: "absolute", inset: "0", pointerEvents: "none", background: "radial-gradient(800px 520px at 80% 36%,rgba(78,134,181,.16),rgba(5,10,20,0) 70%),radial-gradient(700px 460px at 12% 70%,rgba(95,160,220,.10),rgba(5,10,20,0) 70%)", WebkitMaskImage: "linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)", maskImage: "linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)" }} /><div style={{ position: "relative", maxWidth: "1020px", margin: "0 auto", padding: "96px 28px 96px" }} className="nh-s4 nh-cl-inner"><div className="nh-g3h"><h2 data-rv="mask-up" style={{ margin: "0", fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.04", fontSize: "clamp(30px,3.8vw,52px)" }}>Ko jasno vidiš,<br /><span style={{ fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.1em", color: "#D6EAFF" }}>se bolj mirno odločaš.</span></h2>
-<p data-rv="slide-r" style={{ "--d": "120ms", maxWidth: "420px", fontSize: "17px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)", paddingBottom: "4px" }} className="nh-s16">Finance 4P ti pomaga razumeti, kam gre tvoj čas in kam tvoj denar. Iz številk, ki jih že beležiš.</p>
+<p data-rv="rise" style={{ "--d": "120ms", maxWidth: "420px", fontSize: "17px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)", paddingBottom: "4px" }} className="nh-s16 nh-cl-sub">Finance 4P ti pomaga razumeti, kam gre tvoj čas in kam tvoj denar. Iz številk, ki jih že beležiš.</p>
 </div>
 <div className="nh-g3 nh-s13" style={{ marginTop: "40px" }}><div className="nh-thr"><span className="nh-thr-fill" aria-hidden="true" /><span className="nh-thr-tip" aria-hidden="true" /></div>
 <div className="nh-thn nh-thn-1" style={{ top: "70px" }} />
 <div className="nh-thn nh-thn-2" style={{ top: "180px" }} />
 <div className="nh-glass nh-s7 nh-hover-card nh-cl-left" style={{ borderRadius: "24px", padding: "26px" }}><div style={{ fontSize: "22px", fontWeight: "800", letterSpacing: "-.02em", lineHeight: "1.15" }} className="nh-s8">Kje se tvoje ure najbolj splačajo</div>
-<p style={{ marginTop: "12px", fontSize: "16px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)" }}>Vidiš ure po delovnih mestih in projektih. Primerjaš, katero delo ti na uro prinese več, in mu začneš posvečati več pozornosti.</p>
+<p style={{ marginTop: "12px", fontSize: "16px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)" }}>Vidiš ure po delovnih mestih in projektih. <strong style={{ fontWeight: "700", color: "#fff" }}>Primerjaš, katero delo ti na uro prinese več</strong>, in mu začneš posvečati več pozornosti.</p>
 <div style={{ marginTop: "22px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: "15.5px", fontWeight: "700" }}><span>Kavarna <span style={{ fontWeight: "500", color: "rgba(255,255,255,.7)" }}>· 96 h</span></span>
 <span style={{ fontSize: "19px", fontWeight: "800" }}>10 €/h</span>
 </div>
-<div style={{ marginTop: "8px", height: "12px", borderRadius: "6px", background: "rgba(255,255,255,.12)" }}><div className="nh-cl-bar1" style={{ width: "67%", height: "100%", borderRadius: "6px", background: "#4E86B5" }} />
+<div style={{ marginTop: "8px", height: "12px", borderRadius: "6px", background: "rgba(255,255,255,.12)" }}><div className="nh-cl-bar1" style={{ width: "67%", height: "100%", borderRadius: "6px", background: "linear-gradient(90deg,#3B6F9E 0%,#6DA8DB 58%,#A9D3F8 100%)" }} />
 </div>
 </div>
 <div style={{ marginTop: "18px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: "15.5px", fontWeight: "700" }}><span>Projekt <span style={{ fontWeight: "500", color: "rgba(255,255,255,.7)" }}>· 28 h</span></span>
 <span style={{ fontSize: "19px", fontWeight: "800", color: "#F2C230" }}>15 €/h</span>
 </div>
-<div style={{ marginTop: "8px", height: "12px", borderRadius: "6px", background: "rgba(255,255,255,.12)" }}><div className="nh-cl-bar2" style={{ width: "100%", height: "100%", borderRadius: "6px", background: "#F2C230" }} />
+<div style={{ marginTop: "8px", height: "12px", borderRadius: "6px", background: "rgba(255,255,255,.12)" }}><div className="nh-cl-bar2" style={{ width: "100%", height: "100%", borderRadius: "6px", background: "linear-gradient(90deg,#D99B16 0%,#F2C230 58%,#FFE07A 100%)" }} />
 </div>
 </div>
 <div style={{ marginTop: "20px", paddingTop: "14px", borderTop: "1px solid rgba(255,255,255,.18)", fontSize: "15px", lineHeight: "1.5", fontWeight: "600", color: "rgba(255,255,255,.9)" }}>Projekt prinese 5 € več na uro.</div>
 <div style={{ marginTop: "6px", fontSize: "12.5px", fontWeight: "500", color: "rgba(255,255,255,.6)" }} className="nh-s0">Številke so primer za ponazoritev.</div>
 </div>
 <div className="nh-glass nh-g3b nh-s7 nh-hover-card nh-cl-right" style={{ borderRadius: "24px", padding: "26px" }}><div style={{ fontSize: "22px", fontWeight: "800", letterSpacing: "-.02em", lineHeight: "1.15" }} className="nh-s8">Nujni stroški ali želje</div>
-<p style={{ marginTop: "12px", fontSize: "16px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)" }}>Pri vsakem odhodku vidiš, ali je nujen ali želja. Ko jasno vidiš, koliko gre za želje, je impulzivnih nakupov manj.</p>
+<p style={{ marginTop: "12px", fontSize: "16px", lineHeight: "1.55", fontWeight: "500", color: "rgba(255,255,255,.82)" }}>Pri vsakem odhodku vidiš, ali je <strong style={{ fontWeight: "700", color: "#fff" }}>nujen</strong> ali <strong style={{ fontWeight: "700", color: "#fff" }}>želja</strong>. Ko jasno vidiš, koliko gre za želje, je impulzivnih nakupov manj.</p>
 <div style={{ marginTop: "22px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "20px 26px" }}><svg className="nh-cl-donut" viewBox="0 0 140 140" width="124" height="124" role="img" aria-label="62 odstotkov nujni stroški, 38 odstotkov želje"><circle cx="70" cy="70" r="54" fill="none" stroke="#F3A257" strokeWidth="20" strokeDasharray="211 339.3" transform="rotate(-90 70 70)" />
 <circle cx="70" cy="70" r="54" fill="none" stroke="#E5584A" strokeWidth="20" strokeDasharray="126 339.3" strokeDashoffset="-213" transform="rotate(-90 70 70)" />
 <text x="70" y="72" textAnchor="middle" fill="#fff" font-family="Inter,sans-serif" fontSize="22" font-weight="800">980 €</text>
@@ -182,7 +182,7 @@ export default function Home() {
 </div>
 </div>
 <div style={{ position: "relative", marginTop: "72px", textAlign: "center" }} className="nh-s14">
-<div style={{ position: "relative", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "12px 14px" }}><span style={{ "--cd": "0ms" }} className="nh-chip nh-cl-chip">Manj impulzivnih nakupov</span>
+<div className="nh-cl-chips" style={{ position: "relative" }}><span style={{ "--cd": "0ms" }} className="nh-chip nh-cl-chip">Manj impulzivnih nakupov</span>
 <span style={{ "--cd": "90ms" }} className="nh-chip nh-cl-chip">Čist pregled nad porabo</span>
 <span style={{ "--cd": "180ms" }} className="nh-chip nh-cl-chip">Lažje življenjske odločitve</span>
 </div>
