@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=95" />
-  <link rel="stylesheet" href="styles-v2.css?v=8" />
+  <link rel="stylesheet" href="styles-v2.css?v=9" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0/dist/umd/supabase.min.js"
     integrity="sha384-Sm2s7OXxsAMTyJ4iIyRBgVpeGUvMPk2lRQnnZhE78Wej7oggIoolKt+SCt0XJbUB"
     crossorigin="anonymous"></script>
@@ -453,9 +453,11 @@
                 <p class="v2-summary-val" id="empDetailTotalEarnings">0,00 €</p>
               </div>
               <div class="v2-summary-cell v2-summary-status" id="empDetailPayBlock">
-                <p class="v2-kpi-label" id="empDetailPayText">Status</p>
-                <p class="v2-pay-open" hidden>Odprto: <span id="empDetailUnpaid">0,00 €</span></p>
-                <button type="button" class="v2-btn v2-btn-primary" id="empDetailPayBtn">Označi izplačano</button>
+                <div class="v2-summary-status-head">
+                  <p class="v2-kpi-label" id="empDetailPayText">Status</p>
+                  <button type="button" class="v2-btn v2-btn-primary v2-pay-btn-sm" id="empDetailPayBtn">Označi izplačano</button>
+                </div>
+                <p class="v2-summary-val v2-pay-open" id="empDetailUnpaid" hidden>0,00 €</p>
               </div>
             </div>
 
@@ -2167,7 +2169,7 @@
   </dialog>
 
   <script src="demo.js?v=1"></script>
-  <script src="app.js?v=126"></script>
+  <script src="app.js?v=127"></script>
 </body>
 
 </html>

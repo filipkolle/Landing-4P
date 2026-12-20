@@ -211,12 +211,15 @@ button.v2-chip-paid { border: 0; cursor: pointer; min-height: 34px; }
 .v2-summary-cell { padding: 16px 20px; border-right: 1px solid var(--v2-line); }
 .v2-summary-cell:last-child { border-right: 0; }
 .v2-summary-val { margin: 8px 0 0; font-size: 30px; font-weight: 800; }
-.v2-summary-status { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.v2-summary-status { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; align-items: stretch; }
+.v2-summary-status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; }
+.v2-summary-status-head .v2-kpi-label { margin: 0; }
 .v2-summary-status.is-open { background: #fffbeb; }
 .v2-summary-status.is-open .v2-kpi-label { color: var(--v2-amber-ink); }
 .v2-summary-status.is-paid { background: #f0fdf4; }
 .v2-summary-status.is-paid .v2-kpi-label { color: var(--v2-green-ink); }
-.v2-pay-open { margin: 0; font-size: 13px; color: var(--v2-amber-ink); }
+.v2-pay-open { margin: 8px 0 0; font-size: 30px; font-weight: 800; line-height: inherit; font-variant-numeric: tabular-nums; }
+.v2-pay-btn-sm { min-height: 28px !important; height: 28px !important; padding: 0 11px !important; font-size: 11.5px !important; font-weight: 700 !important; border-radius: 7px !important; white-space: nowrap; flex-shrink: 0; }
 .v2-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .v2-chip { padding: 7px 12px; border-radius: 999px; background: #f1f5f9; font-size: 13px; color: var(--v2-ink); }
 .v2-emp-sectors { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }

@@ -5224,11 +5224,11 @@ function renderEmployeeDetail(employeeId) {
         ? "V tem mesecu ni zaslužka"
         : (isMonthPaid ? "✓ Izplačano" : (isPartlyPaid ? "Delno izplačano" : "Še ni izplačano"));
     }
-    if (openLine) openLine.hidden = !isPartlyPaid;
+    if (openLine) openLine.hidden = !hasEarnings;
     if (payBtn) {
-      payBtn.hidden = !hasEarnings || isDisconnected && !hasEarnings;
-      payBtn.textContent = isMonthPaid ? "Razveljavi izplačilo" : "Označi izplačano";
-      payBtn.className = isMonthPaid ? "v2-btn v2-btn-ghost" : "v2-btn v2-btn-primary";
+      payBtn.hidden = !hasEarnings || (isDisconnected && !hasEarnings);
+      payBtn.textContent = isMonthPaid ? "Razveljavi" : "Označi izplačano";
+      payBtn.className = isMonthPaid ? "v2-btn v2-btn-ghost v2-pay-btn-sm" : "v2-btn v2-btn-primary v2-pay-btn-sm";
       payBtn.onclick = () => window.setEmployeeMonthPaid(employee.id, !isMonthPaid);
     }
   }
