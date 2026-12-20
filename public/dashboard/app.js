@@ -12746,4 +12746,752 @@ window.openExportPreviewModal = function (employeeId) {
           <div class="exports-preview-stat-sub">Malica (4+h): ${row.mealDays} dni · Prevoz: ${row.workedDays} dni · Potni: ${expFmtNum(row.travelExpenses)} €</div>
         </div>
       </div>
-... [truncated for diff preview]
+      ${row.missingTimesCount > 0 ? `<div class="exports-legal-note" style="border-left-color:#d97706;background:#fffbeb;color:#92400e;"><strong>Opozorilo:</strong> Pri ${row.missingTimesCount} vnosih manjka čas prihoda ali odhoda, zato nočnih ur (23:00–06:00) za te vnose ni bilo mogoče samodejno izračunati.</div>` : ""}
+      <div style="overflow-x:auto;border:1px solid var(--line);border-radius:10px;">
+        <table class="exports-preview-table">
+          <thead>
+            <tr>
+              <th>Datum</th>
+              <th>Sektor</th>
+              <th>Prihod–Odhod</th>
+              <th class="num">Skupaj</th>
+              <th class="num">Redne</th>
+              <th class="num">Nadure</th>
+              <th class="num">Nočne</th>
+              <th class="num">Ned.</th>
+              <th class="num">Praz.</th>
+              <th class="num">Odsot.</th>
+              <th class="num">Potni</th>
+              <th>Oznake / Opomba</th>
+            </tr>
+          </thead>
+          <tbody>${dailyRowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  const csvBtn = $("#exportPreviewCsvBtn");
+  const excelBtn = $("#exportPreviewExcelBtn");
+  const pdfBtn = $("#exportPreviewPdfBtn");
+  if (csvBtn) csvBtn.onclick = () => window.exportHoursCsvDaily(employeeId);
+  if (excelBtn) excelBtn.onclick = () => window.exportHoursExcel(employeeId);
+  if (pdfBtn) pdfBtn.onclick = () => window.exportHoursPdf(employeeId);
+
+  if (typeof modal.showModal === "function") modal.showModal();
+  else modal.setAttribute("open", "true");
+};
+
+window.closeExportPreviewModal = function () {
+  const modal = $("#exportPreviewModal");
+  if (!modal) return;
+  if (typeof modal.close === "function") modal.close();
+  else modal.removeAttribute("open");
+};
+
+$("#exportPreviewModal")?.addEventListener("click", (e) => {
+  if (e.target === $("#exportPreviewModal")) window.closeExportPreviewModal();
+});
+
+// Download helper
+function expTriggerDownload(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function expCsvCell(val) {
+  const str = String(val ?? "");
+  if (str.includes(";") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+function expBuildFilePrefix(report, employeeId) {
+  const comp = slugify(report.companyName || "podjetje") || "podjetje";
+  const period = `${report.startDate}_${report.endDate}`;
+  if (employeeId && report.rows[0]) {
+    const empSlug = slugify(report.rows[0].name || "zaposleni") || "zaposleni";
+    return `delovne-ure_${comp}_${empSlug}_${period}`;
+  }
+  return `delovne-ure_${comp}_vsi-zaposleni_${period}`;
+}
+
+// 1. CSV izvoz — povzetek za računovodstvo
+window.exportHoursCsvSummary = function (employeeId = null) {
+  const report = buildExportReport(employeeId);
+  if (report.rows.length === 0) {
+    showToast("Ni podatkov za izvoz v izbranem obdobju.", "error");
+    return;
+  }
+
+  const header = [
+    "Podjetje",
+    "Obdobje od",
+    "Obdobje do",
+    "Zaposleni",
+    "Status",
+    "Delovni čas",
+    "Sektorji",
+    "Zakonska norma (h)",
+    "Skupaj opravljene ure (h)",
+    "Redne ure (h)",
+    "Nadure ZDR-1 144 (h)",
+    "Delo v nedeljo - dni",
+    "Delo v nedeljo (h)",
+    "Delo na praznik - dni",
+    "Delo na praznik (h)",
+    "Prazniki (nazivi)",
+    "Praznično nadomestilo - dni",
+    "Praznično nadomestilo (h)",
+    "Nočno delo 23:00-06:00 (h)",
+    "Delo v soboto - dni",
+    "Delo v soboto (h)",
+    "Letni dopust - dni",
+    "Letni dopust (h)",
+    "Bolniška odsotnost - dni",
+    "Bolniška odsotnost (h)",
+    "Ostale odsotnosti - dni",
+    "Ostale odsotnosti (h)",
+    "Obračunano skupaj z odsotnostmi (h)",
+    "Dni za prehrano/malico (4+ h/dan)",
+    "Delovni dnevi (prevoz)",
+    "Potni stroški (EUR)",
+    "Informativni zaslužek po evidenci (EUR)",
+    "Vnosi brez ur prihoda/odhoda",
+  ];
+
+  const lines = [header.map(expCsvCell).join(";")];
+  for (const r of report.rows) {
+    lines.push([
+      report.companyName,
+      expFormatSloDate(report.startDate),
+      expFormatSloDate(report.endDate),
+      r.name,
+      r.status,
+      r.workTypeLabel,
+      r.sectorsText,
+      expFmtCsvNum(r.normHours),
+      expFmtCsvNum(r.totalHours),
+      expFmtCsvNum(r.regularHours),
+      expFmtCsvNum(r.overtimeHours),
+      r.sundayDays,
+      expFmtCsvNum(r.sundayHours),
+      r.holidayDays,
+      expFmtCsvNum(r.holidayHours),
+      r.holidayNames,
+      r.holidayNotWorkedDays,
+      expFmtCsvNum(r.holidayNotWorkedHours),
+      expFmtCsvNum(r.nightHours),
+      r.saturdayDays,
+      expFmtCsvNum(r.saturdayHours),
+      r.vacationDays,
+      expFmtCsvNum(r.vacationHours),
+      r.sickDays,
+      expFmtCsvNum(r.sickHours),
+      r.otherAbsenceDays,
+      expFmtCsvNum(r.otherAbsenceHours),
+      expFmtCsvNum(r.accountedHours),
+      r.mealDays,
+      r.workedDays,
+      expFmtCsvNum(r.travelExpenses),
+      expFmtCsvNum(r.totalEarnings),
+      r.missingTimesCount,
+    ].map(expCsvCell).join(";"));
+  }
+
+  if (!employeeId && report.rows.length > 1) {
+    const t = report.totals;
+    lines.push([
+      report.companyName,
+      expFormatSloDate(report.startDate),
+      expFormatSloDate(report.endDate),
+      `SKUPAJ PODJETJE (${t.employeesCount})`,
+      "", "", "",
+      expFmtCsvNum(t.normHours),
+      expFmtCsvNum(t.totalHours),
+      expFmtCsvNum(t.regularHours),
+      expFmtCsvNum(t.overtimeHours),
+      t.sundayDays,
+      expFmtCsvNum(t.sundayHours),
+      t.holidayDays,
+      expFmtCsvNum(t.holidayHours),
+      "",
+      t.holidayNotWorkedDays,
+      expFmtCsvNum(t.holidayNotWorkedHours),
+      expFmtCsvNum(t.nightHours),
+      t.saturdayDays,
+      expFmtCsvNum(t.saturdayHours),
+      t.vacationDays,
+      expFmtCsvNum(t.vacationHours),
+      t.sickDays,
+      expFmtCsvNum(t.sickHours),
+      t.otherAbsenceDays,
+      expFmtCsvNum(t.otherAbsenceHours),
+      expFmtCsvNum(t.totalHours + t.vacationHours + t.sickHours + t.otherAbsenceHours),
+      t.mealDays,
+      t.workedDays,
+      expFmtCsvNum(t.travelExpenses),
+      expFmtCsvNum(t.totalEarnings),
+      t.missingTimesCount,
+    ].map(expCsvCell).join(";"));
+  }
+
+  const filename = `${expBuildFilePrefix(report, employeeId)}_povzetek.csv`;
+  expTriggerDownload("\uFEFF" + lines.join("\r\n"), filename, "text/csv;charset=utf-8;");
+  showToast(`CSV povzetek izvožen (${filename}).`, "success");
+};
+
+// 2. CSV izvoz — podrobna dnevna evidenca (ZEPDSV-A)
+window.exportHoursCsvDaily = function (employeeId = null) {
+  const report = buildExportReport(employeeId);
+  if (report.rows.length === 0) {
+    showToast("Ni podatkov za izvoz v izbranem obdobju.", "error");
+    return;
+  }
+
+  const header = [
+    "Zaposleni",
+    "Status",
+    "Delovni čas",
+    "Datum",
+    "Dan v tednu",
+    "Sektor",
+    "Čas prihoda",
+    "Čas odhoda",
+    "Skupaj ur (h)",
+    "Redne ure (h)",
+    "Nadure (h)",
+    "Nočne ure 23-06 (h)",
+    "Nedeljske ure (h)",
+    "Praznične ure (h)",
+    "Sobotne ure (h)",
+    "Praznik (naziv)",
+    "Odsotnost / Nadomestilo",
+    "Ure odsotnosti / nadomestila (h)",
+    "Stopnja nadomestila (%)",
+    "Potni stroški (EUR)",
+    "Zaslužek (EUR)",
+    "Opomba",
+  ];
+
+  const lines = [header.map(expCsvCell).join(";")];
+  for (const r of report.rows) {
+    for (const d of r.dailyRows) {
+      lines.push([
+        r.name,
+        r.status,
+        r.workTypeLabel,
+        expFormatSloDate(d.date),
+        d.weekday,
+        d.sectorName,
+        d.startTime,
+        d.endTime,
+        expFmtCsvNum(d.totalHours),
+        expFmtCsvNum(d.regularHours),
+        expFmtCsvNum(d.overtimeHours),
+        d.nightHours === null ? "" : expFmtCsvNum(d.nightHours),
+        expFmtCsvNum(d.sundayHours),
+        expFmtCsvNum(d.holidayHours),
+        expFmtCsvNum(d.saturdayHours),
+        d.holidayName,
+        d.absenceType,
+        expFmtCsvNum(d.absenceHours),
+        d.payRatePercent ?? "",
+        expFmtCsvNum(d.travelExpenses),
+        expFmtCsvNum(d.earnings),
+        d.note,
+      ].map(expCsvCell).join(";"));
+    }
+  }
+
+  const filename = `${expBuildFilePrefix(report, employeeId)}_dnevna-evidenca.csv`;
+  expTriggerDownload("\uFEFF" + lines.join("\r\n"), filename, "text/csv;charset=utf-8;");
+  showToast(`CSV dnevna evidenca izvožena (${filename}).`, "success");
+};
+
+// 3. Excel (.xls SpreadsheetML) — več zavihkov (Povzetek + vsak zaposleni posebej)
+function expXmlEscape(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function expMakeUniqueSheetName(raw, usedSet) {
+  let clean = String(raw || "List").replace(/[\\/*?:\[\]]/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) clean = "List";
+  let candidate = clean.slice(0, 31);
+  let i = 2;
+  while (usedSet.has(candidate.toLowerCase())) {
+    const suffix = ` (${i})`;
+    candidate = clean.slice(0, 31 - suffix.length) + suffix;
+    i++;
+  }
+  usedSet.add(candidate.toLowerCase());
+  return candidate;
+}
+
+function expXmlCell(val, styleId = "Cell", type = "String") {
+  if (type === "Number") {
+    const num = Number.isFinite(Number(val)) ? expRound2(val) : 0;
+    return `<Cell ss:StyleID="${styleId}"><Data ss:Type="Number">${num}</Data></Cell>`;
+  }
+  return `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${expXmlEscape(val)}</Data></Cell>`;
+}
+
+window.exportHoursExcel = function (employeeId = null) {
+  const report = buildExportReport(employeeId);
+  if (report.rows.length === 0) {
+    showToast("Ni podatkov za izvoz v izbranem obdobju.", "error");
+    return;
+  }
+
+  const usedNames = new Set();
+  const worksheets = [];
+
+  // Zavihek 1: Povzetek vseh zaposlenih (ali povzetek posameznika)
+  const summarySheetName = expMakeUniqueSheetName(employeeId ? `Povzetek ${report.rows[0].name}` : "Povzetek vseh", usedNames);
+  const summaryHeaders = [
+    "Zaposleni", "Status", "Delovni čas", "Sektorji",
+    "Norma (h)", "Skupaj ur (h)", "Redne (h)", "Nadure (h)",
+    "Nedelje (dni)", "Nedelje (h)", "Prazniki (dni)", "Prazniki (h)",
+    "Praz. nadom. (dni)", "Praz. nadom. (h)", "Nočne 23-06 (h)",
+    "Sobote (dni)", "Sobote (h)",
+    "Dopust (dni)", "Dopust (h)", "Bolniška (dni)", "Bolniška (h)",
+    "Ostale odsot. (dni)", "Ostale odsot. (h)",
+    "Malica 4+h (dni)", "Prevoz (dni)", "Potni (€)", "Zaslužek po evid. (€)"
+  ];
+
+  const summaryRowsXml = [
+    `<Row>${expXmlCell(`OBRAČUN DELOVNIH UR — ${report.companyName}`, "Title")}</Row>`,
+    `<Row>${expXmlCell(`Obdobje: ${report.periodLabel} | Sektor: ${report.sectorLabel} | Delovni dnevi v obdobju: ${report.workingDaysInPeriod} | Dela prosti prazniki na del. dan: ${report.holidaysOnWorkdays.length}`, "Subtitle")}</Row>`,
+    `<Row></Row>`,
+    `<Row ss:Height="24">${summaryHeaders.map((h) => expXmlCell(h, "Header")).join("")}</Row>`,
+  ];
+
+  for (const r of report.rows) {
+    summaryRowsXml.push(`<Row>` + [
+      expXmlCell(r.name, "CellBold"),
+      expXmlCell(r.status),
+      expXmlCell(r.workTypeLabel),
+      expXmlCell(r.sectorsText),
+      expXmlCell(r.normHours, "Num", "Number"),
+      expXmlCell(r.totalHours, "NumBold", "Number"),
+      expXmlCell(r.regularHours, "Num", "Number"),
+      expXmlCell(r.overtimeHours, "Num", "Number"),
+      expXmlCell(r.sundayDays, "Int", "Number"),
+      expXmlCell(r.sundayHours, "Num", "Number"),
+      expXmlCell(r.holidayDays, "Int", "Number"),
+      expXmlCell(r.holidayHours, "Num", "Number"),
+      expXmlCell(r.holidayNotWorkedDays, "Int", "Number"),
+      expXmlCell(r.holidayNotWorkedHours, "Num", "Number"),
+      expXmlCell(r.nightHours, "Num", "Number"),
+      expXmlCell(r.saturdayDays, "Int", "Number"),
+      expXmlCell(r.saturdayHours, "Num", "Number"),
+      expXmlCell(r.vacationDays, "Int", "Number"),
+      expXmlCell(r.vacationHours, "Num", "Number"),
+      expXmlCell(r.sickDays, "Int", "Number"),
+      expXmlCell(r.sickHours, "Num", "Number"),
+      expXmlCell(r.otherAbsenceDays, "Int", "Number"),
+      expXmlCell(r.otherAbsenceHours, "Num", "Number"),
+      expXmlCell(r.mealDays, "Int", "Number"),
+      expXmlCell(r.workedDays, "Int", "Number"),
+      expXmlCell(r.travelExpenses, "Num", "Number"),
+      expXmlCell(r.totalEarnings, "Num", "Number"),
+    ].join("") + `</Row>`);
+  }
+
+  if (report.rows.length > 1) {
+    const t = report.totals;
+    summaryRowsXml.push(`<Row>` + [
+      expXmlCell(`SKUPAJ PODJETJE (${t.employeesCount})`, "Total"),
+      expXmlCell("", "Total"),
+      expXmlCell("", "Total"),
+      expXmlCell("", "Total"),
+      expXmlCell(t.normHours, "TotalNum", "Number"),
+      expXmlCell(t.totalHours, "TotalNum", "Number"),
+      expXmlCell(t.regularHours, "TotalNum", "Number"),
+      expXmlCell(t.overtimeHours, "TotalNum", "Number"),
+      expXmlCell(t.sundayDays, "TotalInt", "Number"),
+      expXmlCell(t.sundayHours, "TotalNum", "Number"),
+      expXmlCell(t.holidayDays, "TotalInt", "Number"),
+      expXmlCell(t.holidayHours, "TotalNum", "Number"),
+      expXmlCell(t.holidayNotWorkedDays, "TotalInt", "Number"),
+      expXmlCell(t.holidayNotWorkedHours, "TotalNum", "Number"),
+      expXmlCell(t.nightHours, "TotalNum", "Number"),
+      expXmlCell(t.saturdayDays, "TotalInt", "Number"),
+      expXmlCell(t.saturdayHours, "TotalNum", "Number"),
+      expXmlCell(t.vacationDays, "TotalInt", "Number"),
+      expXmlCell(t.vacationHours, "TotalNum", "Number"),
+      expXmlCell(t.sickDays, "TotalInt", "Number"),
+      expXmlCell(t.sickHours, "TotalNum", "Number"),
+      expXmlCell(t.otherAbsenceDays, "TotalInt", "Number"),
+      expXmlCell(t.otherAbsenceHours, "TotalNum", "Number"),
+      expXmlCell(t.mealDays, "TotalInt", "Number"),
+      expXmlCell(t.workedDays, "TotalInt", "Number"),
+      expXmlCell(t.travelExpenses, "TotalNum", "Number"),
+      expXmlCell(t.totalEarnings, "TotalNum", "Number"),
+    ].join("") + `</Row>`);
+  }
+
+  worksheets.push(`<Worksheet ss:Name="${expXmlEscape(summarySheetName)}"><Table>${summaryRowsXml.join("")}</Table></Worksheet>`);
+
+  // Zavihki za vsakega zaposlenega posebej z dnevno ZEPDSV evidenco
+  if (report.includeDailyLog) {
+    const dailyHeaders = [
+      "Datum", "Dan", "Sektor", "Prihod", "Odhod",
+      "Skupaj (h)", "Redne (h)", "Nadure (h)", "Nočne 23-06 (h)",
+      "Nedelja (h)", "Praznik (h)", "Sobota (h)", "Naziv praznika",
+      "Odsotnost / Nadomestilo", "Ure odsotnosti (h)", "Nadom. (%)",
+      "Potni (€)", "Opomba"
+    ];
+
+    report.rows.forEach((r, idx) => {
+      const sheetName = expMakeUniqueSheetName(employeeId ? "Dnevna evidenca" : `${idx + 1}. ${r.name}`, usedNames);
+      const rowsXml = [
+        `<Row>${expXmlCell(`${r.name} (${r.status} · ${r.workTypeLabel})`, "Title")}</Row>`,
+        `<Row>${expXmlCell(`Podjetje: ${report.companyName} | Obdobje: ${report.periodLabel} | Sektorji: ${r.sectorsText}`, "Subtitle")}</Row>`,
+        `<Row>${expXmlCell(`Norma: ${expFmtNum(r.normHours)} h | Skupaj: ${expFmtNum(r.totalHours)} h | Redne: ${expFmtNum(r.regularHours)} h | Nadure: ${expFmtNum(r.overtimeHours)} h | Nočne: ${expFmtNum(r.nightHours)} h | Nedelje: ${r.sundayDays}d/${expFmtNum(r.sundayHours)}h | Prazniki: ${r.holidayDays}d/${expFmtNum(r.holidayHours)}h | Dopust: ${r.vacationDays}d | Bolniška: ${r.sickDays}d | Malica 4+h: ${r.mealDays}d | Potni: ${expFmtNum(r.travelExpenses)} €`, "Subtitle")}</Row>`,
+        `<Row></Row>`,
+        `<Row ss:Height="22">${dailyHeaders.map((h) => expXmlCell(h, "Header")).join("")}</Row>`,
+      ];
+
+      for (const d of r.dailyRows) {
+        rowsXml.push(`<Row>` + [
+          expXmlCell(expFormatSloDate(d.date)),
+          expXmlCell(d.weekday),
+          expXmlCell(d.sectorName),
+          expXmlCell(d.startTime),
+          expXmlCell(d.endTime),
+          expXmlCell(d.totalHours, "Num", "Number"),
+          expXmlCell(d.regularHours, "Num", "Number"),
+          expXmlCell(d.overtimeHours, "Num", "Number"),
+          d.nightHours === null ? expXmlCell("manjka ura") : expXmlCell(d.nightHours, "Num", "Number"),
+          expXmlCell(d.sundayHours, "Num", "Number"),
+          expXmlCell(d.holidayHours, "Num", "Number"),
+          expXmlCell(d.saturdayHours, "Num", "Number"),
+          expXmlCell(d.holidayName),
+          expXmlCell(d.absenceType),
+          expXmlCell(d.absenceHours, "Num", "Number"),
+          expXmlCell(d.payRatePercent ?? ""),
+          expXmlCell(d.travelExpenses, "Num", "Number"),
+          expXmlCell(d.note),
+        ].join("") + `</Row>`);
+      }
+
+      rowsXml.push(`<Row>` + [
+        expXmlCell("SKUPAJ", "Total"),
+        expXmlCell("", "Total"), expXmlCell("", "Total"), expXmlCell("", "Total"), expXmlCell("", "Total"),
+        expXmlCell(r.totalHours, "TotalNum", "Number"),
+        expXmlCell(r.regularHours, "TotalNum", "Number"),
+        expXmlCell(r.overtimeHours, "TotalNum", "Number"),
+        expXmlCell(r.nightHours, "TotalNum", "Number"),
+        expXmlCell(r.sundayHours, "TotalNum", "Number"),
+        expXmlCell(r.holidayHours, "TotalNum", "Number"),
+        expXmlCell(r.saturdayHours, "TotalNum", "Number"),
+        expXmlCell(r.holidayNames, "Total"),
+        expXmlCell("", "Total"),
+        expXmlCell(expRound2(r.totalAbsenceHours + r.holidayNotWorkedHours), "TotalNum", "Number"),
+        expXmlCell("", "Total"),
+        expXmlCell(r.travelExpenses, "TotalNum", "Number"),
+        expXmlCell("", "Total"),
+      ].join("") + `</Row>`);
+
+      worksheets.push(`<Worksheet ss:Name="${expXmlEscape(sheetName)}"><Table>${rowsXml.join("")}</Table></Worksheet>`);
+    });
+  }
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="Calibri" ss:Size="10"/></Style>
+  <Style ss:ID="Title"><Font ss:FontName="Calibri" ss:Size="14" ss:Bold="1" ss:Color="#1F2937"/></Style>
+  <Style ss:ID="Subtitle"><Font ss:FontName="Calibri" ss:Size="9" ss:Italic="1" ss:Color="#475569"/></Style>
+  <Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#56829D" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
+  <Style ss:ID="Cell"><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
+  <Style ss:ID="CellBold"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
+  <Style ss:ID="Num"><NumberFormat ss:Format="0.00"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
+  <Style ss:ID="NumBold"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><NumberFormat ss:Format="0.00"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
+  <Style ss:ID="Int"><NumberFormat ss:Format="0"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>
+  <Style ss:ID="Total"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#94A3B8"/></Borders></Style>
+  <Style ss:ID="TotalNum"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><NumberFormat ss:Format="0.00"/><Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#94A3B8"/></Borders></Style>
+  <Style ss:ID="TotalInt"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><NumberFormat ss:Format="0"/><Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#94A3B8"/></Borders></Style>
+ </Styles>
+ ${worksheets.join("\n")}
+</Workbook>`;
+
+  const filename = `${expBuildFilePrefix(report, employeeId)}.xls`;
+  expTriggerDownload(workbookXml, filename, "application/vnd.ms-excel;charset=utf-8;");
+  showToast(`Excel delovni zvezek izvožen (${filename}).`, "success");
+};
+
+// 4. PDF / Tiskanje — uradni računovodski dokument (A4 ležeče, ločena stran na zaposlenega)
+window.exportHoursPdf = function (employeeId = null) {
+  const report = buildExportReport(employeeId);
+  if (report.rows.length === 0) {
+    showToast("Ni podatkov za izvoz v izbranem obdobju.", "error");
+    return;
+  }
+
+  const printWin = window.open("", "_blank", "width=1200,height=850");
+  if (!printWin) {
+    showToast("Brskalnik je blokiral pojavno okno za tiskanje/PDF. Dovolite pojavna okna in poskusite znova.", "error");
+    return;
+  }
+
+  const genDate = `${expFormatSloDate(expFormatIsoLocal(report.generatedAt))} ob ${String(report.generatedAt.getHours()).padStart(2, "0")}:${String(report.generatedAt.getMinutes()).padStart(2, "0")}`;
+
+  const overviewPageHtml = report.rows.length > 1 ? `
+    <section class="page">
+      <div class="doc-header">
+        <div>
+          <div class="brand-kicker">FINANCE 4P · OBRAČUN DELOVNEGA ČASA ZA RAČUNOVODSTVO</div>
+          <h1>${escapeHtml(report.companyName)}</h1>
+          <p class="subtitle">Zbirni pregled vseh zaposlenih · Obdobje: <strong>${escapeHtml(report.periodLabel)}</strong> · Sektor: ${escapeHtml(report.sectorLabel)}</p>
+        </div>
+        <div class="meta-box">
+          <div><span>Delovni dnevi (PON–PET):</span> <strong>${report.workingDaysInPeriod}</strong></div>
+          <div><span>Prazniki na delovni dan:</span> <strong>${report.holidaysOnWorkdays.length}</strong></div>
+          <div><span>Zaposlenih v izvozu:</span> <strong>${report.rows.length}</strong></div>
+          <div><span>Izvoženo:</span> <strong>${genDate}</strong></div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Zaposleni</th>
+            <th>Čas</th>
+            <th class="num">Norma</th>
+            <th class="num">Skupaj</th>
+            <th class="num">Redne</th>
+            <th class="num">Nadure</th>
+            <th class="num">Nedelje</th>
+            <th class="num">Prazniki</th>
+            <th class="num">Nočne</th>
+            <th class="num">Sobote</th>
+            <th class="num">Dopust</th>
+            <th class="num">Bolniška</th>
+            <th class="num">Malica/Dni</th>
+            <th class="num">Potni (€)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${report.rows.map((r) => `
+            <tr>
+              <td><strong>${escapeHtml(r.name)}</strong><br><span class="muted">${escapeHtml(r.status)}</span></td>
+              <td>${r.dailyHours === 4 ? "20h" : "40h"}</td>
+              <td class="num">${expFmtNum(r.normHours)}</td>
+              <td class="num"><strong>${expFmtNum(r.totalHours)}</strong></td>
+              <td class="num">${expFmtNum(r.regularHours)}</td>
+              <td class="num">${expFmtNum(r.overtimeHours)}</td>
+              <td class="num">${expFmtNum(r.sundayHours)} (${r.sundayDays}d)</td>
+              <td class="num">${expFmtNum(r.holidayHours)} (${r.holidayDays}d)</td>
+              <td class="num">${expFmtNum(r.nightHours)}${r.missingTimesCount > 0 ? " *" : ""}</td>
+              <td class="num">${expFmtNum(r.saturdayHours)} (${r.saturdayDays}d)</td>
+              <td class="num">${r.vacationDays}d / ${expFmtNum(r.vacationHours)}h</td>
+              <td class="num">${r.sickDays}d / ${expFmtNum(r.sickHours)}h</td>
+              <td class="num">${r.mealDays} / ${r.workedDays}</td>
+              <td class="num">${expFmtNum(r.travelExpenses)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">SKUPAJ PODJETJE (${report.totals.employeesCount})</td>
+            <td class="num">${expFmtNum(report.totals.normHours)}</td>
+            <td class="num">${expFmtNum(report.totals.totalHours)}</td>
+            <td class="num">${expFmtNum(report.totals.regularHours)}</td>
+            <td class="num">${expFmtNum(report.totals.overtimeHours)}</td>
+            <td class="num">${expFmtNum(report.totals.sundayHours)} (${report.totals.sundayDays}d)</td>
+            <td class="num">${expFmtNum(report.totals.holidayHours)} (${report.totals.holidayDays}d)</td>
+            <td class="num">${expFmtNum(report.totals.nightHours)}</td>
+            <td class="num">${expFmtNum(report.totals.saturdayHours)} (${report.totals.saturdayDays}d)</td>
+            <td class="num">${report.totals.vacationDays}d / ${expFmtNum(report.totals.vacationHours)}h</td>
+            <td class="num">${report.totals.sickDays}d / ${expFmtNum(report.totals.sickHours)}h</td>
+            <td class="num">${report.totals.mealDays} / ${report.totals.workedDays}</td>
+            <td class="num">${expFmtNum(report.totals.travelExpenses)}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="legal-footer">
+        <strong>Zakonske opombe (RS — ZDR-1 in ZEPDSV-A):</strong>
+        Nočno delo je obračunano v zakonskem oknu 23:00–06:00 (150. člen ZDR-1). Nadure predstavljajo presežek mesečne zakonske norme ur ob upoštevanju evidentiranih odsotnosti (144. člen ZDR-1). Dodatki za nadurno delo, nočno delo, delo v nedeljo in delo na praznik/dela prost dan se po ZDR-1 medsebojno seštevajo; končne odstotke določata veljavna kolektivna pogodba in pogodba o zaposlitvi.
+        ${report.totals.missingTimesCount > 0 ? `<br><strong>*</strong> Pri ${report.totals.missingTimesCount} vnosih manjka čas prihoda ali odhoda — nočnih ur za te vnose ni bilo mogoče samodejno izračunati.` : ""}
+      </div>
+
+      <div class="signature-row">
+        <div class="sig-box">Odgovorna oseba delodajalca:<br><br>_______________________________</div>
+        <div class="sig-box">Datum potrditve:<br><br>_______________________________</div>
+        <div class="sig-box">Podpis in žig:<br><br>_______________________________</div>
+      </div>
+    </section>
+  ` : "";
+
+  const employeePagesHtml = report.rows.map((r) => `
+    <section class="page ${report.rows.length > 1 ? "page-break" : ""}">
+      <div class="doc-header">
+        <div>
+          <div class="brand-kicker">EVIDENCA DELOVNEGA ČASA — ${escapeHtml(report.companyName)}</div>
+          <h1>${escapeHtml(r.name)}</h1>
+          <p class="subtitle">Status: <strong>${escapeHtml(r.status)}</strong> · ${escapeHtml(r.workTypeLabel)} · Sektorji: ${escapeHtml(r.sectorsText)}</p>
+        </div>
+        <div class="meta-box">
+          <div><span>Obdobje:</span> <strong>${escapeHtml(report.periodLabel)}</strong></div>
+          <div><span>Zakonska norma:</span> <strong>${expFmtNum(r.normHours)} h</strong></div>
+          <div><span>Skupaj z odsotnostmi:</span> <strong>${expFmtNum(r.accountedHours)} h</strong></div>
+          <div><span>Izvoženo:</span> <strong>${genDate}</strong></div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat"><label>Skupaj opravljene ure</label><strong>${expFmtNum(r.totalHours)} h</strong><span>Redne: ${expFmtNum(r.regularHours)} h</span></div>
+        <div class="stat"><label>Nadure (ZDR-1 144)</label><strong>${expFmtNum(r.overtimeHours)} h</strong><span>Nad normo: ${expFmtNum(r.normHours)} h</span></div>
+        <div class="stat"><label>Nočno delo (23–06)</label><strong>${expFmtNum(r.nightHours)} h</strong><span>${r.missingTimesCount > 0 ? `${r.missingTimesCount} vnosov brez ure` : "ZDR-1 150. člen"}</span></div>
+        <div class="stat"><label>Delo v nedeljo</label><strong>${expFmtNum(r.sundayHours)} h</strong><span>${formatSundayCount(r.sundayDays)}</span></div>
+        <div class="stat"><label>Delo na praznik</label><strong>${expFmtNum(r.holidayHours)} h</strong><span>${formatHolidayCount(r.holidayDays)}${r.holidayNotWorkedDays > 0 ? ` · Nadom.: ${r.holidayNotWorkedDays}d` : ""}</span></div>
+        <div class="stat"><label>Delo v soboto</label><strong>${expFmtNum(r.saturdayHours)} h</strong><span>${r.saturdayDays} dni</span></div>
+        <div class="stat"><label>Dopust / Bolniška</label><strong>${r.vacationDays}d / ${r.sickDays}d</strong><span>D:${expFmtNum(r.vacationHours)}h · B:${expFmtNum(r.sickHours)}h</span></div>
+        <div class="stat"><label>Malica / Prevoz / Potni</label><strong>${r.mealDays} / ${r.workedDays} dni</strong><span>Potni: ${expFmtNum(r.travelExpenses)} €</span></div>
+      </div>
+
+      ${report.includeDailyLog ? `
+        <table>
+          <thead>
+            <tr>
+              <th>Datum</th>
+              <th>Dan</th>
+              <th>Sektor</th>
+              <th>Prihod–Odhod</th>
+              <th class="num">Skupaj</th>
+              <th class="num">Redne</th>
+              <th class="num">Nadure</th>
+              <th class="num">Nočne</th>
+              <th class="num">Ned.</th>
+              <th class="num">Praz.</th>
+              <th class="num">Sob.</th>
+              <th class="num">Odsot. (h)</th>
+              <th class="num">Potni (€)</th>
+              <th>Praznik / Odsotnost / Opomba</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${r.dailyRows.length === 0 ? `<tr><td colspan="14" style="text-align:center;color:#64748b;padding:16px;">Ni vnosov delovnih ur ali odsotnosti v izbranem obdobju.</td></tr>` : r.dailyRows.map((d) => `
+              <tr>
+                <td style="white-space:nowrap;"><strong>${expFormatSloDate(d.date)}</strong></td>
+                <td>${escapeHtml(d.weekday)}</td>
+                <td>${escapeHtml(d.sectorName)}</td>
+                <td style="white-space:nowrap;">${d.startTime && d.endTime ? `${escapeHtml(d.startTime)}–${escapeHtml(d.endTime)}` : "—"}</td>
+                <td class="num">${d.totalHours > 0 ? expFmtNum(d.totalHours) : "—"}</td>
+                <td class="num">${d.regularHours > 0 ? expFmtNum(d.regularHours) : "—"}</td>
+                <td class="num">${d.overtimeHours > 0 ? expFmtNum(d.overtimeHours) : "—"}</td>
+                <td class="num">${d.nightHours === null ? "⚠" : (d.nightHours > 0 ? expFmtNum(d.nightHours) : "—")}</td>
+                <td class="num">${d.sundayHours > 0 ? expFmtNum(d.sundayHours) : "—"}</td>
+                <td class="num">${d.holidayHours > 0 ? expFmtNum(d.holidayHours) : "—"}</td>
+                <td class="num">${d.saturdayHours > 0 ? expFmtNum(d.saturdayHours) : "—"}</td>
+                <td class="num">${d.absenceHours > 0 ? expFmtNum(d.absenceHours) : "—"}</td>
+                <td class="num">${d.travelExpenses > 0 ? expFmtNum(d.travelExpenses) : "—"}</td>
+                <td>${escapeHtml([d.holidayName, d.absenceType ? `${d.absenceType}${d.payRatePercent ? ` (${d.payRatePercent}%)` : ""}` : "", d.note].filter(Boolean).join(" · "))}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4">SKUPAJ</td>
+              <td class="num">${expFmtNum(r.totalHours)}</td>
+              <td class="num">${expFmtNum(r.regularHours)}</td>
+              <td class="num">${expFmtNum(r.overtimeHours)}</td>
+              <td class="num">${expFmtNum(r.nightHours)}</td>
+              <td class="num">${expFmtNum(r.sundayHours)}</td>
+              <td class="num">${expFmtNum(r.holidayHours)}</td>
+              <td class="num">${expFmtNum(r.saturdayHours)}</td>
+              <td class="num">${expFmtNum(expRound2(r.totalAbsenceHours + r.holidayNotWorkedHours))}</td>
+              <td class="num">${expFmtNum(r.travelExpenses)}</td>
+              <td>${escapeHtml(r.holidayNames)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      ` : ""}
+
+      <div class="legal-footer">
+        Evidenca pripravljena v skladu z ZDR-1 in ZEPDSV-A. Dodatki za nočno, nedeljsko, praznično in nadurno delo se seštevajo.
+        ${r.missingTimesCount > 0 ? ` Opozorilo: pri ${r.missingTimesCount} vnosih manjka čas prihoda/odhoda.` : ""}
+      </div>
+
+      <div class="signature-row">
+        <div class="sig-box">Delavec (${escapeHtml(r.name)}):<br><br>_______________________________</div>
+        <div class="sig-box">Odgovorna oseba delodajalca:<br><br>_______________________________</div>
+        <div class="sig-box">Datum potrditve:<br><br>_______________________________</div>
+      </div>
+    </section>
+  `).join("");
+
+  const html = `<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Izvoz delovnih ur — ${escapeHtml(report.companyName)} (${escapeHtml(report.periodLabel)})</title>
+  <style>
+    @page { size: A4 landscape; margin: 11mm; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; color: #0f172a; margin: 0; font-size: 10.5px; line-height: 1.35; background: #fff; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 18px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; position: sticky; top: 0; }
+    .toolbar button { padding: 8px 16px; border-radius: 8px; border: 1px solid #56829d; background: #56829d; color: #fff; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .page { padding: 18px 20px; max-width: 1120px; margin: 0 auto; }
+    .page-break { page-break-before: always; break-before: page; }
+    .doc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #56829d; padding-bottom: 10px; margin-bottom: 12px; }
+    .brand-kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #56829d; margin-bottom: 2px; }
+    h1 { margin: 0; font-size: 19px; color: #0f172a; }
+    .subtitle { margin: 3px 0 0; color: #475569; font-size: 10.5px; }
+    .meta-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 11px; font-size: 10px; min-width: 240px; }
+    .meta-box div { display: flex; justify-content: space-between; gap: 10px; padding: 1px 0; }
+    .meta-box span { color: #64748b; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 7px; padding: 7px 10px; }
+    .stat label { display: block; font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .stat strong { display: block; font-size: 13.5px; margin: 2px 0 1px; color: #0f172a; }
+    .stat span { font-size: 9px; color: #475569; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9.5px; }
+    th { background: #56829d; color: #fff; text-align: left; padding: 6px 5px; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+    td { padding: 5px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tfoot td { background: #e2e8f0; font-weight: 800; border-top: 2px solid #94a3b8; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .muted { color: #64748b; font-size: 8.5px; }
+    .legal-footer { font-size: 9px; color: #475569; background: #f8fafc; border-left: 3px solid #56829d; padding: 6px 10px; margin-top: 8px; }
+    .signature-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 22px; font-size: 9.5px; color: #334155; }
+    @media print {
+      .toolbar { display: none !important; }
+      .page { padding: 0; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>${escapeHtml(report.companyName)}</strong> — ${escapeHtml(report.periodLabel)} (${report.rows.length} ${report.rows.length === 1 ? "zaposleni" : "zaposlenih"})</span>
+    <button onclick="window.print()">Natisni / Shrani kot PDF</button>
+  </div>
+  ${overviewPageHtml}
+  ${employeePagesHtml}
+  <script>window.addEventListener('load', () => { setTimeout(() => { window.print(); }, 250); });</script>
+</body>
+</html>`;
+
+  printWin.document.open();
+  printWin.document.write(html);
+  printWin.document.close();
+  showToast("Računovodski dokument odprt za tiskanje / shranjevanje v PDF.", "success");
+};
