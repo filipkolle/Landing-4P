@@ -71,30 +71,26 @@ export default function Podjetja() {
 <div className="pzf" style={{ position: "relative", zIndex: "1", marginTop: "72px" }}>
 <div data-rv="rise" style={{ "--d": "60ms" }}><h3>Delovni čas</h3><p>Ure vsakega zaposlenega so pregledno na enem mestu.</p></div>
 <div data-rv="rise" style={{ "--d": "150ms" }}><h3>Zaslužek</h3><p>Zaslužek ekipe vidiš ob delovnem času, brez ročnega seštevanja.</p></div>
-<div data-rv="rise" style={{ "--d": "240ms" }}><h3>Organizacija dela</h3><p>Urnik je skupen, zato ni treba spraševati, kdo dela kdaj.</p></div>
+<div data-rv="rise" style={{ "--d": "240ms" }}><h3>Organizacija dela</h3><p>Urnik narediš v nekaj minutah in zaposleni ga takoj vidijo v aplikaciji.</p></div>
 </div></div></section>
 <section className="pq" id="poslovanje"><div className="pzl pqg1"></div><div className="pzl pqg2"></div>
 <div className="pqw">
-<div className="pqt"><h2 data-rv="mask-up"><span style={{ fontSize: "clamp(28px, 3.4vw, 46px)", letterSpacing: "-0.035em" }}>Enostavno<br /></span><em>poslovanje</em><br /></h2>
-<p data-rv="rise" style={{ "--d": "90ms" }}>Vsak trenutek veš, koliko te stane delovna sila, <b>avtomatsko</b>, s tem ko vaši zaposleni beležijo delovne ure. Zato lahko delo bolje prilagajaš različnim obdobjem poslovanja.</p>
-<p data-rv="blur-quote" style={{ "--d": "170ms" }} className="pqh">Namesto da se ukvarjaš z nepotrebno birokracijo, se lahko posvetiš bolj pomembnim odločitvam za uspešno poslovanje.</p>
-<a data-rv="pill-pop" style={{ "--d": "260ms" }} href="mailto:info@finance4p.com" className="dl pqcta">Koliko vas stanejo zaposleni?<span className="ar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a></div>
+<div className="pqt pq-top"><h2 data-rv="mask-up">Enostavno <em>poslovanje</em></h2>
+<p data-rv="rise" style={{ "--d": "90ms" }}>Vsak trenutek veš, koliko te stane delovna sila, <b>avtomatsko</b>, s tem ko vaši zaposleni beležijo delovne ure. Zato lahko delo bolje prilagajaš različnim obdobjem poslovanja.</p></div>
 <div className="pqv">
 <div data-rv="slide-r" style={{ "--d": "90ms" }} className="pzc pqc pj-hover-card"><div className="pzt"><h3>Strošek dela</h3><span>Po mesecih</span></div>
 <b className="pqbig">9.120 €</b><span className="pqsub">december</span>
 <div className="pqch"><div className="pqb" style={{ "--v": "61", "--bi": "0" }}><i></i><span>J</span></div><div className="pqb" style={{ "--v": "58", "--bi": "1" }}><i></i><span>F</span></div><div className="pqb" style={{ "--v": "65", "--bi": "2" }}><i></i><span>M</span></div><div className="pqb" style={{ "--v": "70", "--bi": "3" }}><i></i><span>A</span></div><div className="pqb" style={{ "--v": "77", "--bi": "4" }}><i></i><span>M</span></div><div className="pqb" style={{ "--v": "89", "--bi": "5" }}><i></i><span>J</span></div><div className="pqb" style={{ "--v": "95", "--bi": "6" }}><i></i><span>J</span></div><div className="pqb" style={{ "--v": "92", "--bi": "7" }}><i></i><span>A</span></div><div className="pqb" style={{ "--v": "79", "--bi": "8" }}><i></i><span>S</span></div><div className="pqb" style={{ "--v": "72", "--bi": "9" }}><i></i><span>O</span></div><div className="pqb" style={{ "--v": "69", "--bi": "10" }}><i></i><span>N</span></div><div className="pqb on" style={{ "--v": "75", "--bi": "11" }}><i></i><span>D</span></div></div></div>
 <div data-rv="card-up" style={{ "--d": "280ms" }} className="pzc pqe pj-hover-card"><div className="pqf"><span className="pqdoc"></span><div><b>Delovne ure zaposlenih</b><small>december · 5 zaposlenih · 760 h</small></div></div>
 <div className="pqx"><span className="pqbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A1424" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>Izvozi</span><span className="pqok"><i></i>Pripravljeno za računovodstvo</span></div></div>
-</div></div></section>
+</div>
+<div className="pqt pq-bot"><p data-rv="blur-quote" style={{ "--d": "170ms" }} className="pqh">Namesto da se ukvarjaš z nepotrebno birokracijo, se lahko posvetiš bolj pomembnim odločitvam za uspešno poslovanje.</p>
+<a data-rv="pill-pop" style={{ "--d": "260ms" }} href="mailto:info@finance4p.com" className="dl pqcta">Koliko vas stanejo zaposleni?<span className="ar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></span></a></div>
+</div></section>
 <section className="ur" id="urnik"><div className="pzl urg1"></div><div className="pzl urg2"></div>
 <div className="urw">
-<div className="urt"><h2 data-rv="mask-up">Urnik za <em>zaposlene</em></h2>
-<p data-rv="rise" style={{ "--d": "90ms" }}>Kreirate ga enostavno <b>v nekaj minutah</b>, zaposleni pa ga <b>avtomatsko vidijo</b> v svoji aplikaciji.</p>
-<ul className="url">
-<li data-rv="list-row" style={{ "--d": "140ms" }}><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#07101F" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></i><div><b>Nič več »Kdo dela jutri?«</b><span>Vsak zaposleni sam vidi svoje izmene v aplikaciji.</span></div></li>
-<li data-rv="list-row" style={{ "--d": "230ms" }}><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#07101F" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></i><div><b>Brez urnikov v zvezkih in sporočilih</b><span>Urnik je na enem mestu, zato ga ni treba pošiljati po kanalih.</span></div></li>
-<li data-rv="list-row" style={{ "--d": "320ms" }}><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#07101F" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></i><div><b>Urnik je vedno pravočasno narejen</b><span>Za naslednji teden ga sestaviš v nekaj minutah.</span></div></li>
-</ul></div>
+<div className="urt ur-top"><h2 data-rv="mask-up">Urnik za <em>zaposlene</em></h2>
+<p data-rv="rise" style={{ "--d": "90ms" }}>Kreirate ga enostavno <b>v nekaj minutah</b>, zaposleni pa ga <b>avtomatsko vidijo</b> v svoji aplikaciji.</p></div>
 <div className="uv">
 <div data-rv="slide-l" style={{ "--d": "70ms" }} className="pzc ub pj-hover-card"><div className="pzt"><h3>Naslednji teden · pon, 21. 12.</h3></div>
 <div className="ush"><h4>Jutranja izmena<small>8–16</small></h4><div className="uch"><span style={{ "--ci": "0" }}><u>A</u>Ana</span><span style={{ "--ci": "1" }}><u>T</u>Tim</span><span className="ad" style={{ "--ci": "2" }}>+ Dodaj</span></div></div>
@@ -110,7 +106,13 @@ export default function Podjetja() {
 <div className="utb"><div className="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path></svg>Urnik</div><div className=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>Ure</div><div className=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8.5" r="3.7"></circle><path d="M4.8 20c.8-3.6 3.5-5.4 7.2-5.4s6.4 1.8 7.2 5.4"></path></svg>Profil</div></div>
 <span className="uhi"></span><span className="ugl"></span></div></div></div></div>
 </div>
-</div></div></section>
+</div>
+<div className="urt ur-bot"><ul className="url">
+<li data-rv="list-row" style={{ "--d": "140ms" }}><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#07101F" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></i><div><b>Nič več »Kdo dela jutri?«</b><span>Vsak zaposleni sam vidi svoje izmene v aplikaciji.</span></div></li>
+<li data-rv="list-row" style={{ "--d": "230ms" }}><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#07101F" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></i><div><b>Brez urnikov v zvezkih in sporočilih</b><span>Urnik je na enem mestu, zato ga ni treba pošiljati po kanalih.</span></div></li>
+<li data-rv="list-row" style={{ "--d": "320ms" }}><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#07101F" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></i><div><b>Urnik je vedno pravočasno narejen</b><span>Za naslednji teden ga sestaviš v nekaj minutah.</span></div></li>
+</ul></div>
+</div></section>
 <section className="vm" id="prilagoditev"><div className="pzl vmg1"></div><div className="pzl vmg2"></div>
 <div className="vmh"><h2 data-rv="mask-up"><span>Vmesnik, prilagojen</span><span><em>tvojemu podjetju.</em></span></h2>
 <p data-rv="rise" style={{ "--d": "90ms" }}>Povej nam, kako deluje tvoje podjetje. Dashboard prilagodimo tvojim potrebam.</p></div>
