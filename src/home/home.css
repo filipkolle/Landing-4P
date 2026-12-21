@@ -450,7 +450,7 @@
   .nh.nh-ready .nh-clarity{height:auto!important}
   .nh.nh-ready .nh-clarity .nh-cl-pin{position:relative!important;height:auto!important;min-height:0!important}
 }
-.nh.nh-ready .nh-clarity .nh-thr{background:rgba(143,187,230,.10);overflow:visible}
+.nh.nh-ready .nh-clarity .nh-thr{background:transparent;overflow:visible}
 .nh .nh-clarity .nh-thr-fill{position:absolute;inset:0;display:block;transform-origin:top center;transform:scaleY(1);background:linear-gradient(180deg,rgba(143,187,230,0),rgba(143,187,230,.78) 14%,rgba(214,234,255,.88) 55%,rgba(143,187,230,.72) 86%,rgba(143,187,230,0));box-shadow:0 0 12px rgba(143,187,230,.32)}
 .nh.nh-ready .nh-clarity .nh-thr-fill{transform:scaleY(var(--cp,0));will-change:transform}
 .nh .nh-clarity .nh-thr-tip{display:none}
@@ -458,7 +458,7 @@
 .nh.nh-ready .nh-clarity.cp-3 .nh-thr-tip{opacity:0}
 
 /* Nodes ignite when thread reaches them */
-.nh.nh-ready .nh-clarity .nh-thn{opacity:.18;transform:scale(.38);box-shadow:0 0 0 0 rgba(143,187,230,0),0 0 0 rgba(143,187,230,0);transition:transform .55s var(--nh-spring),opacity .4s var(--nh-ease),box-shadow .55s var(--nh-ease)}
+.nh.nh-ready .nh-clarity .nh-thn{opacity:0;transform:scale(.38);box-shadow:0 0 0 0 rgba(143,187,230,0),0 0 0 rgba(143,187,230,0);transition:transform .55s var(--nh-spring),opacity .4s var(--nh-ease),box-shadow .55s var(--nh-ease)}
 .nh.nh-ready .nh-clarity.cp-1 .nh-thn-1,
 .nh.nh-ready .nh-clarity.cp-2 .nh-thn-2{opacity:1;transform:scale(1);box-shadow:0 0 0 6px rgba(143,187,230,.20),0 0 24px rgba(143,187,230,.82)}
 
@@ -615,8 +615,8 @@
 
 /* Desktop hero inline App Store / Google Play + Za podjetja button */
 .nh .nh-store-note{margin:0;display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font-size:15px;font-weight:500;color:rgba(214,234,255,.78)}
-.nh .nh-store-note .nh-store-lnk{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:650;text-decoration:none;border-bottom:1px solid rgba(214,234,255,.32);padding-bottom:1px;transition:color .2s,border-color .2s}
-.nh .nh-store-note .nh-store-lnk:hover{color:#8EC3F0;border-color:rgba(142,195,240,.7)}
+.nh .nh-store-note .nh-store-lnk{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:650;text-decoration:none;transition:color .2s}
+.nh .nh-store-note .nh-store-lnk:hover{color:#8EC3F0}
 .nh .nh-store-note .nh-store-lnk svg{flex:none}
 .nh #prenos .nh-dl-inline-biz{width:auto;min-height:38px;padding:0 5px 0 14px;font-size:14px;gap:8px;margin-left:2px;justify-content:center}
 .nh #prenos .nh-dl-inline-biz span.nh-ar{width:28px;height:28px;border-radius:14px;margin-left:0}
