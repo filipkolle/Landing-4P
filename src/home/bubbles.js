@@ -1,6 +1,8 @@
 // Kartice v hero sekciji (Delovne ure, Zaslužek, Stroški):
 // na začetku mirujejo v urejeni vrsti pod grafom in se začnejo premikati
 // ter odbijati šele, ko se jih dotakne kurzor (ali zadene druga premikajoča kartica).
+import { setupPop } from './bubblePop';
+
 export function startBubbles(doc, win) {
   const stops = [];
   const init = (layer) => {
@@ -8,6 +10,7 @@ export function startBubbles(doc, win) {
     layer.__bbOn = true;
     const reduce = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hero = layer.closest('section') || layer.parentElement;
+    const mobile = win.innerWidth <= 700;
 
     const items = Array.from(layer.querySelectorAll('.nh-bb')).map((el) => {
       const cs = win.getComputedStyle(el);
@@ -63,6 +66,20 @@ export function startBubbles(doc, win) {
     };
 
     placeResting(true);
+    if (mobile) {
+      // Mobilno: kartice mirno plavajo (brez odbijanja), s tapom jih poči.
+      items.forEach((it) => {
+        it.dead = false;
+        if (!reduce) {
+          it.active = true;
+          const a = Math.random() * Math.PI * 2;
+          const sp = Math.max(24, Math.hypot(it.bx, it.by) * 0.55);
+          it.vx = Math.cos(a) * sp;
+          it.vy = Math.sin(a) * sp;
+        }
+      });
+      stops.push(setupPop(layer, items, win, doc, reduce));
+    }
     // Re-align once fonts/layout settle if cards are still resting.
     const settleTimer = win.setTimeout(() => placeResting(false), 250);
     const onResize = () => placeResting(false);
@@ -149,7 +166,7 @@ export function startBubbles(doc, win) {
       let anyActive = false;
 
       items.forEach((it) => {
-        if (!it.active) return;
+        if (it.dead || !it.active) return;
         anyActive = true;
         const w = it.el.offsetWidth;
         const h = it.el.offsetHeight;
@@ -170,7 +187,7 @@ export function startBubbles(doc, win) {
         it.el.style.top = it.y + 'px';
       });
 
-      if (anyActive) {
+      if (anyActive && !mobile) {
         for (let i = 0; i < items.length; i++) {
           for (let j = i + 1; j < items.length; j++) {
             const a = items[i];
@@ -219,7 +236,7 @@ export function startBubbles(doc, win) {
       raf = win.requestAnimationFrame(tick);
     };
 
-    win.addEventListener('pointermove', onMove, { passive: true });
+    if (!mobile) win.addEventListener('pointermove', onMove, { passive: true });
     raf = win.requestAnimationFrame(tick);
     stops.push(() => {
       win.clearTimeout(settleTimer);

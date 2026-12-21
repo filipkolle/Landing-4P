@@ -83,6 +83,7 @@ export default function Home() {
 <div className="nh-bb nh-bb1"><div className="nh-bk">Delovne ure</div><div className="nh-bv1"><span className="nh-bn">124</span><span className="nh-bu">ur</span></div></div>
 <div className="nh-bb nh-bb2"><div className="nh-bk">Zaslužek</div><div className="nh-bv2">+1.240 €</div></div>
 <div className="nh-bb nh-bb3"><div className="nh-bk">Stroški</div><div className="nh-bv3">980 €</div></div>
+<div className="nh-bbh"><i />Tapni kartice</div>
 </div>
 </section>
 <section className="cfg" style={{ position: "relative", marginTop: "0" }}><div aria-hidden="true" style={{ position: "absolute", inset: "0", pointerEvents: "none", background: "radial-gradient(900px 560px at 22% 42%,rgba(95,160,220,.15),rgba(5,10,20,0) 70%),radial-gradient(800px 500px at 85% 78%,rgba(78,134,181,.11),rgba(5,10,20,0) 70%)", WebkitMaskImage: "linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)", maskImage: "linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)" }} /><div style={{ position: "relative", maxWidth: "1020px", margin: "0 auto", padding: "88px 28px 80px" }} className="nh-cfgw nh-s4"><h2 data-rv="mask-up" className="nh-cfgh" style={{ margin: "0", textAlign: "center", fontWeight: "800", letterSpacing: "-.035em", lineHeight: "1.04", fontSize: "clamp(32px,4.2vw,56px)" }}>Veš, kako porabljaš<br /><span className="nh-serif-g" style={{ fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic", fontWeight: "400", letterSpacing: "-.02em", fontSize: "1.1em" }}>svoj čas in denar?</span></h2>
