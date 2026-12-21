@@ -671,9 +671,37 @@
 .pj.pj-ready .uph-rv .udy div{opacity:0;transform:translate3d(-10px,0,0);transition:opacity .42s var(--pj-ease),transform .5s var(--pj-ease)}
 .pj.pj-ready .uph-rv.is-in .udy div{opacity:1;transform:none;transition-delay:calc(var(--di,0) * 60ms + 360ms)}
 
-/* Tab switch smooth reveal inside #prilagoditev */
-.pj #vt1:checked ~ .vpns .vp1,.pj #vt2:checked ~ .vpns .vp2,.pj #vt3:checked ~ .vpns .vp3{animation:pj-vp-in .48s var(--pj-ease) both}
-@keyframes pj-vp-in{from{opacity:0;transform:translate3d(0,12px,0) scale(.985)}to{opacity:1;transform:none}}
+/* Tab switch choreographed reveal inside #prilagoditev */
+.pj #vt1:checked ~ .vpns .vp1,.pj #vt2:checked ~ .vpns .vp2,.pj #vt3:checked ~ .vpns .vp3{animation:pj-vp-in .52s var(--pj-ease) both}
+@keyframes pj-vp-in{from{opacity:0;filter:blur(5px);transform:perspective(1000px) translate3d(0,18px,0) scale(.972) rotateX(2.5deg)}to{opacity:1;filter:blur(0);transform:perspective(1000px) translate3d(0,0,0) scale(1) rotateX(0deg)}}
+
+.pj #vt1:checked ~ .vpns .vp1 .vpt,.pj #vt2:checked ~ .vpns .vp2 .vpt,.pj #vt3:checked ~ .vpns .vp3 .vpt{animation:pj-vp-left .46s var(--pj-ease) .06s both}
+.pj #vt1:checked ~ .vpns .vp1 .vpv,.pj #vt2:checked ~ .vpns .vp2 .vpv,.pj #vt3:checked ~ .vpns .vp3 .vpv{animation:pj-vp-pop .52s var(--pj-spring) .12s both}
+
+.pj #vt1:checked ~ .vpns .vp1 .vps>div,.pj #vt2:checked ~ .vpns .vp2 .vps>div,.pj #vt3:checked ~ .vpns .vp3 .vps>div{animation:pj-vp-rise .48s var(--pj-ease) both}
+.pj #vt1:checked ~ .vpns .vp1 .vps>div:nth-child(1),.pj #vt2:checked ~ .vpns .vp2 .vps>div:nth-child(1),.pj #vt3:checked ~ .vpns .vp3 .vps>div:nth-child(1){animation-delay:.12s}
+.pj #vt1:checked ~ .vpns .vp1 .vps>div:nth-child(2),.pj #vt2:checked ~ .vpns .vp2 .vps>div:nth-child(2),.pj #vt3:checked ~ .vpns .vp3 .vps>div:nth-child(2){animation-delay:.19s}
+.pj #vt1:checked ~ .vpns .vp1 .vps>div:nth-child(3),.pj #vt2:checked ~ .vpns .vp2 .vps>div:nth-child(3),.pj #vt3:checked ~ .vpns .vp3 .vps>div:nth-child(3){animation-delay:.26s}
+
+.pj #vt1:checked ~ .vpns .vp1 .vlh,.pj #vt2:checked ~ .vpns .vp2 .vlh,.pj #vt3:checked ~ .vpns .vp3 .vlh{animation:pj-vp-rise .42s var(--pj-ease) .22s both}
+
+.pj #vt1:checked ~ .vpns .vp1 .vrw,.pj #vt2:checked ~ .vpns .vp2 .vrw,.pj #vt3:checked ~ .vpns .vp3 .vrw{animation:pj-vp-left .46s var(--pj-ease) both}
+.pj #vt1:checked ~ .vpns .vp1 .vrw:nth-of-type(4),.pj #vt2:checked ~ .vpns .vp2 .vrw:nth-of-type(4),.pj #vt3:checked ~ .vpns .vp3 .vrw:nth-of-type(4){animation-delay:.22s}
+.pj #vt1:checked ~ .vpns .vp1 .vrw:nth-of-type(5),.pj #vt2:checked ~ .vpns .vp2 .vrw:nth-of-type(5),.pj #vt3:checked ~ .vpns .vp3 .vrw:nth-of-type(5){animation-delay:.30s}
+.pj #vt1:checked ~ .vpns .vp1 .vrw:nth-of-type(6),.pj #vt2:checked ~ .vpns .vp2 .vrw:nth-of-type(6),.pj #vt3:checked ~ .vpns .vp3 .vrw:nth-of-type(6){animation-delay:.38s}
+
+.pj #vt1:checked ~ .vpns .vp1 .vchs span,.pj #vt2:checked ~ .vpns .vp2 .vchs span,.pj #vt3:checked ~ .vpns .vp3 .vchs span{animation:pj-vp-rise .4s var(--pj-ease) .40s both}
+.pj #vt1:checked ~ .vpns .vp1 .vchs i,.pj #vt2:checked ~ .vpns .vp2 .vchs i,.pj #vt3:checked ~ .vpns .vp3 .vchs i{animation:pj-vp-pop .52s var(--pj-spring) both}
+.pj #vt1:checked ~ .vpns .vp1 .vchs i:nth-of-type(1),.pj #vt2:checked ~ .vpns .vp2 .vchs i:nth-of-type(1),.pj #vt3:checked ~ .vpns .vp3 .vchs i:nth-of-type(1){animation-delay:.44s}
+.pj #vt1:checked ~ .vpns .vp1 .vchs i:nth-of-type(2),.pj #vt2:checked ~ .vpns .vp2 .vchs i:nth-of-type(2),.pj #vt3:checked ~ .vpns .vp3 .vchs i:nth-of-type(2){animation-delay:.51s}
+.pj #vt1:checked ~ .vpns .vp1 .vchs i:nth-of-type(3),.pj #vt2:checked ~ .vpns .vp2 .vchs i:nth-of-type(3),.pj #vt3:checked ~ .vpns .vp3 .vchs i:nth-of-type(3){animation-delay:.58s}
+
+.pj #vt1:checked ~ .vpns .vp1 .vrb,.pj #vt2:checked ~ .vpns .vp2 .vrb,.pj #vt3:checked ~ .vpns .vp3 .vrb{animation:pj-vgr .88s var(--pj-ease) both;animation-delay:calc(var(--i)*.10s + .24s)}
+
+@keyframes pj-vp-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes pj-vp-left{from{opacity:0;transform:translate3d(-14px,0,0)}to{opacity:1;transform:none}}
+@keyframes pj-vp-pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+
 .pj.pj-ready .vpns:not(.is-in) .vrb{animation:none;transform:scaleX(0)}
 
 /* Luxury hover micro-interactions (desktop pointer devices only) */

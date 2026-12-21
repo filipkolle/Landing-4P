@@ -627,3 +627,21 @@
 }
 @keyframes nh-bbhp{0%,100%{box-shadow:0 0 0 0 rgba(155,240,178,.7)}50%{box-shadow:0 0 0 6px rgba(155,240,178,0)}}
 @media(prefers-reduced-motion:reduce){.nh .nh-bbh i{animation:none}}
+
+/* Animated sliding toggle pill & blue gradient for 4P asistent */
+.nh .nh-as-tgl{position:relative;display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;isolation:isolate}
+.nh .nh-as-tgl .nh-as-thumb{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 7px);border-radius:999px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:0;pointer-events:none;transition:transform .42s cubic-bezier(.34,1.22,.64,1),background .32s ease,box-shadow .32s ease}
+.nh .nh-as-tgl[data-mode="p4"] .nh-as-thumb{transform:translate3d(calc(100% + 4px),0,0);background:linear-gradient(135deg,#6FA5D4 0%,#4E86B5 55%,#356791 100%);box-shadow:0 8px 24px rgba(78,134,181,.44),inset 0 1px 0 rgba(255,255,255,.35)}
+.nh .nh-as-tgl .nh-tg{position:relative;z-index:1;background:transparent!important;white-space:nowrap;color:rgba(255,255,255,.88);transition:color .28s ease}
+.nh .nh-as-tgl[data-mode="work"] .nh-tg[aria-pressed="true"]{color:#0A1424}
+.nh .nh-as-tgl[data-mode="p4"] .nh-tg[aria-pressed="true"]{color:#fff}
+
+/* Smooth content swap when switching between Delovni & 4P asistent */
+.nh .nh-as-swap{animation:nh-as-swap .42s cubic-bezier(.22,1,.36,1) both}
+.nh .nh-as-swap-scr{animation:nh-as-swap-scr .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes nh-as-swap{from{opacity:0;transform:translate3d(0,10px,0) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes nh-as-swap-scr{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .nh .nh-as-tgl .nh-as-thumb{transition:none!important}
+  .nh .nh-as-swap,.nh .nh-as-swap-scr{animation:none!important}
+}
