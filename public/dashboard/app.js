@@ -335,6 +335,7 @@ function setupAuthListeners() {
   if (!supabaseClient) return;
   supabaseClient.auth.onAuthStateChange((event, session) => {
     console.log("Auth state change:", event);
+    if (!session && window.getDemoSession?.()) return;
     handleAuthState(session);
   });
 }
@@ -392,7 +393,7 @@ async function handleAuthState(session, companyNameOverride = null) {
 
     // 1. Resolve company name for this specific employer
     let companyName = companyNameOverride;
-    if (!companyName && supabaseClient) {
+    if (!companyName && supabaseClient && !window.isDemoUser?.(session.user)) {
       try {
         const { data: ep } = await supabaseClient
           .from("employer_profiles")
