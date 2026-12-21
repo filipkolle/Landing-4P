@@ -611,7 +611,15 @@
 @media(prefers-reduced-motion:reduce){.nh .nh-bb{animation:none!important}.nh .nh-bb1{left:calc(50% - 373px);top:calc(100% - 134px)}.nh .nh-bb2{left:calc(50% - 95px);top:calc(100% - 144px)}.nh .nh-bb3{left:calc(50% + 143px);top:calc(100% - 132px)}}
 
 /* Blue-to-ice-white gradient for Instrument Serif accent text */
-.nh .nh-serif-g{background:linear-gradient(100deg,#E8F4FF 0%,#8EC3F0 45%,#5A96C8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-right:.08em}
+.nh .nh-serif-g{background:linear-gradient(100deg,#E8F4FF 0%,#8EC3F0 45%,#5A96C8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-right:.1em;padding-bottom:.16em;margin-bottom:-.16em}
+
+/* Desktop hero inline App Store / Google Play + Za podjetja button */
+.nh .nh-store-note{margin:0;display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font-size:15px;font-weight:500;color:rgba(214,234,255,.78)}
+.nh .nh-store-note .nh-store-lnk{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:650;text-decoration:none;border-bottom:1px solid rgba(214,234,255,.32);padding-bottom:1px;transition:color .2s,border-color .2s}
+.nh .nh-store-note .nh-store-lnk:hover{color:#8EC3F0;border-color:rgba(142,195,240,.7)}
+.nh .nh-store-note .nh-store-lnk svg{flex:none}
+.nh #prenos .nh-dl-inline-biz{width:auto;min-height:38px;padding:0 5px 0 14px;font-size:14px;gap:8px;margin-left:2px;justify-content:center}
+.nh #prenos .nh-dl-inline-biz span.nh-ar{width:28px;height:28px;border-radius:14px;margin-left:0}
 
 /* Mobilno: tap na kartico jo poči (logika v bubblePop.js) */
 .nh .nh-bbh{display:none}
